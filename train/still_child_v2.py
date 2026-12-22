@@ -49,7 +49,7 @@ except Exception as e:
 # ---------- the family ----------
 import leads, people as _pp
 if MODE == "steps":
-    him, her = couple((0.62, -0.05, 0.0), math.radians(-60), (-0.55, -0.35, 0.0), math.radians(40))
+    him, her = couple((0.36, -0.12, 0.0), math.radians(-60), (-0.38, -0.32, 0.0), math.radians(40))   # close enough to reach her (arms were pulled in at 1.8x length)
 else:
     him, her = couple((FX + 0.5, FY - 0.36, 0.0), math.radians(-124), (FX - 0.8, FY - 0.65, 0.0), math.radians(55))
 for o in her.children_recursive:
@@ -141,15 +141,19 @@ for rig in (him, her, kid):
 bpy.context.view_layer.update()
 kh = bw(kid, "head")
 if MODE == "steps":
-    # first steps: he walks behind her holding both her hands up; she toddles toward her mother, who crouches with arms open
+    # first steps (refs: toddlers' first steps photos/clips): the toddler walks with arms raised out to the sides at shoulder
+    # height ('high guard' balance), mum reaches both hands toward her, dad just let go and spots her from behind, hands low and open
+    toher = (bw(her, "spine_02") - kh); toher.z = 0; toher.normalize()
+    side = toher.cross(Vector((0, 0, 1))).normalized()
     for s_, sx in (("l", 1), ("r", -1)):
-        hk = bw(kid, "hand_" + s_)
-        arm_to(kid, s_, bw(kid, "upperarm_" + s_) + Vector((sx * 0.05, 0.02, 0.12)) * 1.0, bw(kid, "spine_02") + Vector((sx * 0.3, 0.3, -0.2)))
+        sh_ = bw(kid, "upperarm_" + s_)
+        arm_to(kid, s_, sh_ + side * (sx * 0.24 * (1 if (sh_ - kh).dot(side) * sx >= 0 else -1)) + Vector((0, 0, 0.02)) + toher * 0.04, bw(kid, "spine_02") + Vector((0, 0, -0.3)))
     bpy.context.view_layer.update()
-    for s_ in ("l", "r"):
-        arm_to(him, s_, bw(kid, "hand_" + s_, tail=True) + Vector((0, 0.01, 0.02)), bw(him, "spine_02") + Vector((0.0, 0.5, -0.6)))
-    arm_to(her, "l", bw(her, "spine_02") + her.matrix_world.to_3x3() @ Vector((0.25, -0.35, -0.05)), bw(her, "spine_02") + Vector((0.4, -0.2, -0.6)))
-    arm_to(her, "r", bw(her, "spine_02") + her.matrix_world.to_3x3() @ Vector((-0.25, -0.35, -0.05)), bw(her, "spine_02") + Vector((-0.4, -0.2, -0.6)))
+    for s_, sx in (("l", 1), ("r", -1)):
+        sp_ = bw(kid, "spine_02"); tgt = sp_ - toher * 0.12 + side * (0.13 if (bw(him, "upperarm_" + s_) - bw(him, "spine_02")).dot(side) >= 0 else -0.13)
+        arm_to(him, s_, tgt, bw(him, "spine_02") + Vector((0.0, 0.0, -0.6)))
+        mt = kh + toher * 0.22 + side * (0.12 if (bw(her, "upperarm_" + s_) - bw(her, "spine_02")).dot(side) >= 0 else -0.12) + Vector((0, 0, -0.05))
+        arm_to(her, s_, mt, bw(her, "spine_02") + Vector((0, 0, -0.6)))
     look(him, kh); look(her, kh + Vector((0, 0, 0.05)))
 else:
     # the height mark: she stands back to the frame, he pencils the line on top of her head; her mother watches
