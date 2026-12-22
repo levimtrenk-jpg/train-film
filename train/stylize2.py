@@ -44,6 +44,30 @@ try:
 except Exception as e:
     import traceback; traceback.print_exc(); print("HAIRCUT FAIL", e)
 
+# extra shots from the same built scene (the director Dec 23 01:04: more shots per stage): REFRAME="heads:her,him" | "hands:him,her" | "head:her"
+# keeps the camera's viewing direction, moves in on the named bones and fits them with a longer lens
+if os.environ.get("REFRAME"):
+    import math as _m
+    kind, who = os.environ["REFRAME"].split(":"); pts = []
+    for rn in who.split(","):
+        r = bpy.data.objects.get(rn)
+        if not r: continue
+        bones = {"heads": ["head"], "head": ["head"], "hands": ["hand_l", "hand_r"], "hand_l": ["hand_l"], "hand_r": ["hand_r"], "chest": ["spine_03", "head"]}[kind]
+        for bn in bones:
+            pb = r.pose.bones.get(bn)
+            if pb: pts.append(r.matrix_world @ ((pb.head + pb.tail) / 2))
+    if pts:
+        ctr = sum(pts, Vector()) / len(pts); fwd = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized()
+        if os.environ.get("REDIR"):   # optional new view direction "dx,dy,dz" (world)
+            fwd = Vector([float(x) for x in os.environ["REDIR"].split(",")]).normalized()
+        spread = max([(p - ctr).length for p in pts] + [0.0]) * 2
+        size = max(spread, {"heads": 0.34, "head": 0.30, "hands": 0.28, "hand_l": 0.22, "hand_r": 0.22, "chest": 0.6}[kind]) * float(os.environ.get("REPAD", "1.6"))
+        cam.data.lens = float(os.environ.get("RELENS", "70")); fov = cam.data.angle
+        dist = (size / 2) / _m.tan(fov / 2)
+        cam.location = ctr - fwd * dist + Vector((0, 0, float(os.environ.get("RELIFT", "0.0"))))
+        cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.dof.use_dof = False
+        bpy.context.view_layer.update(); print("REFRAME", kind, who, "dist", round(dist, 2), "size", round(size, 2))
 KEY = (cam.matrix_world.to_3x3() @ Vector((0.75, 0.35, 0.45))).normalized()   # low sun from the window side
 
 def mat_colour(m, n):
@@ -238,6 +262,9 @@ def hair_locks(o, every=40, r=0.007, res=6):
     finally:
         if o.modifiers.get("locks"): o.modifiers.remove(o.modifiers["locks"])
 
+# hair colour per life stage: old age = silver-white (the realistic grey was lost when hair became painted masses)
+HAIRC = {"her": (0.045, 0.028, 0.022), "him": (0.07, 0.045, 0.03)}
+if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0.5, 0.49, 0.48)}
 masses = []
 for o in list(bpy.data.objects):
     if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
@@ -246,7 +273,7 @@ for o in list(bpy.data.objects):
                 import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
                 hb = bpy.data.objects.get("him"); ah = anime_hair.build(o, hb, sc, n_locks=int(os.environ.get("AHN", "320")))
                 ah.data.materials.clear(); ah.data.materials.append(mat); o.hide_render = True
-                masses.append((ah, mat, (0.07, 0.045, 0.03))); continue
+                masses.append((ah, mat, HAIRC["him"])); continue
             if "shortcut" in o.name and os.environ.get("HLOCKS", "0") == "1":   # his cut = anime locks only (the fused helmet looked odd to the director, Dec 22 22:32)
                 mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
                 lk = hair_locks(o, every=int(os.environ.get("LKEVERY", "40")), r=float(os.environ.get("LKR", "0.007")))
@@ -255,7 +282,7 @@ for o in list(bpy.data.objects):
             mo = hair_to_mass(o, every=12 if o.name.startswith("her") else 4, r=0.0035 if o.name.startswith("her") else 0.0022,
                               voxel=0.005 if o.name.startswith("her") else 0.0045)
             mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
-            hc = (0.045, 0.028, 0.022) if o.name.startswith("her") else (0.07, 0.045, 0.03)
+            hc = HAIRC["her"] if o.name.startswith("her") else HAIRC["him"]
             masses.append((mo, mat, hc))
 
         except Exception as e:
@@ -527,6 +554,13 @@ for o in bpy.data.objects:
                 nt.links.new(t2.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], out.inputs[0]); print("EYE_TEX", m.name); continue   # keep the real iris/pupil texture (a flat colour left blank white eyes)
         c = ward_col(m) or mat_colour(m, key)
         if c is None: sky_mat(m); continue
+        if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
+        if os.environ.get("NIGHT") == "1" and not _is_person(o):
+            if o.name.startswith(("hwin", "lamp", "light", "clock_face")):   # lit windows / lamps glow warm (Shinkai night refs)
+                nt = m.node_tree; nt.nodes.clear(); out_ = nt.nodes.new("ShaderNodeOutputMaterial"); em_ = nt.nodes.new("ShaderNodeEmission")
+                em_.inputs[0].default_value = (1.0, 0.72, 0.38, 1) if not o.name.startswith("clock") else (1.0, 0.95, 0.85, 1); em_.inputs[1].default_value = 2.2
+                nt.links.new(em_.outputs[0], out_.inputs[0]); continue
+            c = tuple(np.array(c) * np.array((0.5, 0.5, 0.68)))   # night: deep blue-violet world, warm light only from lamps/windows
         # the director 19:34: vibrant, saturated, warm, alive colours for the whole film (never pale/hazy)
         _wd = m.name.startswith("ward_")   # researched wardrobe colours are already final: a light boost only (1.7 turned camel into safety orange)
         _c = np.array(c, float); _l = _c.mean(); _c = np.clip(_l + (_c - _l) * (1.1 if _wd else float(os.environ.get("VIVID", "1.7"))), 0, 1)
@@ -633,7 +667,7 @@ if w:
     if HDRI and LOOK == "anime":
         _wc = w.copy(); _wc.name = "world_hdri_keep"
     w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
-    bg.inputs["Color"].default_value = (0.35, 0.3, 0.45, 1); bg.inputs["Strength"].default_value = 0.3
+    bg.inputs["Color"].default_value = (0.35, 0.3, 0.45, 1) if os.environ.get("NIGHT") != "1" else (0.04, 0.05, 0.14, 1); bg.inputs["Strength"].default_value = 0.3 if os.environ.get("NIGHT") != "1" else 1.0
     w.node_tree.links.new(bg.outputs[0], wo.inputs[0])
 if LOOK in ("feature", "clay"):
     def area(nm, loc_cam, power, col, size):

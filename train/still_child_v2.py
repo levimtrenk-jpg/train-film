@@ -84,6 +84,36 @@ for bn, sc_ in _sc.items():
     if not pb: continue
     pb.scale = sc_
     for fr in (0, 1, 60, 200): pb.keyframe_insert("scale", frame=fr)
+# ---- age proportions (the director Dec 23 00:45: 'the girl looks 30: long legs, tiny body, odd head'). Refs: child growth / figure-drawing
+# proportion charts: ~1.5 y = 4 heads tall, legs ~40 % of height, chubby limbs, short neck; ~9 y = 6 heads, legs ~47 %.
+def _measure():
+    bpy.context.view_layer.update(); dg_ = bpy.context.evaluated_depsgraph_get(); kb_ = [o for o in kid.children_recursive if o.name.endswith(".body")][0]
+    ke_ = kb_.evaluated_get(dg_); km_ = ke_.to_mesh(); Z = np.array([(ke_.matrix_world @ v.co).z for v in km_.vertices]); ke_.to_mesh_clear()
+    gi = kb_.vertex_groups.get("head"); 
+    hz = np.array([(ke_.matrix_world @ kb_.data.vertices[i].co).z for i in range(0)])
+    H = Z.max() - Z.min(); top = Z.max()
+    neck = (kid.matrix_world @ kid.pose.bones["head"].head).z            # head bone root = base of the skull / jaw line
+    head_h = (top - neck) * 1.15                                        # chin sits a little below the head bone root
+    hip = (kid.matrix_world @ kid.pose.bones["thigh_l"].head).z - Z.min()
+    return H, head_h, hip
+import numpy as np
+HEADS = 4.0 if MODE == "steps" else 6.0; LEGF = 0.40 if MODE == "steps" else 0.47
+hs, ls = 1.0, 1.0
+for it in range(4):
+    H, hh, hip = _measure()
+    hs *= ((H / HEADS) / hh) ** 0.9; ls *= (LEGF / (hip / H)) ** 0.9
+    hs = max(0.8, min(hs, 2.2)); ls = max(0.55, min(ls, 1.2))
+    for bn, v in (("head", (hs, hs, hs)), ("neck_01", (1.0, 0.6 if MODE == "steps" else 0.8, 1.0)),
+                  ("thigh_l", (1.15 if MODE == "steps" else 1.05, ls, 1.15 if MODE == "steps" else 1.05)), ("thigh_r", (1.15 if MODE == "steps" else 1.05, ls, 1.15 if MODE == "steps" else 1.05)),
+                  ("calf_l", (1.1, ls, 1.1)), ("calf_r", (1.1, ls, 1.1)),
+                  ("upperarm_l", (1.15 if MODE == "steps" else 1.0, 0.85 if MODE == "steps" else 0.95, 1.15 if MODE == "steps" else 1.0)),
+                  ("upperarm_r", (1.15 if MODE == "steps" else 1.0, 0.85 if MODE == "steps" else 0.95, 1.15 if MODE == "steps" else 1.0)),
+                  ("spine_01", (1.12 if MODE == "steps" else 1.0, 1.0, 1.12 if MODE == "steps" else 1.0))):
+        pb = kid.pose.bones.get(bn)
+        if pb:
+            pb.scale = v
+            for fr in (0, 1, 60, 200): pb.keyframe_insert("scale", frame=fr)
+    print("KIDPROP it", it, "heads", round(H / hh, 2), "->", HEADS, "legs", round(hip / H, 2), "->", LEGF, "hs", round(hs, 2), "ls", round(ls, 2))
 for o in kid.children_recursive:
     if "sweater" in o.name: recolor(o, (0.5, 0.03, 0.04))       # the little red dress
     if "pants" in o.name: recolor(o, (0.86, 0.84, 0.8))         # white tights
