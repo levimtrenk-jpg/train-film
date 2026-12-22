@@ -8,7 +8,7 @@ feature : stylized 3D feature film (refs: Pixar/Disney 3D): real soft lighting (
           sheen, eyes 15 % larger, warm key + cool fill + rim."""
 import bpy, sys, os
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 sys.path.insert(0, "/home/claude/train"); sys.path.insert(0, "/home/claude/anim-engine/films/violin")
 import leads   # importing it builds a fresh scene: must come BEFORE the saved blend is opened
 blend, OUT, LOOK = sys.argv[-3], sys.argv[-2], sys.argv[-1]
@@ -58,6 +58,8 @@ if os.environ.get("REFRAME"):
             if pb: pts.append(r.matrix_world @ ((pb.head + pb.tail) / 2))
     if pts:
         ctr = sum(pts, Vector()) / len(pts); fwd = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized()
+        if os.environ.get("REYAW"):   # swing the view round the subject (hands hidden behind a body from the original angle)
+            fwd = (Matrix.Rotation(_m.radians(float(os.environ["REYAW"])), 3, "Z") @ fwd).normalized()
         if os.environ.get("REDIR"):   # optional new view direction "dx,dy,dz" (world)
             fwd = Vector([float(x) for x in os.environ["REDIR"].split(",")]).normalized()
         spread = max([(p - ctr).length for p in pts] + [0.0]) * 2
@@ -97,6 +99,10 @@ def sky_mat(m):
     nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial")
     tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Window"], sep.inputs[0])
     r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp
+    if os.environ.get("NIGHT") == "1" and LOOK == "anime":   # night windows: deep navy with a faint warm horizon (last station, wake-up)
+        cr.elements[0].position = 0.2; cr.elements[0].color = (0.08, 0.05, 0.06, 1)
+        e = cr.elements.new(0.45); e.color = (0.03, 0.035, 0.09, 1); cr.elements[-1].position = 0.95; cr.elements[-1].color = (0.01, 0.012, 0.04, 1)
+        nt.links.new(sep.outputs["Y"], r.inputs["Fac"]); em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(r.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0]); return
     pal = {"pencil": ((0.97, 0.96, 0.93), (0.9, 0.89, 0.86), (0.8, 0.8, 0.78)), "noir": ((0.55, 0.55, 0.55), (0.3, 0.3, 0.3), (0.08, 0.08, 0.08)),
            "water": ((1.0, 0.6, 0.2), (0.95, 0.35, 0.35), (0.45, 0.25, 0.6)), "paper": ((1.0, 0.55, 0.15), (0.95, 0.3, 0.3), (0.3, 0.18, 0.5))}.get(LOOK, ((1.0, 0.5, 0.12), (0.95, 0.3, 0.32), (0.32, 0.18, 0.52)))
     cr.elements[0].position = 0.25; cr.elements[0].color = (*pal[0], 1)

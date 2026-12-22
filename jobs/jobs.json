@@ -71,7 +71,7 @@
  },
  {
   "name": "anime-06",
-  "cmd": "python3 still_bench2.py ; env HANDS= W=1600 SMP=24 STAGE=proposal python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06a anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=hands:him RELENS=85 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06b anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=head:her python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06c anime",
+  "cmd": "python3 still_bench2.py ; env HANDS= W=1600 SMP=24 STAGE=proposal python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06a anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=hands:him RELENS=85 REYAW=75 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06b anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=head:her python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06c anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
@@ -84,7 +84,9 @@
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
-   "OUT": "/home/claude/train/q_ci_b07"
+   "OUT": "/home/claude/train/q_ci_b07",
+   "AFLOW": "260",
+   "GUESTN": "3"
   }
  },
  {
