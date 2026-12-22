@@ -28,7 +28,7 @@ jobs:
       - name: cache Blender (bpy wheel)
         uses: actions/cache@v4
         with: { path: ~/.cache/pip, key: bpy-5.3.0-numpy-pillow }
-      - run: pip install -q bpy==5.3.0 numpy pillow
+      - run: pip install -q bpy==5.3.0 numpy pillow opencv-contrib-python-headless
       # characters (CC0 MakeHuman packs + 5 CMU clips) live in this repo under humans/
       - name: cache Poly Haven assets
         id: ph

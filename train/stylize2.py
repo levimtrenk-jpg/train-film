@@ -106,7 +106,7 @@ def sky_mat(m):
     em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 3.0 if LOOK == "feature" else 1.0
     nt.links.new(r.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0])
 
-def cel(m, col, hair=False):
+def cel(m, col, hair=False, skin=False):
     nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial")
     geo = nt.nodes.new("ShaderNodeNewGeometry"); key = nt.nodes.new("ShaderNodeCombineXYZ")
     key.inputs[0].default_value, key.inputs[1].default_value, key.inputs[2].default_value = KEY
@@ -117,7 +117,7 @@ def cel(m, col, hair=False):
     r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
     b = np.clip(np.array(col) * np.array((1.06, 0.98, 0.9)), 0, 1); shade = b * np.array((0.62, 0.5, 0.78))   # warm base, violet-blue shadow (refs: coloured shadows, never grey)
     cr.elements[0].position = 0.0; cr.elements[0].color = (*shade, 1)
-    cr.elements[1].position = 0.52; cr.elements[1].color = (*b, 1)
+    cr.elements[1].position = 0.38 if skin else 0.52; cr.elements[1].color = (*b, 1)   # faces mostly lit (anime faces: little shadow, no half-face split)
     lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)   # polish: orange sunset light inside the carriage
     e = cr.elements.new(0.8); e.color = (*lit, 1)
     if hair:   # dark hair keeps its own hue when lit: the +0.08 offsets turned his hair skin-tan (looked like bald patches)
@@ -497,7 +497,7 @@ WARD = {
     "date":     {"him_jacket": _srgb(38, 52, 84), "him_knit": _srgb(232, 222, 200), "him_collar": _srgb(232, 222, 200), "him_jeans": _srgb(58, 58, 66), "him_shoes": _srgb(92, 60, 40), "her_pants": _srgb(120, 150, 195)},
     "proposal": {"him_jacket": _srgb(98, 104, 62), "him_knit": _srgb(236, 230, 214), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(48, 64, 100), "him_shoes": _srgb(120, 80, 50), "her_top": _srgb(238, 226, 200), "her_pants": _srgb(110, 140, 185)},
     "wedding":  {"him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
-    "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(230, 196, 160), "her_pants": _srgb(120, 110, 100)},
+    "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(120, 158, 150), "her_pants": _srgb(232, 222, 205)},   # sage knit + cream trousers (beige top read as bare skin, r1-08a)
     "old":      {"him_jacket": _srgb(196, 170, 130), "him_knit": _srgb(150, 140, 125), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(110, 85, 60), "him_shoes": _srgb(70, 50, 35), "her_top": _srgb(170, 150, 175), "her_pants": _srgb(90, 85, 95)},
     "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
                   "him_jeans": _srgb(55, 78, 120), "him_shoes": _srgb(235, 232, 225), "her_pants": _srgb(120, 150, 195), "her_shoes": _srgb(235, 232, 225)}}
@@ -570,7 +570,7 @@ for o in bpy.data.objects:
         if LOOK in NEWL: newlook(m, c, hair=hair, isbag=("bag" in key or "leather" in key))
         elif LOOK in ALT: alt(m, c, hair=hair, isbag=("bag" in key or "leather" in key))
         elif LOOK == "anime" and VARIANT == "wash" and not _is_person(o): wash(m, c)
-        elif LOOK == "anime": cel(m, c, hair=hair)
+        elif LOOK == "anime": cel(m, c, hair=hair, skin=(".body" in key or "skin" in key) and "eye" not in key)
         else:
             kind = "hair" if o.type == "CURVES" else ("skin" if (".body" in key or "skin" in key) else ("eye" if "eye" in key and "brow" not in key and "lash" not in key else "cloth"))
             soft3d(m, c, kind)
@@ -594,7 +594,7 @@ if LOOK == "anime":
         if ob.type == "MESH" and "eyebrow" in ob.name and not ob.hide_render and ob.name.split(".")[0] in ("her", "him"):
             try:
                 me_ = ob.data; n_ = len(me_.vertices); co_ = np.zeros(n_ * 3, np.float32); me_.vertices.foreach_get("co", co_); co_ = co_.reshape(-1, 3)
-                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.55" if ob.name.startswith("her") else "0.8"))
+                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.4" if ob.name.startswith("her") else "0.75"))
                 for side in (co_[:, 0] >= 0, co_[:, 0] < 0):
                     if side.any():
                         cz = co_[side, 2].mean(); co_[side, 2] = cz + (co_[side, 2] - cz) * kz
@@ -625,8 +625,8 @@ try:
                 if k not in kb_: return np.zeros(nvv)
                 a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
                 d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
-            lipw = np.clip((_delta("mouthPucker") - 0.45) / 0.4, 0, 1) ** 0.8   # only the lips themselves (0.15 spread pink over the face, draft 05)
-            bw = np.clip((np.maximum(_delta("cheekPuff"), _delta("cheekSquintLeft") + _delta("cheekSquintRight")) - 0.35) / 0.5, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
+            lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - 0.5) / 0.3, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
+            bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
             if True:
                 for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
                     at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
@@ -636,7 +636,7 @@ try:
                     nt = m_.node_tree; em = next((x for x in nt.nodes if x.type == "EMISSION"), None)
                     if not em or not em.inputs[0].is_linked: continue
                     src = em.inputs[0].links[0].from_socket
-                    for nm_, col_, k_ in (("blushw", (1.0, 0.4, 0.46, 1), 0.65), ("lipw", (0.8, 0.22, 0.28, 1), 1.0)):
+                    for nm_, col_, k_ in (("blushw", (1.0, 0.5, 0.55, 1), 0.22), ("lipw", (0.85, 0.35, 0.4, 1), 0.8)):
                         at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = nm_
                         mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k_
                         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if nm_ == "lipw" else "MIX"
@@ -654,7 +654,7 @@ if LOOK == "feature":
             o.scale = o.scale * 1.15
 # hide the photo-real eyelashes (a drawn/sculpted look has none at this size)
 for o in bpy.data.objects:
-    if "eyelashes" in o.name.lower(): o.hide_render = True
+    if "eyelashes" in o.name.lower(): o.hide_render = not (LOOK == "anime" and o.name.startswith("her"))   # anime: her lash line reads as the dark upper eyeliner
 # lights
 for o in bpy.data.objects:
     if o.type == "LIGHT": o.hide_render = LOOK not in ("feature", "clay")

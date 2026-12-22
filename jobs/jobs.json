@@ -99,7 +99,7 @@
  },
  {
   "name": "anime-09",
-  "cmd": "python3 still_child_v2.py ; env HANDS= W=1600 SMP=24 STAGE=home python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09a anime ; env HANDS= W=1600 SMP=24 STAGE=home REFRAME=hand_r:him RELENS=85 python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09b anime",
+  "cmd": "python3 still_child_v2.py ; env HANDS= W=1600 SMP=24 STAGE=home python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09a anime ; env HANDS= W=1600 SMP=24 STAGE=home REFRAME=hands:him RELENS=70 python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09b anime",
   "env": {
    "MODE": "mark",
    "SAVEBLEND": "1",
