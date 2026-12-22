@@ -1,0 +1,164 @@
+[
+ {
+  "name": "anime-01",
+  "cmd": "python3 still_platform.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s01/scene.blend /home/claude/train/q_ci_a01 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s01"
+  }
+ },
+ {
+  "name": "anime-02",
+  "cmd": "python3 scene.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s02/scene.blend /home/claude/train/q_ci_a02 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "2",
+   "SHOTS": "2",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s02"
+  }
+ },
+ {
+  "name": "anime-03",
+  "cmd": "python3 scene.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s03/scene.blend /home/claude/train/q_ci_a03 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "3",
+   "SHOTS": "3",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s03"
+  }
+ },
+ {
+  "name": "anime-04",
+  "cmd": "python3 scene.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s04/scene.blend /home/claude/train/q_ci_a04 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "4",
+   "SHOTS": "4",
+   "NEXT": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s04"
+  }
+ },
+ {
+  "name": "anime-05",
+  "cmd": "python3 still_street2.py && STAGE=date W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s05/scene.blend /home/claude/train/q_ci_a05 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s05"
+  }
+ },
+ {
+  "name": "anime-06",
+  "cmd": "python3 still_bench2.py && STAGE=proposal W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s06/scene.blend /home/claude/train/q_ci_a06 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s06"
+  }
+ },
+ {
+  "name": "anime-07",
+  "cmd": "python3 still_wedding.py && STAGE=wedding W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s07/scene.blend /home/claude/train/q_ci_a07 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s07"
+  }
+ },
+ {
+  "name": "anime-08",
+  "cmd": "python3 still_child_v2.py && STAGE=home W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s08/scene.blend /home/claude/train/q_ci_a08 anime",
+  "env": {
+   "MODE": "steps",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s08"
+  }
+ },
+ {
+  "name": "anime-09",
+  "cmd": "python3 still_child_v2.py && STAGE=home W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s09/scene.blend /home/claude/train/q_ci_a09 anime",
+  "env": {
+   "MODE": "mark",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s09"
+  }
+ },
+ {
+  "name": "anime-10",
+  "cmd": "python3 still_old.py && STAGE=old W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s10/scene.blend /home/claude/train/q_ci_a10 anime",
+  "env": {
+   "SALTPEP": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s10"
+  }
+ },
+ {
+  "name": "anime-12",
+  "cmd": "python3 scene.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s12/scene.blend /home/claude/train/q_ci_a12 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "12",
+   "SHOTS": "12",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s12"
+  }
+ },
+ {
+  "name": "anime-13",
+  "cmd": "python3 scene.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s13/scene.blend /home/claude/train/q_ci_a13 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "13",
+   "SHOTS": "13",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s13"
+  }
+ },
+ {
+  "name": "anime-14",
+  "cmd": "python3 still_platform.py && STAGE=train W=1920 SMP=24 python3 stylize2.py /home/claude/train/q_ci_s14/scene.blend /home/claude/train/q_ci_a14 anime",
+  "env": {
+   "END": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_s14"
+  }
+ }
+]

@@ -1,0 +1,62 @@
+name: render
+# Train film stills. Edit jobs/jobs.json and push: every entry renders as its own job, up to 20 at once.
+# Blender (pip bpy), the characters and the Poly Haven assets are cached, so a job starts rendering in about a minute.
+on:
+  push:
+    branches: [main]
+    paths: ['jobs/jobs.json']
+  workflow_dispatch:
+concurrency: { group: render, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json"))]))')" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { job: "${{ fromJson(needs.plan.outputs.matrix) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: cache Blender (bpy wheel)
+        uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: bpy-5.3.0-numpy-pillow }
+      - run: pip install -q bpy==5.3.0 numpy pillow
+      # characters (CC0 MakeHuman packs + 5 CMU clips) live in this repo under humans/
+      - name: cache Poly Haven assets
+        id: ph
+        uses: actions/cache@v4
+        with: { path: violin/assets, key: "ph-${{ hashFiles('violin/assets_manifest.json') }}" }
+      - if: steps.ph.outputs.cache-hit != 'true'
+        run: python3 violin/tools/fetch_assets.py
+      - name: same paths as the local studio
+        run: |
+          sudo mkdir -p /home/claude/b3d /home/claude/anim-engine/films && sudo chown -R "$USER" /home/claude
+          ln -s "$PWD/train" /home/claude/train; ln -s "$PWD/humans" /home/claude/b3d/humans; ln -s "$PWD/violin" /home/claude/anim-engine/films/violin
+      - name: render
+        run: |
+          cd /home/claude/train
+          python3 - <<'PY' > /tmp/cmd.sh
+          import json, os
+          j = [x for x in json.load(open("/home/claude/train/../jobs/jobs.json")) if x["name"] == os.environ["JOB"]][0]
+          print("set -e")
+          print("export " + " ".join(f"{k}='{v}'" for k, v in j.get("env", {}).items()) if j.get("env") else "true")
+          print(j["cmd"])
+          PY
+          cat /tmp/cmd.sh; mkdir -p /home/claude/train/out_ci; bash /tmp/cmd.sh 2>&1 | tee /home/claude/train/out_ci/${{ matrix.job }}.log | grep -aE "SAVED|PRECHECK|RENDER_SECONDS|Error|rror:" || true
+        env: { JOB: "${{ matrix.job }}" }
+      - name: collect
+        if: always()
+        run: |
+          mkdir -p results/${{ matrix.job }}; cd /home/claude/train
+          find . -newer /tmp/cmd.sh \( -name '*.png' -o -name '*.jpg' -o -name '*.txt' \) -path './q_*' -exec cp --parents {} "$GITHUB_WORKSPACE/results/${{ matrix.job }}/" \; || true
+          cp out_ci/*.log "$GITHUB_WORKSPACE/results/${{ matrix.job }}/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.job }}", path: "results/${{ matrix.job }}", retention-days: 14 }

@@ -1,0 +1,316 @@
+{
+ "hdris": [
+  "abandoned_hall_01",
+  "autumn_park",
+  "bloem_train_track_clear",
+  "borghese_gardens",
+  "dresden_station_night",
+  "evening_meadow",
+  "garden_nook",
+  "kiara_interior",
+  "music_hall_01",
+  "old_room",
+  "old_tree_in_city_park",
+  "small_workshop",
+  "snowy_field",
+  "snowy_park_01",
+  "storeroom",
+  "winter_evening",
+  "winter_sky"
+ ],
+ "textures": {
+  "aerial_grass_rock": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "asphalt_snow": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "bark_brown_01": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "bicolour_gravel": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "brown_leather": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "brown_mud_leaves_01": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "cobblestone_floor_01": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "cobblestone_floor_04": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "concrete_floor_worn_001": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "dark_wooden_planks": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "decrepit_wallpaper": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "diagonal_parquet": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "fabric_pattern_07": {
+   "maps": [
+    "ao",
+    "arm",
+    "nor",
+    "rough"
+   ],
+   "res": "1k"
+  },
+  "fine_grained_wood": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "old_wood_floor": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "plastered_wall_02": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "raw_plank_wall": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "red_brick_03": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "rough_wood": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "rusty_metal_02": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "snow_02": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "velour_velvet": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "weathered_planks": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "wood_table_worn": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  },
+  "worn_plaster_wall": {
+   "maps": [
+    "ao",
+    "arm",
+    "diff",
+    "nor",
+    "rough"
+   ],
+   "res": "2k"
+  }
+ },
+ "models": [
+  "ArmChair_01",
+  "Rockingchair_01",
+  "Shelf_01",
+  "WoodenChair_01",
+  "WoodenTable_01",
+  "alarm_clock_01",
+  "bench_vice_01",
+  "brass_candleholders",
+  "cardboard_box_01",
+  "ceramic_vase_01",
+  "dead_tree_trunk",
+  "desk_lamp_arm_01",
+  "dining_chair_02",
+  "dining_table",
+  "drawer_cabinet",
+  "electric_stove",
+  "flower_gazania",
+  "folding_wooden_stool",
+  "grass_medium_01",
+  "hand_plane_no4",
+  "handsaw_wood",
+  "hanging_industrial_lamp",
+  "hanging_picture_frame_01",
+  "magnifying_glass_01",
+  "mantel_clock_01",
+  "painted_wooden_bench",
+  "painted_wooden_chair_01",
+  "postcard_set_01",
+  "potted_plant_01",
+  "small_wooden_table_01",
+  "standing_picture_frame_01",
+  "street_lamp_01",
+  "street_lamp_02",
+  "vintage_oil_lamp",
+  "vintage_radio_transceiver",
+  "vintage_suitcase",
+  "wall_clock",
+  "wooden_bookshelf_worn",
+  "wooden_crate_01",
+  "wooden_lantern_01",
+  "wooden_picnic_table",
+  "wooden_stool_01"
+ ]
+}

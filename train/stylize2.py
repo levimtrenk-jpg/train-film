@@ -1,0 +1,698 @@
+"""stylize2.py BLEND OUT LOOK  (the director Dec 22 17:59: pick between 'hand-drawn anime' and 'stylized 3D feature').
+Not only a shader swap: hair becomes sculpted masses, skin one clean tone, faces simplified, light restyled.
+anime   : cel shading (2 tones + thin rim), thin coloured line art (Freestyle), painted sunset outside the windows,
+          hair as solid masses with one hard highlight band (refs: Makoto Shinkai / Ghibli stills: flat cel
+          characters over a rich painted background, warm low sun).
+feature : stylized 3D feature film (refs: Pixar/Disney 3D): real soft lighting (Cycles GI), smooth subsurface skin
+          without pores/blotches, clothes as soft single-colour fabric, hair as thick smooth clumps with soft
+          sheen, eyes 15 % larger, warm key + cool fill + rim."""
+import bpy, sys, os
+import numpy as np
+from mathutils import Vector
+sys.path.insert(0, "/home/claude/train"); sys.path.insert(0, "/home/claude/anim-engine/films/violin")
+import leads   # importing it builds a fresh scene: must come BEFORE the saved blend is opened
+blend, OUT, LOOK = sys.argv[-3], sys.argv[-2], sys.argv[-1]
+VARIANT = os.environ.get("VARIANT", "")   # anime sub-looks: wash (watercolour background), ink (thick brush lines)
+OUTNAME = LOOK + ("_" + VARIANT if VARIANT else "")
+bpy.ops.wm.open_mainfile(filepath=blend)
+sc = bpy.context.scene; cam = sc.camera
+os.makedirs(OUT, exist_ok=True)
+W = int(os.environ.get("W", "960")); sc.render.resolution_x = W; sc.render.resolution_y = W * 9 // 16
+sc.render.resolution_percentage = 100; sc.render.use_border = False
+if os.environ.get("BORDER"):   # region render for fixes (the director 21:28: shorten every loop): fractions x0,y0,x1,y1 from bottom-left
+    _b = [float(x) for x in os.environ["BORDER"].split(",")]; sc.render.use_border = True; sc.render.use_crop_to_border = True
+    sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = _b
+sc.cycles.samples = int(os.environ.get("SMP", "24")); sc.cycles.use_denoising = True
+sc.view_settings.view_transform = "AgX" if LOOK in ("feature", "clay") else "Standard"; sc.view_settings.look = "None"
+sc.view_settings.exposure = float(os.environ.get("EXPO2", "0.0"))
+for o in bpy.data.objects:   # stylized needs no fine subdivision (Freestyle ran out of memory on it)
+    for md in getattr(o, "modifiers", []):
+        if md.type == "SUBSURF": md.render_levels = min(md.render_levels, 1); md.levels = min(md.levels, 1)
+        if md.type == "MULTIRES": md.render_levels = 0
+
+# ---- his APPROVED haircut (test 20): run the taper branch of face_him_v2 on the saved rig ----
+him = bpy.data.objects["him"]; hb = bpy.data.objects["him.body"]
+for n in ("him_short_hair", "him.short02", "him.hair_strands"):
+    o = bpy.data.objects.get(n)
+    if o: o.hide_render = True
+src = open("/home/claude/train/face_him_v2.py").read().splitlines()
+blk = ["import hairclump, math, os as _os"] + [l[4:] for l in src[10:81]]
+os.environ["HIMN"] = os.environ.get("HIMN", "90000")
+try:
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    print("HAIRCUT approved taper OK")
+except Exception as e:
+    import traceback; traceback.print_exc(); print("HAIRCUT FAIL", e)
+
+KEY = (cam.matrix_world.to_3x3() @ Vector((0.75, 0.35, 0.45))).normalized()   # low sun from the window side
+
+def mat_colour(m, n):
+    n = n.lower()
+    if "bag" in n or "leather" in n: return (0.62, 0.05, 0.07)
+    if "glass" in n or "window" in n: return None
+    if any(k in n for k in ("eyebrow", "eyelash")): return (0.1, 0.06, 0.045) if ("woman" in n or "her" in n) and "eyebrow" in n else (0.05, 0.03, 0.025)   # her brows softer
+    if "hair" in n or "strand" in n or "short" in n: return (0.07, 0.045, 0.035) if "him" in n else (0.05, 0.03, 0.025)
+    if "sweater" in n and "her" in n: return (0.55, 0.12, 0.14)       # her sweater: deep red-rose (bag stays the brighter red)
+    if "pants" in n and "her" in n: return (0.18, 0.2, 0.28)
+    if "suit" in n and "him" in n: return (0.14, 0.15, 0.19) if LOOK == "anime" else (0.05, 0.055, 0.08)
+    if "shoe" in n: return (0.08, 0.06, 0.05)
+    if ".body" in n or "skin" in n or "high-poly" in n: return (0.85, 0.6, 0.48) if "her" in n else (0.8, 0.55, 0.42)
+    if "eye" in n: return (0.92, 0.92, 0.9)
+    if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+    b = next((x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
+    if b and not b.inputs["Base Color"].is_linked: return tuple(b.inputs["Base Color"].default_value[:3])
+    for x in m.node_tree.nodes:
+        if x.type == "TEX_IMAGE" and x.image and x.image.size[0] > 0:
+            try:
+                im = x.image.copy(); im.scale(8, 8); px = np.array(im.pixels[:]).reshape(-1, 4)[:, :3]; bpy.data.images.remove(im); return tuple(px.mean(0))
+            except Exception: pass
+    return (0.5, 0.5, 0.52)
+
+def sky_mat(m):
+    """windows: a painted dusk sky (vertical gradient orange -> rose -> violet)"""
+    nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Window"], sep.inputs[0])
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp
+    pal = {"pencil": ((0.97, 0.96, 0.93), (0.9, 0.89, 0.86), (0.8, 0.8, 0.78)), "noir": ((0.55, 0.55, 0.55), (0.3, 0.3, 0.3), (0.08, 0.08, 0.08)),
+           "water": ((1.0, 0.6, 0.2), (0.95, 0.35, 0.35), (0.45, 0.25, 0.6)), "paper": ((1.0, 0.55, 0.15), (0.95, 0.3, 0.3), (0.3, 0.18, 0.5))}.get(LOOK, ((1.0, 0.5, 0.12), (0.95, 0.3, 0.32), (0.32, 0.18, 0.52)))
+    cr.elements[0].position = 0.25; cr.elements[0].color = (*pal[0], 1)
+    e = cr.elements.new(0.6); e.color = (*pal[1], 1)
+    cr.elements[2].position = 0.95; cr.elements[2].color = (*pal[2], 1)
+    nt.links.new(sep.outputs["Y"], r.inputs["Fac"])
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 3.0 if LOOK == "feature" else 1.0
+    nt.links.new(r.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0])
+
+def cel(m, col, hair=False):
+    nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial")
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); key = nt.nodes.new("ShaderNodeCombineXYZ")
+    key.inputs[0].default_value, key.inputs[1].default_value, key.inputs[2].default_value = KEY
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    nt.links.new(geo.outputs["Normal"], dot.inputs[0]); nt.links.new(key.outputs[0], dot.inputs[1])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -1; mr.inputs["From Max"].default_value = 1
+    nt.links.new(dot.outputs["Value"], mr.inputs["Value"])
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
+    b = np.clip(np.array(col) * np.array((1.06, 0.98, 0.9)), 0, 1); shade = b * np.array((0.62, 0.5, 0.78))   # warm base, violet-blue shadow (refs: coloured shadows, never grey)
+    cr.elements[0].position = 0.0; cr.elements[0].color = (*shade, 1)
+    cr.elements[1].position = 0.52; cr.elements[1].color = (*b, 1)
+    lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)   # polish: orange sunset light inside the carriage
+    e = cr.elements.new(0.8); e.color = (*lit, 1)
+    if hair:   # dark hair keeps its own hue when lit: the +0.08 offsets turned his hair skin-tan (looked like bald patches)
+        e.color = (*np.clip(b * np.array((1.35, 1.2, 1.05)), 0, 1), 1)
+        h = cr.elements.new(0.93); h.color = (*np.clip(b * 2.1, 0, 1), 1)   # one narrow hard highlight band
+    nt.links.new(mr.outputs["Result"], r.inputs["Fac"])
+    c_ = r.outputs[0]
+    if os.environ.get("RICH", "1") == "1":   # the director Dec 23 00:31: real shading. Refs (Shinkai / Hosoda / Violet Evergarden): coloured shadows,
+        L = nt.links                          # a warm rim on the sun side, a soft top-to-bottom gradient, contact shadows in the creases
+        lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+        rmr = nt.nodes.new("ShaderNodeMapRange"); rmr.inputs["From Min"].default_value = 0.62; rmr.inputs["From Max"].default_value = 0.66   # hard-edged rim band
+        L.new(lw.outputs["Facing"], rmr.inputs["Value"])
+        sun = nt.nodes.new("ShaderNodeMapRange"); sun.inputs["From Min"].default_value = 0.45; sun.inputs["From Max"].default_value = 0.6
+        L.new(mr.outputs["Result"], sun.inputs["Value"])   # only on the side that faces the key light
+        rm = nt.nodes.new("ShaderNodeMath"); rm.operation = "MULTIPLY"; L.new(rmr.outputs["Result"], rm.inputs[0]); L.new(sun.outputs["Result"], rm.inputs[1])
+        rk = nt.nodes.new("ShaderNodeMath"); rk.operation = "MULTIPLY"; rk.inputs[1].default_value = float(os.environ.get("RIMK", "0.55")); L.new(rm.outputs[0], rk.inputs[0])
+        rmix = nt.nodes.new("ShaderNodeMix"); rmix.data_type = "RGBA"; rmix.blend_type = "SCREEN"; rmix.inputs["B"].default_value = (1.0, 0.72, 0.42, 1)
+        L.new(rk.outputs[0], rmix.inputs["Factor"]); L.new(c_, rmix.inputs["A"]); c_ = rmix.outputs["Result"]
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.08; ao.samples = 8
+        aor = nt.nodes.new("ShaderNodeMapRange"); aor.inputs["From Min"].default_value = 0.0; aor.inputs["From Max"].default_value = 0.85
+        aor.inputs["To Min"].default_value = 0.62; aor.inputs["To Max"].default_value = 1.0; L.new(ao.outputs["AO"], aor.inputs["Value"])
+        aom = nt.nodes.new("ShaderNodeMix"); aom.data_type = "RGBA"; aom.blend_type = "MULTIPLY"; aom.inputs["Factor"].default_value = 1.0
+        aoc = nt.nodes.new("ShaderNodeCombineColor"); L.new(aor.outputs["Result"], aoc.inputs[0]); L.new(aor.outputs["Result"], aoc.inputs[1]); L.new(aor.outputs["Result"], aoc.inputs[2])
+        L.new(c_, aom.inputs["A"]); L.new(aoc.outputs[0], aom.inputs["B"]); c_ = aom.outputs["Result"]
+        tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Window"], sp.inputs[0])
+        gr = nt.nodes.new("ShaderNodeMapRange"); gr.inputs["To Min"].default_value = 0.88; gr.inputs["To Max"].default_value = 1.07; L.new(sp.outputs["Y"], gr.inputs["Value"])
+        gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs["Factor"].default_value = 1.0
+        gc = nt.nodes.new("ShaderNodeCombineColor"); L.new(gr.outputs["Result"], gc.inputs[0]); L.new(gr.outputs["Result"], gc.inputs[1]); L.new(gr.outputs["Result"], gc.inputs[2])
+        L.new(c_, gm.inputs["A"]); L.new(gc.outputs[0], gm.inputs["B"]); c_ = gm.outputs["Result"]
+    em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(c_, em.inputs[0]); nt.links.new(em.outputs[0], out.inputs[0])
+
+def soft3d(m, col, kind):
+    nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial")
+    if kind == "hair":
+        h = nt.nodes.new("ShaderNodeBsdfHairPrincipled"); h.parametrization = "COLOR"
+        h.inputs["Color"].default_value = (*col, 1); h.inputs["Roughness"].default_value = 0.45
+        try: h.inputs["Radial Roughness"].default_value = 0.6
+        except Exception: pass
+        nt.links.new(h.outputs[0], out.inputs[0]); return
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled"); b.inputs["Base Color"].default_value = (*col, 1)
+    b.inputs["Roughness"].default_value = {"skin": 0.48, "eye": 0.05}.get(kind, 0.75)
+    if kind == "skin":
+        b.inputs["Subsurface Weight"].default_value = 0.35; b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
+        b.inputs["Subsurface Scale"].default_value = 0.02
+    if kind == "cloth":
+        b.inputs["Sheen Weight"].default_value = 0.4
+    nt.links.new(b.outputs[0], out.inputs[0])
+
+def hair_to_mass(o, every=4, r=0.0025, voxel=0.0035):
+    """Stylized hair = one sculpted surface (feature films / anime model sheets), not strands:
+    every Nth strand -> tube (Curve to Mesh) -> voxel remesh (fuses the tubes) -> smooth -> new mesh at the same parent."""
+    ng = bpy.data.node_groups.new("hair_tubes", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi = ng.nodes.new("NodeGroupInput"); go = ng.nodes.new("NodeGroupOutput")
+    idx = ng.nodes.new("GeometryNodeInputIndex"); md = ng.nodes.new("ShaderNodeMath"); md.operation = "MODULO"; md.inputs[1].default_value = every
+    cmp = ng.nodes.new("FunctionNodeCompare"); cmp.data_type = "FLOAT"; cmp.operation = "NOT_EQUAL"; cmp.inputs[1].default_value = 0
+    dl = ng.nodes.new("GeometryNodeDeleteGeometry"); dl.domain = "CURVE"
+    ci = ng.nodes.new("GeometryNodeCurvePrimitiveCircle"); ci.inputs["Resolution"].default_value = 4; ci.inputs["Radius"].default_value = r
+    c2m = ng.nodes.new("GeometryNodeCurveToMesh")
+    L = ng.links
+    L.new(idx.outputs[0], md.inputs[0]); L.new(md.outputs[0], cmp.inputs[0])
+    L.new(gi.outputs[0], dl.inputs["Geometry"]); L.new(cmp.outputs[0], dl.inputs["Selection"])
+    rs = ng.nodes.new("GeometryNodeResampleCurve"); rs.inputs["Count"].default_value = 10   # OOM: fewer points per tube
+    L.new(dl.outputs[0], rs.inputs["Curve"]); L.new(rs.outputs[0], c2m.inputs["Curve"]); L.new(ci.outputs[0], c2m.inputs["Profile Curve"]); L.new(c2m.outputs[0], go.inputs[0])
+    m = o.modifiers.new("tubes", "NODES"); m.node_group = ng
+    try:
+        return _mass(o, m, voxel)
+    finally:
+        if o.modifiers.get("tubes"): o.modifiers.remove(o.modifiers["tubes"])   # a failed build must not render millions of tubes
+
+def _mass(o, m, voxel):
+    dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg)
+    gs_ = ev.evaluated_geometry(); gm = gs_.mesh   # keep gs_ alive: its mesh is freed with it. new_from_object refuses a curves object ('no geometry data')
+    nv = len(gm.vertices); co = np.zeros(nv * 3, np.float32); gm.vertices.foreach_get("co", co)
+    nl = len(gm.loops); lv = np.zeros(nl, np.int32); gm.loops.foreach_get("vertex_index", lv)
+    npo = len(gm.polygons); ls_ = np.zeros(npo, np.int32); lt = np.zeros(npo, np.int32)
+    gm.polygons.foreach_get("loop_start", ls_); gm.polygons.foreach_get("loop_total", lt)
+    me = bpy.data.meshes.new(o.name + "_massmesh")
+    me.vertices.add(nv); me.vertices.foreach_set("co", co); me.loops.add(nl); me.loops.foreach_set("vertex_index", lv)
+    me.polygons.add(npo); me.polygons.foreach_set("loop_start", ls_); me.polygons.foreach_set("loop_total", lt)
+    me.update(); me.validate()
+    del gs_
+    mo = bpy.data.objects.new(o.name + "_mass", me); sc.collection.objects.link(mo)
+    mo.parent = o.parent; mo.parent_type = o.parent_type; mo.parent_bone = o.parent_bone
+    mo.matrix_parent_inverse = o.matrix_parent_inverse.copy(); mo.matrix_basis = o.matrix_basis.copy()
+    rm = mo.modifiers.new("fuse", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = voxel; rm.adaptivity = 0.0
+    sm = mo.modifiers.new("soft", "SMOOTH"); sm.factor = 1.0; sm.iterations = int(os.environ.get("HSMOOTH", "30"))
+    o.hide_render = True
+    print("HAIRMASS", o.name, "verts", len(me.vertices))
+    return mo
+
+def hair_locks(o, every=40, r=0.007, res=6):
+    """anime short hair (research Dec 22): big pointed clumps flowing from the crown, short hair lifts, fringe falls on the brow.
+    every Nth strand of the approved cut -> tapered tube (radius r at the root -> 0 at the tip) = one pointed lock; no remesh, so tips stay sharp."""
+    ng = bpy.data.node_groups.new("hair_locks", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N = ng.nodes; L = ng.links; gi = N.new("NodeGroupInput"); go = N.new("NodeGroupOutput")
+    idx = N.new("GeometryNodeInputIndex"); md = N.new("ShaderNodeMath"); md.operation = "MODULO"; md.inputs[1].default_value = every
+    cmp = N.new("FunctionNodeCompare"); cmp.data_type = "FLOAT"; cmp.operation = "NOT_EQUAL"; cmp.inputs[1].default_value = 0
+    dl = N.new("GeometryNodeDeleteGeometry"); dl.domain = "CURVE"
+    rs = N.new("GeometryNodeResampleCurve"); rs.inputs["Count"].default_value = 8
+    sp = N.new("GeometryNodeSplineParameter"); inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    pw = N.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 0.8
+    mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = r
+    sr = N.new("GeometryNodeSetCurveRadius")
+    ci = N.new("GeometryNodeCurvePrimitiveCircle"); ci.inputs["Resolution"].default_value = res; ci.inputs["Radius"].default_value = 1.0
+    c2m = N.new("GeometryNodeCurveToMesh")
+    pass
+    L.new(idx.outputs[0], md.inputs[0]); L.new(md.outputs[0], cmp.inputs[0])
+    sl = N.new("GeometryNodeSplineLength"); lc = N.new("FunctionNodeCompare"); lc.data_type = "FLOAT"; lc.operation = "GREATER_THAN"
+    lc.inputs[1].default_value = float(os.environ.get("LKMAXLEN", "0.07"))   # a few stray strands span 2 m (bbox 2.16 m -> OOM): drop any lock longer than 7 cm
+    orr = N.new("FunctionNodeBooleanMath"); orr.operation = "OR"
+    L.new(sl.outputs["Length"], lc.inputs[0]); L.new(cmp.outputs[0], orr.inputs[0]); L.new(lc.outputs[0], orr.inputs[1])
+    L.new(gi.outputs[0], dl.inputs["Geometry"]); L.new(orr.outputs[0], dl.inputs["Selection"])
+    L.new(dl.outputs[0], rs.inputs["Curve"]); L.new(sp.outputs["Factor"], inv.inputs[1]); L.new(inv.outputs[0], pw.inputs[0])
+    ad = N.new("ShaderNodeMath"); ad.operation = "ADD"; ad.inputs[1].default_value = 0.15   # tips never reach 0: degenerate tips blew up Freestyle (OOM)
+    L.new(pw.outputs[0], ad.inputs[0]); L.new(ad.outputs[0], mul.inputs[0])
+    L.new(rs.outputs[0], sr.inputs["Curve"]); L.new(mul.outputs[0], sr.inputs["Radius"])
+    if "Scale" in c2m.inputs:   # Blender 5: Curve to Mesh ignores the radius attribute -> profile radius 1 m (bbox 2 m, OOM). Feed the taper into Scale.
+        L.new(mul.outputs[0], c2m.inputs["Scale"])
+    L.new(sr.outputs[0], c2m.inputs["Curve"]); L.new(ci.outputs[0], c2m.inputs["Profile Curve"]); L.new(c2m.outputs[0], go.inputs[0])
+    m = o.modifiers.new("locks", "NODES"); m.node_group = ng
+    try:
+        dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg); gs_ = ev.evaluated_geometry(); gm = gs_.mesh
+        nv = len(gm.vertices); co = np.zeros(nv * 3, np.float32); gm.vertices.foreach_get("co", co)
+        nl = len(gm.loops); lv = np.zeros(nl, np.int32); gm.loops.foreach_get("vertex_index", lv)
+        npo = len(gm.polygons); ls_ = np.zeros(npo, np.int32); lt = np.zeros(npo, np.int32)
+        gm.polygons.foreach_get("loop_start", ls_); gm.polygons.foreach_get("loop_total", lt)
+        me = bpy.data.meshes.new(o.name + "_locksmesh"); me.vertices.add(nv); me.vertices.foreach_set("co", co)
+        me.loops.add(nl); me.loops.foreach_set("vertex_index", lv); me.polygons.add(npo)
+        me.polygons.foreach_set("loop_start", ls_); me.polygons.foreach_set("loop_total", lt); me.update(calc_edges=True); me.validate(); del gs_   # no edges = corrupt mesh -> Freestyle OOM
+        mo = bpy.data.objects.new(o.name + "_locks", me); sc.collection.objects.link(mo)
+        mo.parent = o.parent; mo.parent_type = o.parent_type; mo.parent_bone = o.parent_bone
+        mo.matrix_parent_inverse = o.matrix_parent_inverse.copy(); mo.matrix_basis = o.matrix_basis.copy()
+        vx = float(os.environ.get("LKVOX", "0.0018"))
+        if vx > 0:   # open thin tubes made Freestyle's view map grow until OOM: fuse into one closed surface, keep the points (small voxel, light smooth)
+            rm = mo.modifiers.new("fuse", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = vx; rm.adaptivity = 0.0
+            sm = mo.modifiers.new("soft", "SMOOTH"); sm.factor = 0.8; sm.iterations = int(os.environ.get("LKSM", "4"))
+        print("HAIRLOCKS", o.name, "verts", nv); return mo
+    finally:
+        if o.modifiers.get("locks"): o.modifiers.remove(o.modifiers["locks"])
+
+masses = []
+for o in list(bpy.data.objects):
+    if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
+        try:
+            if "shortcut" in o.name and os.environ.get("AHAIR", "1") == "1" and LOOK == "anime":   # researched anime crop (the director Dec 22 22:32)
+                import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+                hb = bpy.data.objects.get("him"); ah = anime_hair.build(o, hb, sc, n_locks=int(os.environ.get("AHN", "320")))
+                ah.data.materials.clear(); ah.data.materials.append(mat); o.hide_render = True
+                masses.append((ah, mat, (0.07, 0.045, 0.03))); continue
+            if "shortcut" in o.name and os.environ.get("HLOCKS", "0") == "1":   # his cut = anime locks only (the fused helmet looked odd to the director, Dec 22 22:32)
+                mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+                lk = hair_locks(o, every=int(os.environ.get("LKEVERY", "40")), r=float(os.environ.get("LKR", "0.007")))
+                lk.data.materials.clear(); lk.data.materials.append(mat); o.hide_render = True
+                masses.append((lk, mat, (0.07, 0.045, 0.03))); continue
+            mo = hair_to_mass(o, every=12 if o.name.startswith("her") else 4, r=0.0035 if o.name.startswith("her") else 0.0022,
+                              voxel=0.005 if o.name.startswith("her") else 0.0045)
+            mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+            hc = (0.045, 0.028, 0.022) if o.name.startswith("her") else (0.07, 0.045, 0.03)
+            masses.append((mo, mat, hc))
+
+        except Exception as e:
+            import traceback; traceback.print_exc(); print("HAIRMASS FAIL", o.name, e)
+# faces: open the eyes wider (ARKit shape keys on these bodies) and, for the 3D feature look, a slightly bigger head
+for nm in ("her.body", "him.body"):
+    b = bpy.data.objects.get(nm)
+    if b and b.data.shape_keys:
+        kb = b.data.shape_keys.key_blocks
+        for k in ("eyeWideLeft", "eyeWideRight"):
+            if k in kb: kb[k].value = float(os.environ.get("EYEWIDE", "0.45"))
+        print("EYEWIDE", nm, "eyeWideLeft" in kb)
+        if nm == "her.body" and LOOK == "anime":   # the director Dec 23 00:11: her face a little prettier and more delicate (anime heroine refs: bigger soft eyes, gentle smile, soft brows)
+            for k, v in (("eyeWideLeft", 0.62), ("eyeWideRight", 0.62), ("mouthSmileLeft", 0.16), ("mouthSmileRight", 0.16),
+                         ("cheekSquintLeft", 0.08), ("cheekSquintRight", 0.08), ("browInnerUp", 0.1), ("mouthPucker", 0.06)):
+                if k in kb: kb[k].value = float(os.environ.get("HF_" + k, v))
+            print("HERFACE delicate")
+if LOOK == "feature":
+    for rn in ("her", "him"):
+        r = bpy.data.objects.get(rn)
+        if r and "head" in r.pose.bones: r.pose.bones["head"].scale = (1.08, 1.08, 1.08)
+
+ALT = ("water", "pencil", "paper", "noir")
+def alt(m, col, hair=False, isbag=False):
+    """more looks (the director 19:27): watercolour, pencil + red bag, paper cut-out, noir + red bag"""
+    nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial"); L = nt.links
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); key = nt.nodes.new("ShaderNodeCombineXYZ")
+    key.inputs[0].default_value, key.inputs[1].default_value, key.inputs[2].default_value = KEY
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    L.new(geo.outputs["Normal"], dot.inputs[0]); L.new(key.outputs[0], dot.inputs[1])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -1; mr.inputs["From Max"].default_value = 1
+    L.new(dot.outputs["Value"], mr.inputs["Value"])
+    b = np.array(col, float); lum = float(b @ np.array((0.3, 0.59, 0.11)))
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp
+    if LOOK == "water":
+        b = np.clip(b * 1.05, 0, 1)            # pastel, light like wet paper
+        cr.interpolation = "EASE"; cr.elements[0].position = 0.2; cr.elements[0].color = (*(b * np.array((0.7, 0.7, 0.85))), 1)
+        cr.elements[1].position = 0.75; cr.elements[1].color = (*np.clip(b * 1.08, 0, 1), 1)
+    elif LOOK == "pencil":
+        g = 1.0 - (1.0 - lum) * 0.55                                    # graphite value on white paper
+        base = b if isbag else np.array((g, g, g * 0.97))
+        cr.interpolation = "CONSTANT"; cr.elements[0].position = 0.0; cr.elements[0].color = (*(base * 0.72), 1)
+        cr.elements[1].position = 0.5; cr.elements[1].color = (*base, 1)
+    elif LOOK == "paper":
+        cr.interpolation = "CONSTANT"; cr.elements[0].position = 0.0; cr.elements[0].color = (*(b * 0.8), 1)
+        cr.elements[1].position = 0.45; cr.elements[1].color = (*b, 1)
+    else:   # noir
+        g = np.clip((lum - 0.15) * 1.8 + 0.15, 0.03, 0.95); base = b if isbag else np.array((g, g, g))
+        cr.interpolation = "CONSTANT"; cr.elements[0].position = 0.0; cr.elements[0].color = (*(base * 0.25), 1)
+        cr.elements[1].position = 0.55; cr.elements[1].color = (*base, 1)
+        if hair: e = cr.elements.new(0.88); e.color = (0.75, 0.75, 0.75, 1)
+    L.new(mr.outputs["Result"], r.inputs["Fac"]); c = r.outputs["Color"]
+    # paper / brush texture
+    tex = {"water": ("noise", 18, 0.28), "pencil": ("wave", 900, 0.18), "paper": ("noise", 260, 0.10), "noir": ("noise", 400, 0.05)}[LOOK]
+    if tex[0] == "wave":   # pencil hatching only in the shadow side: diagonal strokes
+        tx = nt.nodes.new("ShaderNodeTexWave"); tx.inputs["Scale"].default_value = tex[1] / 100; tx.inputs["Distortion"].default_value = 2
+        tc = nt.nodes.new("ShaderNodeTexCoord"); L.new(tc.outputs["Window"], tx.inputs["Vector"]); tx.inputs["Scale"].default_value = 160
+    else:
+        tx = nt.nodes.new("ShaderNodeTexNoise"); tx.inputs["Scale"].default_value = tex[1]; tx.inputs["Detail"].default_value = 8
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if LOOK in ("pencil", "water") else "OVERLAY"
+    mx.inputs["Factor"].default_value = tex[2]; L.new(c, mx.inputs["A"]); L.new(tx.outputs[1] if tex[0] != "wave" else tx.outputs["Color"], mx.inputs["B"])
+    em = nt.nodes.new("ShaderNodeEmission"); L.new(mx.outputs["Result"], em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
+
+NEWL = ("clay", "spider", "woodblock", "glass", "lowpoly")
+def newlook(m, col, hair=False, isbag=False):
+    """the director 19:44: styles that make the film look completely different, all vivid and warm."""
+    nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial"); L = nt.links
+    b = np.array(col, float)
+    if LOOK == "clay":   # stop-motion plasticine: matte, soft sheen, fingerprint dents (Voronoi + noise bump)
+        p = nt.nodes.new("ShaderNodeBsdfPrincipled"); p.inputs["Base Color"].default_value = (*b, 1)
+        p.inputs["Roughness"].default_value = 0.55; p.inputs["Subsurface Weight"].default_value = 0.15
+        p.inputs["Subsurface Radius"].default_value = (1, 0.5, 0.3); p.inputs["Subsurface Scale"].default_value = 0.01
+        v = nt.nodes.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 90
+        n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 40; n.inputs["Detail"].default_value = 3
+        mx = nt.nodes.new("ShaderNodeMath"); mx.operation = "ADD"; L.new(v.outputs["Distance"], mx.inputs[0]); L.new(n.outputs["Fac"], mx.inputs[1])
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.25; bp.inputs["Distance"].default_value = 0.002
+        L.new(mx.outputs[0], bp.inputs["Height"]); L.new(bp.outputs[0], p.inputs["Normal"]); L.new(p.outputs[0], out.inputs[0]); return
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); key = nt.nodes.new("ShaderNodeCombineXYZ")
+    key.inputs[0].default_value, key.inputs[1].default_value, key.inputs[2].default_value = KEY
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    L.new(geo.outputs["Normal"], dot.inputs[0]); L.new(key.outputs[0], dot.inputs[1])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -1; mr.inputs["From Max"].default_value = 1
+    L.new(dot.outputs["Value"], mr.inputs["Value"])
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
+    lit = np.clip(b * np.array((1.15, 1.02, 0.85)) + 0.04, 0, 1)
+    if LOOK == "woodblock":   # ukiyo-e: one flat colour per area, no shading at all
+        cr.elements[0].color = (*b, 1); cr.elements[1].color = (*b, 1)
+    elif LOOK == "glass":
+        cr.elements[0].position = 0.0; cr.elements[0].color = (*(b * 0.7), 1); cr.elements[1].position = 0.5; cr.elements[1].color = (*lit, 1)
+    else:   # spider / lowpoly: 2 tones, warm light side
+        cr.elements[0].position = 0.0; cr.elements[0].color = (*(b * np.array((0.55, 0.45, 0.7))), 1); cr.elements[1].position = 0.5; cr.elements[1].color = (*lit, 1)
+    L.new(mr.outputs["Result"], r.inputs["Fac"]); c = r.outputs["Color"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    if LOOK == "spider":   # halftone dots in the shadow side (screen space), printed-comic look
+        sp = nt.nodes.new("ShaderNodeVectorMath"); sp.operation = "MULTIPLY"; sp.inputs[1].default_value = (1.0, 0.5625, 1.0)
+        L.new(tc.outputs["Window"], sp.inputs[0])
+        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 140; vo.inputs["Randomness"].default_value = 0.0
+        L.new(sp.outputs[0], vo.inputs["Vector"])
+        th = nt.nodes.new("ShaderNodeMapRange"); th.inputs["From Min"].default_value = 0.0; th.inputs["From Max"].default_value = 0.5
+        th.inputs["To Min"].default_value = 0.42; th.inputs["To Max"].default_value = 0.0; L.new(mr.outputs["Result"], th.inputs["Value"])
+        lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; L.new(vo.outputs["Distance"], lt.inputs[0]); L.new(th.outputs["Result"], lt.inputs[1])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = (*(b * 0.25), 1)
+        L.new(lt.outputs[0], mx.inputs["Factor"]); L.new(c, mx.inputs["A"]); c = mx.outputs["Result"]
+    if LOOK == "woodblock":   # wood grain printed into the colour + paper fibres
+        wv = nt.nodes.new("ShaderNodeTexWave"); wv.inputs["Scale"].default_value = 6; wv.inputs["Distortion"].default_value = 6; wv.inputs["Detail"].default_value = 4
+        L.new(tc.outputs["Window"], wv.inputs["Vector"])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 0.18
+        L.new(c, mx.inputs["A"]); L.new(wv.outputs["Color"], mx.inputs["B"]); c = mx.outputs["Result"]
+    if LOOK == "glass":   # lead came: black lines on Voronoi cell edges, colour glows
+        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 9
+        L.new(tc.outputs["Object"], vo.inputs["Vector"])
+        lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.035; L.new(vo.outputs["Distance"], lt.inputs[0])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = (0.02, 0.02, 0.02, 1)
+        L.new(lt.outputs[0], mx.inputs["Factor"]); L.new(c, mx.inputs["A"]); c = mx.outputs["Result"]
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.25 if LOOK == "glass" else 1.0
+    L.new(c, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
+
+if LOOK == "lowpoly":
+    for o in bpy.data.objects:
+        if o.type == "MESH" and not o.hide_render and len(o.data.polygons) > 200:
+            d = o.modifiers.new("lowpoly", "DECIMATE"); d.ratio = 0.04 if len(o.data.polygons) > 5000 else 0.25
+            for pl in o.data.polygons: pl.use_smooth = False
+        for md in getattr(o, "modifiers", []):
+            if md.type == "SUBSURF": md.show_render = False
+
+def _is_person(o):
+    p = o
+    while p is not None:
+        if p.name in ("her", "him"): return True
+        p = p.parent
+    return o.name.startswith(("her", "him"))
+
+def wash(m, col):
+    """watercolour background (Ghibli/Shinkai backgrounds): soft gradient light, pigment blooms, paper grain."""
+    nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial"); L = nt.links
+    b = np.clip(np.array(col, float) * 1.05, 0, 1)
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); key = nt.nodes.new("ShaderNodeCombineXYZ")
+    key.inputs[0].default_value, key.inputs[1].default_value, key.inputs[2].default_value = KEY
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    L.new(geo.outputs["Normal"], dot.inputs[0]); L.new(key.outputs[0], dot.inputs[1])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -1; mr.inputs["From Max"].default_value = 1
+    L.new(dot.outputs["Value"], mr.inputs["Value"])
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "EASE"
+    cr.elements[0].position = 0.1; cr.elements[0].color = (*(b * np.array((0.6, 0.55, 0.85))), 1)
+    cr.elements[1].position = 0.9; cr.elements[1].color = (*np.clip(b * np.array((1.2, 1.05, 0.85)) + 0.05, 0, 1), 1)
+    L.new(mr.outputs["Result"], r.inputs["Fac"])
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 3.5; n1.inputs["Detail"].default_value = 6; n1.inputs["Distortion"].default_value = 1.5
+    L.new(tc.outputs["Window"], n1.inputs["Vector"])
+    m1 = nt.nodes.new("ShaderNodeMix"); m1.data_type = "RGBA"; m1.blend_type = "OVERLAY"; m1.inputs["Factor"].default_value = 0.6
+    L.new(r.outputs[0], m1.inputs["A"]); L.new(n1.outputs["Color"], m1.inputs["B"])
+    n2 = nt.nodes.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 300; L.new(tc.outputs["Window"], n2.inputs["Vector"])
+    m2 = nt.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; m2.blend_type = "MULTIPLY"; m2.inputs["Factor"].default_value = 0.22
+    L.new(m1.outputs["Result"], m2.inputs["A"]); L.new(n2.outputs["Fac"], m2.inputs["B"])
+    em = nt.nodes.new("ShaderNodeEmission"); L.new(m2.outputs["Result"], em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
+
+if LOOK == "anime":
+    for o in bpy.data.objects:
+        if o.type == "MESH" and not o.hide_render and _is_person(o) and any(k in o.name.lower() for k in ("suit", "sweater", "pants", "shirt")):
+            sm = o.modifiers.new("fold_soften", "CORRECTIVE_SMOOTH"); sm.factor = 0.9; sm.iterations = int(os.environ.get("FOLDSMOOTH", "25" if "sweater" in o.name else "12"))   # her ribbed cuffs drew line clumps
+            sm.smooth_type = "LENGTH_WEIGHTED"; sm.use_only_smooth = True
+            print("FOLDSOFT", o.name)
+            if "sweater" in o.name:   # ribbed cuffs folded into many tiny silhouettes (line clumps at her wrists): relax the surface itself
+                lp = o.modifiers.new("cuff_relax", "SMOOTH"); lp.factor = 0.8; lp.iterations = 6
+
+# ---- hand recipes (the director Dec 22 23:41: frozen, unnatural fingers; book not gripped). Root cause: every finger joint had the same
+# 30-40 deg curl from the base pose = a 'claw'. Real relaxed hands (anatomy / figure-drawing refs): curl cascades - index least,
+# pinky most; middle joint bends most, tip least; fingers fan slightly; thumb follows its own arc.
+# HANDS="her_r=mcp,pip,dip,casc,thumb,spread;..." (degrees). Presets: relax (resting on a thigh/knee), book (thumb on the page, fingers behind).
+HPRE = {"relax": (12, 22, 10, 6, 10, 4), "book": (55, 60, 30, 5, 5, 3), "hold": (35, 45, 20, 6, 20, 3)}
+def apply_hands(spec):
+    import math
+    for item in filter(None, spec.split(";")):
+        who, val = item.split("="); rn, side = who.split("_")
+        r = bpy.data.objects.get(rn)
+        if not r: continue
+        v = HPRE[val] if val in HPRE else tuple(float(x) for x in val.split(","))
+        mcp, pip, dip, casc, th, spr = v[:6]
+        if len(v) > 6:   # wrist bend: lay the palm on the knee/thigh instead of letting the fingers hang off it
+            hb = r.pose.bones.get("hand_" + side)
+            if hb:   # the hand copies the rotation of its IK target: turn the target about the wrist's own X axis
+                import mathutils
+                ax = (r.matrix_world.to_3x3() @ hb.matrix.to_3x3()).col[0].normalized(); Rm = mathutils.Matrix.Rotation(math.radians(v[6]), 4, ax)
+                for c in hb.constraints:
+                    if c.type == "COPY_ROTATION" and c.target:
+                        t = c.target
+                        if c.subtarget:
+                            tb = t.pose.bones[c.subtarget]; Mw = t.matrix_world @ tb.matrix; Mn = Rm.to_3x3().to_4x4() @ Mw; Mn.translation = Mw.translation
+                            tb.matrix = t.matrix_world.inverted() @ Mn; tb.keyframe_insert("rotation_quaternion" if tb.rotation_mode == "QUATERNION" else "rotation_euler", frame=sc.frame_current)
+                        else:
+                            Mw = t.matrix_world.copy(); Mn = Rm.to_3x3().to_4x4() @ Mw; Mn.translation = Mw.translation; t.matrix_world = Mn
+                            if t.animation_data and t.animation_data.action: t.keyframe_insert("rotation_euler" if t.rotation_mode != "QUATERNION" else "rotation_quaternion", frame=sc.frame_current)
+                        print("WRIST", rn, side, v[6], t.name, c.subtarget)
+        for k, fn in enumerate(("index", "middle", "ring", "pinky")):
+            for j, a in enumerate((mcp, pip, dip)):
+                b = r.pose.bones.get("%s_%02d_%s" % (fn, j + 1, side))
+                if b:
+                    b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(a + casc * k), 0, math.radians((k - 1.5) * spr) if j == 0 else 0)
+                    b.keyframe_insert("rotation_euler", frame=sc.frame_current)   # the rig's action overrides plain pose edits at render
+        for j in range(3):
+            b = r.pose.bones.get("thumb_%02d_%s" % (j + 1, side))
+            if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(th * (1 + 0.5 * j)), 0, 0); b.keyframe_insert("rotation_euler", frame=sc.frame_current)
+        print("HANDS", rn, side, v)
+apply_hands(os.environ.get("HANDS", "him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_l=4,6,4,2,5,3;her_r=28,40,20,6,12,2"))   # carriage still: tuned in region renders hd1-hd9
+
+# ---- wardrobe per life stage (the director Dec 22 22:32: research real outfits per stage, match hair + clothes) ----
+# train meeting = 'modern commute look' (menswear refs): camel overshirt, navy knit, pale-blue shirt collar, dark indigo jeans, white sneakers;
+# her: red knit sweater (motif) + light-wash straight jeans + white sneakers + red crossbody bag.
+def _srgb(*v): return tuple(((x / 255) ** 2.2) for x in v)
+WARD = {
+    # dream stages (refs: date-night winter outfits, autumn park, classic wedding, cosy home knitwear, older couples' everyday clothes)
+    "date":     {"him_jacket": _srgb(38, 52, 84), "him_knit": _srgb(232, 222, 200), "him_collar": _srgb(232, 222, 200), "him_jeans": _srgb(58, 58, 66), "him_shoes": _srgb(92, 60, 40), "her_pants": _srgb(120, 150, 195)},
+    "proposal": {"him_jacket": _srgb(98, 104, 62), "him_knit": _srgb(236, 230, 214), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(48, 64, 100), "him_shoes": _srgb(120, 80, 50), "her_top": _srgb(238, 226, 200), "her_pants": _srgb(110, 140, 185)},
+    "wedding":  {"him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
+    "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(230, 196, 160), "her_pants": _srgb(120, 110, 100)},
+    "old":      {"him_jacket": _srgb(196, 170, 130), "him_knit": _srgb(150, 140, 125), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(110, 85, 60), "him_shoes": _srgb(70, 50, 35), "her_top": _srgb(170, 150, 175), "her_pants": _srgb(90, 85, 95)},
+    "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
+                  "him_jeans": _srgb(55, 78, 120), "him_shoes": _srgb(235, 232, 225), "her_pants": _srgb(120, 150, 195), "her_shoes": _srgb(235, 232, 225)}}
+STAGE = os.environ.get("STAGE", "train"); WD = WARD.get(STAGE, {})
+if LOOK == "anime" and WD:
+    from bpy_extras import mesh_utils
+    su = bpy.data.objects.get("him.male_casualsuit05")
+    if su and not su.hide_render:
+        me = su.data; base = su.material_slots[0].material
+        mats = {}
+        for nm in ("him_jacket", "him_knit", "him_collar", "him_jeans"):
+            mm = base.copy(); mm.name = "ward_" + nm; me.materials.append(mm); mats[nm] = len(me.materials) - 1
+        CEN = {"him_jeans": [(0.155, 0.225), (0.455, 0.225)], "him_knit": [(0.75, 0.81), (0.355, 0.835), (0.635, 0.845), (0.90, 0.60)],   # + both lapel facings (one read navy, one brown)
+               "him_collar": [(0.705, 0.405), (0.11, 0.80)]}
+        uvl = me.uv_layers.active.data; cnt = {}
+        for fs in mesh_utils.mesh_linked_uv_islands(me):
+            uv = np.array([uvl[l].uv[:] for f in fs for l in me.polygons[f].loop_indices]); c0 = (uv.min(0) + uv.max(0)) / 2
+            lab = "him_jacket"
+            for k, cs in CEN.items():
+                if any(np.hypot(*(c0 - np.array(cc))) < 0.04 for cc in cs): lab = k
+            for f in fs: me.polygons[f].material_index = mats[lab]
+            cnt[lab] = cnt.get(lab, 0) + len(fs)
+        print("WARDROBE suit", cnt)
+    for nm, slot in (("him.shoes05", "him_shoes"), ("her.toigo_wool_pants", "her_pants"), ("her.shoes06", "her_shoes"), ("her.toigo_fisherman_sweater", "her_top")):
+        if slot not in WD: continue
+        ob = bpy.data.objects.get(nm)
+        if ob and ob.material_slots and ob.material_slots[0].material:
+            mm = ob.material_slots[0].material.copy(); mm.name = "ward_" + slot; ob.material_slots[0].material = mm
+def ward_col(m):
+    return WD.get(m.name[5:]) if m.name.startswith("ward_") else None
+
+done = set()
+for o in bpy.data.objects:
+    if o.hide_render or o.type not in ("MESH", "CURVES"): continue
+    for sl in o.material_slots:
+        m = sl.material
+        if not m or m.name in done: continue
+        done.add(m.name); m.use_nodes = True
+        key = (m.name + " " + o.name).lower()
+        if "eye" in key and not any(k in key for k in ("brow", "lash", "eyeshadow")) and LOOK == "feature":
+            continue
+        if "eye" in key and not any(k in key for k in ("brow", "lash", "eyeshadow")) and LOOK == "anime":
+            # polish: real iris + pupil from the eye texture, shown flat (anime eyes), slightly brighter
+            nt = m.node_tree; pb = next((x for x in nt.nodes if x.type == "BSDF_PRINCIPLED"), None)
+            if pb and pb.inputs["Base Color"].is_linked:   # procedural iris/pupil (eyeball.*): keep its colour network, show it flat
+                srcs = pb.inputs["Base Color"].links[0].from_socket; out = next(x for x in nt.nodes if x.type == "OUTPUT_MATERIAL")
+                em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.1
+                nt.links.new(srcs, em.inputs[0]); nt.links.new(em.outputs[0], out.inputs["Surface"]); print("EYE_PROC", m.name); continue
+            tx = next((x for x in m.node_tree.nodes if x.type == "TEX_IMAGE" and x.image), None)
+            if tx:
+                img = tx.image; nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial")
+                t2 = nt.nodes.new("ShaderNodeTexImage"); t2.image = img; uv = nt.nodes.new("ShaderNodeUVMap")
+                nt.links.new(uv.outputs[0], t2.inputs[0]); em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.15
+                nt.links.new(t2.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], out.inputs[0]); print("EYE_TEX", m.name); continue   # keep the real iris/pupil texture (a flat colour left blank white eyes)
+        c = ward_col(m) or mat_colour(m, key)
+        if c is None: sky_mat(m); continue
+        # the director 19:34: vibrant, saturated, warm, alive colours for the whole film (never pale/hazy)
+        _wd = m.name.startswith("ward_")   # researched wardrobe colours are already final: a light boost only (1.7 turned camel into safety orange)
+        _c = np.array(c, float); _l = _c.mean(); _c = np.clip(_l + (_c - _l) * (1.1 if _wd else float(os.environ.get("VIVID", "1.7"))), 0, 1)
+        _c = np.clip(_c * (np.array((1.03, 1.0, 0.96)) if _wd else np.array((1.08, 1.0, 0.88))), 0, 1)
+        c = tuple(_c)
+        hair = o.type == "CURVES" or "hair" in key or "strand" in key
+        if LOOK in NEWL: newlook(m, c, hair=hair, isbag=("bag" in key or "leather" in key))
+        elif LOOK in ALT: alt(m, c, hair=hair, isbag=("bag" in key or "leather" in key))
+        elif LOOK == "anime" and VARIANT == "wash" and not _is_person(o): wash(m, c)
+        elif LOOK == "anime": cel(m, c, hair=hair)
+        else:
+            kind = "hair" if o.type == "CURVES" else ("skin" if (".body" in key or "skin" in key) else ("eye" if "eye" in key and "brow" not in key and "lash" not in key else "cloth"))
+            soft3d(m, c, kind)
+    if o.type == "CURVES":   # hair as masses: thick strands that merge into sculpted clumps
+        att = o.data.attributes.get("radius") or o.data.attributes.new("radius", "FLOAT", "POINT")
+        rr = 0.0009 if LOOK == "anime" else 0.0006
+        att.data.foreach_set("value", np.full(len(att.data), rr, np.float32))
+for mo, mat, c in masses:
+    if LOOK in NEWL: newlook(mat, c, hair=True)
+    elif LOOK in ALT: alt(mat, c, hair=True)
+    elif LOOK == "anime": cel(mat, c, hair=True)
+    else:
+        nt = mat.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial"); b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = 0.38
+        b.inputs["Sheen Weight"].default_value = 0.3; nt.links.new(b.outputs[0], out.inputs[0])
+print("STYLED", len(done))
+# brows thinner and softer (draft 02 front view: thick dark bars = stern). The brow cards lost their alpha texture, so
+# squash each brow mesh toward its own centre line (local Z) instead.
+if LOOK == "anime":
+    for ob in bpy.data.objects:
+        if ob.type == "MESH" and "eyebrow" in ob.name and not ob.hide_render and ob.name.split(".")[0] in ("her", "him"):
+            try:
+                me_ = ob.data; n_ = len(me_.vertices); co_ = np.zeros(n_ * 3, np.float32); me_.vertices.foreach_get("co", co_); co_ = co_.reshape(-1, 3)
+                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.55" if ob.name.startswith("her") else "0.8"))
+                for side in (co_[:, 0] >= 0, co_[:, 0] < 0):
+                    if side.any():
+                        cz = co_[side, 2].mean(); co_[side, 2] = cz + (co_[side, 2] - cz) * kz
+                if me_.shape_keys:
+                    for kb2 in me_.shape_keys.key_blocks:
+                        c2 = np.zeros(n_ * 3, np.float32); kb2.data.foreach_get("co", c2); c2 = c2.reshape(-1, 3)
+                        for side in (c2[:, 0] >= 0, c2[:, 0] < 0):
+                            if side.any(): cz = c2[side, 2].mean(); c2[side, 2] = cz + (c2[side, 2] - cz) * kz
+                        kb2.data.foreach_set("co", c2.ravel())
+                me_.vertices.foreach_set("co", co_.ravel()); me_.update(); print("BROWS thinner", ob.name, kz)
+            except Exception as _e:
+                print("BROWS FAIL", ob.name, _e)
+
+# her face, delicate (the director Dec 23 00:11): soft pink lips + light anime blush, painted as per-vertex weights on her body
+try:
+    if LOOK == "anime" and os.environ.get("HERBLUSH", "1") == "1":
+        hb_ = bpy.data.objects.get("her.body"); hr_ = bpy.data.objects.get("her")
+        eyes_ = [o for o in bpy.data.objects if o.name.startswith("her_eyeball") and not o.hide_render]
+        if hb_ and hr_ and len(eyes_) == 2:
+            dg_ = bpy.context.evaluated_depsgraph_get()
+            E = [np.array(o.matrix_world.translation) for o in eyes_]; Em = (E[0] + E[1]) / 2
+            pb_ = hr_.pose.bones["head"]; Mw_ = hr_.matrix_world; U_ = np.array((Mw_ @ pb_.tail) - (Mw_ @ pb_.head)); U_ /= np.linalg.norm(U_)
+            Hc = (np.array(Mw_ @ pb_.head) + np.array(Mw_ @ pb_.tail)) / 2; Fw = Em - Hc; Fw -= (Fw @ U_) * U_; Fw /= np.linalg.norm(Fw)   # forward = head centre -> eyes
+            # lips / cheeks straight from her own face rig: the vertices that the mouthPucker / cheekPuff shape keys move are exactly
+            # the lips and the cheeks (the eye-offset guess put the pink under the nose seen from the front, draft 02)
+            kb_ = hb_.data.shape_keys.key_blocks; nvv = len(hb_.data.vertices)
+            def _delta(k):
+                if k not in kb_: return np.zeros(nvv)
+                a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
+                d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
+            lipw = np.clip((_delta("mouthPucker") - 0.45) / 0.4, 0, 1) ** 0.8   # only the lips themselves (0.15 spread pink over the face, draft 05)
+            bw = np.clip((np.maximum(_delta("cheekPuff"), _delta("cheekSquintLeft") + _delta("cheekSquintRight")) - 0.35) / 0.5, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
+            if True:
+                for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
+                    at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
+                for sl in hb_.material_slots:
+                    m_ = sl.material
+                    if not m_ or not m_.use_nodes: continue
+                    nt = m_.node_tree; em = next((x for x in nt.nodes if x.type == "EMISSION"), None)
+                    if not em or not em.inputs[0].is_linked: continue
+                    src = em.inputs[0].links[0].from_socket
+                    for nm_, col_, k_ in (("blushw", (1.0, 0.4, 0.46, 1), 0.65), ("lipw", (0.8, 0.22, 0.28, 1), 1.0)):
+                        at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = nm_
+                        mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k_
+                        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if nm_ == "lipw" else "MIX"
+                        mx.inputs["B"].default_value = col_
+                        nt.links.new(at_.outputs["Fac"], mu.inputs[0]); nt.links.new(mu.outputs[0], mx.inputs["Factor"]); nt.links.new(src, mx.inputs["A"]); src = mx.outputs["Result"]
+                    nt.links.new(src, em.inputs[0]); print("HERBLUSH mat", m_.name)
+                print("HERBLUSH lips", int((lipw > 0.3).sum()), "cheeks", int((bw > 0.3).sum()))
+except Exception as _e:
+    import traceback; traceback.print_exc(); print("HERBLUSH FAIL", _e)
+
+# eyes 15 % larger for the feature look (scaled about each eyeball's own centre)
+if LOOK == "feature":
+    for o in bpy.data.objects:
+        if "eyeball" in o.name.lower() and not o.hide_render:
+            o.scale = o.scale * 1.15
+# hide the photo-real eyelashes (a drawn/sculpted look has none at this size)
+for o in bpy.data.objects:
+    if "eyelashes" in o.name.lower(): o.hide_render = True
+# lights
+for o in bpy.data.objects:
+    if o.type == "LIGHT": o.hide_render = LOOK not in ("feature", "clay")
+w = sc.world
+HDRI = None   # dream stills see a real sky/park/garden HDRI: keep it as a separately rendered, PAINTED backdrop (refs: Shinkai/Ghibli
+if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+    _env = next((n for n in w.node_tree.nodes if n.type == "TEX_ENVIRONMENT" and n.image), None)
+    if _env: HDRI = _env.image; print("HDRI backdrop", HDRI.name)
+if w:
+    if HDRI and LOOK == "anime":
+        _wc = w.copy(); _wc.name = "world_hdri_keep"
+    w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+    bg.inputs["Color"].default_value = (0.35, 0.3, 0.45, 1); bg.inputs["Strength"].default_value = 0.3
+    w.node_tree.links.new(bg.outputs[0], wo.inputs[0])
+if LOOK in ("feature", "clay"):
+    def area(nm, loc_cam, power, col, size):
+        L = bpy.data.lights.new(nm, "AREA"); L.energy = power; L.color = col; L.size = size
+        ob = bpy.data.objects.new(nm, L); sc.collection.objects.link(ob)
+        ob.location = cam.matrix_world @ Vector(loc_cam)
+        tgt = cam.matrix_world @ Vector((0, 0, -3.0)); d = (tgt - ob.location)
+        ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    area("sun_key", (2.5, 0.8, -1.0), 900, (1.0, 0.62, 0.32), 1.5)   # vivid: stronger orange sunset inside the carriage     # warm low sun from the windows
+    area("fill", (-2.0, 0.3, 0.5), 120, (0.65, 0.72, 1.0), 3.0)
+    area("rim", (0.5, 1.8, -4.5), 300, (1.0, 0.7, 0.6), 1.0)
+# line art for anime
+if LOOK in ("anime", "pencil", "noir", "water", "paper", "spider", "woodblock", "glass", "lowpoly"):
+    sc.render.use_freestyle = True; sc.render.line_thickness_mode = "ABSOLUTE"; sc.render.line_thickness = {"anime": 1.1, "pencil": 1.0, "noir": 2.0, "water": 0.8, "paper": 1.6, "spider": 2.4, "woodblock": 2.0, "glass": 3.0, "lowpoly": 0.8}[LOOK] * W / 960
+    vl = sc.view_layers[0]; vl.use_freestyle = True; fs = vl.freestyle_settings
+    ls = fs.linesets[0] if fs.linesets else fs.linesets.new("lines")
+    ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_external_contour = False; ls.select_border = True; ls.select_crease = False
+    if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("ink")
+    if LOOK == "anime" and VARIANT == "ink":
+        sc.render.line_thickness = 2.2 * W / 960
+        ta = ls.linestyle.thickness_modifiers.new("taper", "ALONG_STROKE"); ta.mapping = "CURVE"
+        nz = ls.linestyle.thickness_modifiers.new("brush", "NOISE"); nz.amplitude = 0.7; nz.period = 80
+    if LOOK == "anime" and VARIANT == "wash":
+        pc = bpy.data.collections.new("bg_noline")
+        for o in bpy.data.objects:
+            if o.type == "MESH" and not o.hide_render and not _is_person(o) and "bag" not in o.name.lower(): pc.objects.link(o)
+        ls.select_by_collection = True; ls.collection = pc; ls.collection_negation = "EXCLUSIVE"
+    ls.linestyle.color = {"anime": (0.2, 0.1, 0.12), "pencil": (0.25, 0.25, 0.26), "noir": (0.0, 0.0, 0.0), "water": (0.35, 0.25, 0.25), "paper": (0.98, 0.96, 0.9), "spider": (0, 0, 0), "woodblock": (0.08, 0.1, 0.22), "glass": (0.02, 0.02, 0.02), "lowpoly": (0.15, 0.08, 0.1)}[LOOK]
+    if LOOK in ("pencil", "water"):
+        tm = ls.linestyle.thickness_modifiers.new("n", "NOISE"); tm.amplitude = 1.2; tm.period = 18
+    # no lines on eyeballs (they turned into black 'sunglasses' in the comic test)
+    col = bpy.data.collections.new("noline")
+    for o in bpy.data.objects:
+        if any(k in o.name.lower() for k in ("snow", "flake", "particle", "petal", "leaf_fall", "dust")) or "eyeball" in o.name.lower() or o.name.lower().endswith(("eye", "eyes")): col.objects.link(o)
+    ls.select_by_collection = True; ls.collection = col; ls.collection_negation = "EXCLUSIVE"
+else:
+    sc.render.use_freestyle = False
+if os.environ.get("SAVEONLY"):
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in sc.objects:
+        if ob.hide_render or ob.type not in ("MESH","CURVES"): continue
+        e = ob.evaluated_get(dg)
+        n = len(e.data.vertices) if ob.type == "MESH" else len(e.data.points)
+        if n > 50000 or ob.name.endswith("_locks"): print("BIG", ob.name, ob.type, n, tuple(round(x,2) for x in ob.dimensions))
+    sys.exit(0)
+PAINT = HDRI is not None and LOOK == "anime" and os.environ.get("PAINTBG", "1") == "1"
+if PAINT: sc.render.film_transparent = True
+bpy.ops.render.render(write_still=False)
+try: sc.render.image_settings.media_type = "IMAGE"
+except Exception: pass
+sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
+if PAINT: sc.render.image_settings.color_mode = "RGBA"
+bpy.data.images["Render Result"].save_render(os.path.join(OUT, OUTNAME + ".png"), scene=sc)
+if PAINT:
+    fgp = os.path.join(OUT, OUTNAME + "_fg.png"); os.replace(os.path.join(OUT, OUTNAME + ".png"), fgp)
+    sc.world = bpy.data.worlds["world_hdri_keep"]; sc.render.film_transparent = False; sc.render.use_freestyle = False; sc.cycles.samples = 4
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVES", "LIGHT"): o.hide_render = True
+    bpy.ops.render.render(write_still=False); sc.render.image_settings.color_mode = "RGB"
+    bgp = os.path.join(OUT, OUTNAME + "_bg.png"); bpy.data.images["Render Result"].save_render(bgp, scene=sc)
+    import subprocess; subprocess.run([sys.executable if not sys.executable.endswith("blender") else "python3", "/home/claude/train/post/paint_bg.py", fgp, bgp, os.path.join(OUT, OUTNAME + ".png")], check=False)
+print("SAVED", LOOK)

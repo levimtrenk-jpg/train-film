@@ -1,0 +1,7 @@
+__pycache__/
+train/q_*/
+train/r*_s*/
+train/out*/
+violin/assets/
+humans/
+results/
