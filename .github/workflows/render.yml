@@ -7,6 +7,7 @@ on:
     paths: ['jobs/jobs.json']
   workflow_dispatch:
 concurrency: { group: render, cancel-in-progress: false }
+permissions: { contents: write }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -57,6 +58,20 @@ jobs:
           mkdir -p results/${{ matrix.job }}; cd /home/claude/train
           find . -newer /tmp/cmd.sh \( -name '*.png' -o -name '*.jpg' -o -name '*.txt' \) -path './q_*' -exec cp --parents {} "$GITHUB_WORKSPACE/results/${{ matrix.job }}/" \; || true
           cp out_ci/*.log "$GITHUB_WORKSPACE/results/${{ matrix.job }}/" || true
+      - name: publish stills to a branch
+        if: always()
+        run: |
+          mkdir -p /tmp/pub && cd /tmp/pub && git init -q && git checkout -q -b "res-${{ matrix.job }}"
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("/home/claude/train/q_ci_a*/*.png"):
+              n = os.path.basename(os.path.dirname(f))[6:]
+              Image.open(f).convert("RGB").save(f"/tmp/pub/{n}.jpg", quality=92)
+          PY
+          cp /home/claude/train/out_ci/*.log /tmp/pub/ 2>/dev/null || true
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "${{ matrix.job }} ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "res-${{ matrix.job }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.job }}", path: "results/${{ matrix.job }}", retention-days: 14 }
