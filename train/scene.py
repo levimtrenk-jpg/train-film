@@ -1037,8 +1037,9 @@ if os.environ.get("CONDUCTOR") == "1":
     people.hand_shape(cond, _ch, float(os.environ.get("CGRIP", "0.32")))   # fingers curled over his shoulder
     if os.environ.get("CNOREACH", "0") == "1":   # the ticket he holds out (between thumb and fingers)
         bpy.context.view_layer.update(); _hbn = cond.pose.bones["hand_" + _ch]; _hp2 = cond.matrix_world @ (_hbn.head * 0.35 + _hbn.tail * 0.65)
-        _tk2 = box("cond_ticket", -0.035, 0.035, -0.022, 0.022, 0.0, 0.0008, flat("ticket2", (0.92, 0.88, 0.74), rough=0.6), bev=0.0)
-        _tk2.location = _hp2 + Vector((0, 0, 0.01)); _tk2.rotation_euler = (math.radians(70), 0, math.atan2(_tw.x, -_tw.y))
+        _tk2 = box("cond_ticket", -0.045, 0.045, -0.028, 0.028, 0.0, 0.001, flat("ticket2", (0.96, 0.93, 0.8), rough=0.6), bev=0.0)
+        _tip = cond.matrix_world @ cond.pose.bones["middle_01_" + _ch].tail   # r33: at the fingertips and upright, so it shows (it hid inside the fist)
+        _tk2.location = _tip + _tw * 0.035 + Vector((0, 0, 0.03)); _tk2.rotation_euler = (math.radians(85), 0, math.atan2(_tw.x, -_tw.y) + math.radians(20))
         _mw2 = _tk2.matrix_world.copy(); bpy.context.view_layer.update(); _tk2.parent = cond; _tk2.parent_type = "BONE"; _tk2.parent_bone = "hand_" + _ch; bpy.context.view_layer.update(); _tk2.matrix_world = _mw2
     # 12x: the conductor stared past the man's head (looked into the window). He looks DOWN at the man's face.
     _cf = link(bpy.data.objects.new("cond_look", None)); _cf.location = his_eye if 'his_eye' in globals() else (man.matrix_world @ man.pose.bones["head"].head)
