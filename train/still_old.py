@@ -28,7 +28,7 @@ for r in (him, her):
 bpy.context.view_layer.update()
 _ftE = []
 for rig in (him, her):
-    _fs = float(os.environ.get("FOOTSIGN", "1"))
+    _fs = float(os.environ.get("FOOTSIGN", "-1"))
     for s_, lx in (("l", 0.16 * _fs), ("r", -0.16 * _fs)):   # 10: +-0.12 crossed his knees into an X
         ft = rig.matrix_world @ Vector((lx, -0.42, 0.0)); ft.z = 0.075
         _ftE.append((rig, s_, people.reach(rig, "calf_" + s_, ft, chain=2, pole=rig.matrix_world @ Vector((lx * 2.2, -1.5, 0.7)))))
