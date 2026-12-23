@@ -128,7 +128,7 @@ def cel(m, col, hair=False, skin=False):
     e = cr.elements.new(0.8); e.color = (*lit, 1)
     if hair:   # dark hair keeps its own hue when lit: the +0.08 offsets turned his hair skin-tan (looked like bald patches)
         e.color = (*np.clip(b * np.array((1.35, 1.2, 1.05)), 0, 1), 1)
-        h = cr.elements.new(0.93); h.color = (*np.clip(b * 2.1, 0, 1), 1)   # one narrow hard highlight band
+        h = cr.elements.new(0.93); h.color = (*np.clip(np.minimum(b * 2.1, b + 0.22), 0, 1), 1)   # one narrow hard highlight band (capped: silver hair blew out to white blotches, old 10)
     nt.links.new(mr.outputs["Result"], r.inputs["Fac"])
     c_ = r.outputs[0]
     if os.environ.get("RICH", "1") == "1":   # the director Dec 23 00:31: real shading. Refs (Shinkai / Hosoda / Violet Evergarden): coloured shadows,
@@ -139,7 +139,7 @@ def cel(m, col, hair=False, skin=False):
         sun = nt.nodes.new("ShaderNodeMapRange"); sun.inputs["From Min"].default_value = 0.45; sun.inputs["From Max"].default_value = 0.6
         L.new(mr.outputs["Result"], sun.inputs["Value"])   # only on the side that faces the key light
         rm = nt.nodes.new("ShaderNodeMath"); rm.operation = "MULTIPLY"; L.new(rmr.outputs["Result"], rm.inputs[0]); L.new(sun.outputs["Result"], rm.inputs[1])
-        rk = nt.nodes.new("ShaderNodeMath"); rk.operation = "MULTIPLY"; rk.inputs[1].default_value = float(os.environ.get("RIMK", "0.55")); L.new(rm.outputs[0], rk.inputs[0])
+        rk = nt.nodes.new("ShaderNodeMath"); rk.operation = "MULTIPLY"; rk.inputs[1].default_value = float(os.environ.get("RIMK", "0.55")) * (0.25 if hair and float(np.mean(b)) > 0.3 else 1.0); L.new(rm.outputs[0], rk.inputs[0])   # warm rim on silver hair read as orange specks
         rmix = nt.nodes.new("ShaderNodeMix"); rmix.data_type = "RGBA"; rmix.blend_type = "SCREEN"; rmix.inputs["B"].default_value = (1.0, 0.72, 0.42, 1)
         L.new(rk.outputs[0], rmix.inputs["Factor"]); L.new(c_, rmix.inputs["A"]); c_ = rmix.outputs["Result"]
         ao = nt.nodes.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.08; ao.samples = 8
