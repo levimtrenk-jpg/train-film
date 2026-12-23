@@ -97,7 +97,7 @@ def _measure():
     hip = (kid.matrix_world @ kid.pose.bones["thigh_l"].head).z - Z.min()
     return H, head_h, hip
 import numpy as np
-HEADS = 4.0 if MODE == "steps" else float(os.environ.get("MARKHEADS", "5.4"))   # 6.0 read adult-faced (r15 09); LEGF = 0.40 if MODE == "steps" else 0.47
+HEADS = 4.0 if MODE == "steps" else float(os.environ.get("MARKHEADS", "5.4")); LEGF = 0.40 if MODE == "steps" else 0.47
 hs, ls = 1.0, 1.0
 for it in range(4):
     H, hh, hip = _measure()
