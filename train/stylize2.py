@@ -1162,6 +1162,20 @@ if PAINT and (os.environ.get("SPLITGST") == "1" or os.environ.get("GSTLAYER") ==
     if not os.path.exists(GSTP): GSTP = None
     for o in _gst: o.hide_render = True
     print("SPLITGST", len(_gst), "guest objects on their own layer", GSTP)
+if sc.camera and os.environ.get("FLAKECLEAR", "1") == "1":   # r26 05b/05c: a flake between the lens and his head read as a white stain on his hair
+    try:
+        _cpos = sc.camera.matrix_world.translation; _hd = []
+        for _rn in ("him", "her", "kid"):
+            _r = bpy.data.objects.get(_rn)
+            if _r and _r.type == "ARMATURE" and "head" in _r.pose.bones: _hd.append(_r.matrix_world @ _r.pose.bones["head"].tail)
+        _nh = 0
+        for _fo in bpy.data.objects:
+            if not _fo.name.startswith("flake") or _fo.hide_render: continue
+            for _h in _hd:
+                _seg = _h - _cpos; _t = max(0.0, min(1.0, (_fo.location - _cpos).dot(_seg) / max(_seg.length_squared, 1e-9)))
+                if (_fo.location - (_cpos + _seg * _t)).length < 0.06 + 0.12 * _t: _fo.hide_render = True; _nh += 1; break
+        print("FLAKECLEAR", _nh)
+    except Exception as _e: print("FLAKECLEAR fail", _e)
 if LOOK == "anime" and os.environ.get("KIDEYECAM", "1") == "1" and sc.camera:   # r20: her eyes slid sideways (read as sly): both eyeballs look into the lens
     try:
         _ebs = [o for o in bpy.data.objects if o.name.startswith("kid_eyeball") and not o.hide_render]
