@@ -511,12 +511,15 @@ WARD = {
     # dream stages (refs: date-night winter outfits, autumn park, classic wedding, cosy home knitwear, older couples' everyday clothes)
     "date":     {"him_jacket": _srgb(38, 52, 84), "him_knit": _srgb(232, 222, 200), "him_collar": _srgb(232, 222, 200), "him_jeans": _srgb(58, 58, 66), "him_shoes": _srgb(92, 60, 40), "her_pants": _srgb(120, 150, 195)},
     "proposal": {"him_jacket": _srgb(98, 104, 62), "him_knit": _srgb(236, 230, 214), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(48, 64, 100), "him_shoes": _srgb(120, 80, 50), "her_top": _srgb(238, 226, 200), "her_pants": _srgb(110, 140, 185)},
-    "wedding":  {"him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
+    "wedding":  {"her_top": _srgb(246, 243, 236), "him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
     "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(120, 158, 150), "her_pants": _srgb(232, 222, 205)},   # sage knit + cream trousers (beige top read as bare skin, r1-08a)
     "old":      {"him_jacket": _srgb(196, 170, 130), "him_knit": _srgb(150, 140, 125), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(110, 85, 60), "him_shoes": _srgb(70, 50, 35), "her_top": _srgb(170, 150, 175), "her_pants": _srgb(90, 85, 95)},
     "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
                   "him_jeans": _srgb(55, 78, 120), "him_shoes": _srgb(235, 232, 225), "her_pants": _srgb(120, 150, 195), "her_shoes": _srgb(235, 232, 225)}}
 STAGE = os.environ.get("STAGE", "train"); WD = WARD.get(STAGE, {})
+if STAGE == "wedding":   # her wool trousers showed through the dress as a blue patch
+    for _o in bpy.data.objects:
+        if _o.name.startswith("her.") and "pants" in _o.name: _o.hide_render = True
 if LOOK == "anime" and WD:
     from bpy_extras import mesh_utils
     su = bpy.data.objects.get("him.male_casualsuit05")
@@ -569,7 +572,8 @@ for o in bpy.data.objects:
                 nt.links.new(t2.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], out.inputs[0]); print("EYE_TEX", m.name); continue   # keep the real iris/pupil texture (a flat colour left blank white eyes)
         c = ward_col(m) or mat_colour(m, key)
         if c is None: sky_mat(m); continue
-        if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
+        if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)
+        if "rose_red" in key or o.name.startswith("rose"): c = (0.62, 0.02, 0.04)   # deep red roses (the bouquet read grey)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
         if os.environ.get("NIGHT") == "1" and not _is_person(o):
             if o.name.startswith(("hwin", "lamp", "light", "clock_face")):   # lit windows / lamps glow warm (Shinkai night refs)
                 nt = m.node_tree; nt.nodes.clear(); out_ = nt.nodes.new("ShaderNodeOutputMaterial"); em_ = nt.nodes.new("ShaderNodeEmission")
