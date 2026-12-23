@@ -1067,6 +1067,9 @@ if os.environ.get("CONDUCTOR") == "1":
         # his eye. Face direction = the posed head bone's own side axis that best matches the body's forward
         _bf = (cond.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized(); _H3 = _HM.to_3x3()
         _fwd = max((_H3.col[0], -_H3.col[0], _H3.col[2], -_H3.col[2]), key=lambda q: q.normalized().dot(_bf)).normalized()
+        _eyc = [c for c in cond.children_recursive if "eyeball" in c.name.lower()]
+        if len(_eyc) >= 2 and os.environ.get("CAPEYES", "1") == "1":   # r25: turned toward the lens, the body-forward pick put the visor behind his ear; the eyes say where the face is
+            _ec = sum((c.matrix_world.translation for c in _eyc[:2]), Vector()) / 2; _fwd = (_ec - _hp).normalized()
         _fwd = (_fwd - _up * _fwd.dot(_up)).normalized(); print("CAPFWD", tuple(round(x, 2) for x in _fwd))
         _sd = _fwd.cross(_up).normalized()
         # 12z: the crown-centroid axis leans back (long skull at the back): tip the cap forward onto the brow
