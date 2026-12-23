@@ -790,8 +790,15 @@ try:
                 if k not in kb_: return np.zeros(nvv)
                 a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
                 d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
-            lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - 0.5) / 0.3, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
+            lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - 0.55) / 0.25, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
+            try:   # r16 03: the roll keys also move the chin, so the pink smeared below the mouth: keep only what lies close to the mouth itself
+                b0_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b0_); P_ = b0_.reshape(-1, 3)
+                ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); dd_ = np.linalg.norm(P_ - ctr_, axis=1)
+                lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.018")) - dd_) / 0.006, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
+            except Exception as e: print("LIPS fail", e)
             bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
+            try: bw = bw * np.clip((dd_ - 0.04) / 0.012, 0, 1)   # no blush round the mouth/chin (read as a pink smudge under her lips, r16 03)
+            except Exception: pass
             if True:
                 for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
                     at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
