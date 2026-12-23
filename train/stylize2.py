@@ -276,6 +276,55 @@ HAIRC = {"her": (0.045, 0.028, 0.022), "him": (0.07, 0.045, 0.03)}
 if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0.5, 0.49, 0.48)}
 masses = []
 for o in list(bpy.data.objects):
+    if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid") and os.environ.get("KIDCROP") == "1" and LOOK == "anime":
+        # toddler (12-18 months, refs: short soft wisps hugging the scalp, a little tuft on top, nothing sticking out behind):
+        # the same scalp-cap + short tapered locks build as his crop, scaled down; the bob stuck out behind her like a dish (r6-r14 08b)
+        try:
+            kb_ = bpy.data.objects["kid.body"]; _mods = [(m_, m_.show_viewport) for m_ in kb_.modifiers if m_.type in ("MASK", "SUBSURF", "MULTIRES")]
+            for m_, _ in _mods: m_.show_viewport = False   # same vertex order as the mesh (for the head weights)
+            bpy.context.view_layer.update(); dg_ = bpy.context.evaluated_depsgraph_get(); ke_ = kb_.evaluated_get(dg_); km_ = ke_.to_mesh()
+            M_ = np.array(kb_.matrix_world); nv_ = len(km_.vertices)
+            V_ = np.zeros(nv_ * 3, np.float32); km_.vertices.foreach_get("co", V_); V_ = V_.reshape(-1, 3) @ M_[:3, :3].T + M_[:3, 3]
+            N_ = np.zeros(nv_ * 3, np.float32); km_.vertices.foreach_get("normal", N_); N_ = N_.reshape(-1, 3) @ M_[:3, :3].T; N_ /= np.linalg.norm(N_, axis=1, keepdims=True) + 1e-9
+            gi_ = kb_.vertex_groups.get("head").index; W_ = np.zeros(nv_)
+            for v in kb_.data.vertices:
+                for g in v.groups:
+                    if g.group == gi_: W_[v.index] = g.weight
+            kr_ = bpy.data.objects["kid"]; hb_ = kr_.pose.bones["head"]
+            C_ = np.array(kr_.matrix_world @ hb_.head); U_ = np.array((kr_.matrix_world @ hb_.tail) - (kr_.matrix_world @ hb_.head)); U_ /= np.linalg.norm(U_)
+            E_ = np.mean([np.array(ob.matrix_world.translation) for ob in bpy.data.objects if ob.name.startswith("kid_eyeball")], axis=0)
+            F_ = E_ - C_; F_ -= U_ * (F_ @ U_); F_ /= np.linalg.norm(F_)
+            d_ = V_ - C_; h_ = d_ @ U_; he_ = (E_ - C_) @ U_; fw_ = d_ @ F_ / (np.linalg.norm(d_, axis=1) + 1e-9)
+            # hairline: a little above the brows in front, dropping to the nape behind and just above the ears at the sides
+            line_ = he_ + float(os.environ.get("KCFRONT", "0.035")) * np.clip(fw_, 0, 1) - float(os.environ.get("KCBACK", "0.09")) * np.clip(-fw_, 0, 1)
+            sel_ = (W_ > float(os.environ.get("KCW", "0.15"))) & (h_ > line_)
+            idx_ = -np.ones(nv_, np.int64); idx_[sel_] = np.arange(sel_.sum())
+            th_ = float(os.environ.get("KCTH", "0.007")); P_ = V_[sel_] + N_[sel_] * th_
+            fs_ = [[int(idx_[i]) for i in p_.vertices] for p_ in km_.polygons if all(sel_[i] for i in p_.vertices)]
+            ke_.to_mesh_clear()
+            for m_, sv_ in _mods: m_.show_viewport = sv_
+            me_ = bpy.data.meshes.new("kid_toddler_hair"); me_.from_pydata(P_.tolist(), [], fs_); me_.update(calc_edges=True)
+            ah = bpy.data.objects.new("kid_toddler_hair", me_); sc.collection.objects.link(ah)
+            so_ = ah.modifiers.new("shell", "SOLIDIFY"); so_.thickness = th_ * 0.9; so_.offset = -1
+            rm_ = ah.modifiers.new("fuse", "REMESH"); rm_.mode = "VOXEL"; rm_.voxel_size = 0.004
+            sm_ = ah.modifiers.new("soft", "SMOOTH"); sm_.factor = 0.8; sm_.iterations = 12
+            mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+            print("KIDCROP verts", int(sel_.sum()), "faces", len(fs_))
+            ah.data.materials.append(mat); o.hide_render = True
+            try:   # a small pink bow clip on one side (toddler girl; short hair alone read as a boy)
+                S_ = np.cross(U_, F_); S_ /= np.linalg.norm(S_); Pc_ = P_[np.argmax(P_ @ (0.55 * S_ + 0.45 * U_ + 0.25 * F_))]
+                bm_ = bpy.data.materials.new("kid_bow"); bm_.use_nodes = True
+                for k_, sg in enumerate((-1, 1)):
+                    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.018, segments=16, ring_count=8, location=tuple(Pc_ + F_ * sg * 0.016))
+                    bw_ = bpy.context.active_object; bw_.name = "kid_bow%d" % k_; bw_.scale = (1.0, 1.0, 0.55)
+                    bw_.rotation_mode = "QUATERNION"; bw_.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(S_))); bw_.data.materials.append(bm_)
+                cel(bm_, (0.9, 0.12, 0.38)); print("KIDBOW")
+            except Exception as e: print("KIDBOW fail", e)
+            for _ho in bpy.data.objects:   # the bob's own base mesh (a big cap shell) is what bulged out behind her head
+                if _ho.type == "MESH" and _ho.name.startswith("kid.") and "bob" in _ho.name: _ho.hide_render = True
+            masses.append((ah, mat, (0.08, 0.05, 0.035))); print("KIDCROP toddler"); continue
+        except Exception as e:
+            import traceback; traceback.print_exc(); print("KIDCROP FAIL", e)
     if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid"):   # the daughter: a tidy painted bob, not a huge strand helmet (r2 08b/09b)
         try:
             mo = hair_to_mass(o, every=10, r=0.003, voxel=0.004); mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True

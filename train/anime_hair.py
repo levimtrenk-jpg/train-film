@@ -37,13 +37,13 @@ def _tubes(paths, radii, seg=6):
         base += k * seg
     return np.array(V), F
 
-def build(o, rig, sc, n_locks=150, seed=3):
+def build(o, rig, sc, n_locks=150, seed=3, who="him"):
     rng = np.random.default_rng(seed)
     R0 = _world_roots(o); C, Rs = _fit_sphere(R0[rng.choice(len(R0), min(4000, len(R0)), replace=False)])
     pb = rig.pose.bones["head"]; Mw = rig.matrix_world
     U = np.array((Mw @ pb.tail) - (Mw @ pb.head)); U /= np.linalg.norm(U)
-    eyes = [np.array(ob.matrix_world.translation) for ob in bpy.data.objects if ob.name.startswith("him_eyeball")]
-    E = np.mean([np.array(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ ob.data.vertices[0].co) for ob in bpy.data.objects if ob.name.startswith("him_eyeball")] or eyes, axis=0) if eyes else C + 0.1 * np.array((0, -1, 0))
+    eyes = [np.array(ob.matrix_world.translation) for ob in bpy.data.objects if ob.name.startswith(who + "_eyeball")]
+    E = np.mean([np.array(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ ob.data.vertices[0].co) for ob in bpy.data.objects if ob.name.startswith(who + "_eyeball")] or eyes, axis=0) if eyes else C + 0.1 * np.array((0, -1, 0))
     F = E - C; F -= (F @ U) * U; F /= np.linalg.norm(F)
     W = C + Rs * (0.85 * U - 0.5 * F); W = C + Rs * (W - C) / np.linalg.norm(W - C)   # crown whorl, top-back
     # pick well-spread roots (farthest-point sampling)
@@ -52,7 +52,7 @@ def build(o, rig, sc, n_locks=150, seed=3):
     for _ in range(n_locks - 1):
         i = int(d.argmax()); sel.append(cand[i]); d = np.minimum(d, np.linalg.norm(cand - cand[i], axis=1))
     from mathutils.kdtree import KDTree
-    _b = bpy.data.objects.get("him.body"); _dg = bpy.context.evaluated_depsgraph_get(); _be = _b.evaluated_get(_dg); _bm = _be.to_mesh()
+    _b = bpy.data.objects.get(who + ".body"); _dg = bpy.context.evaluated_depsgraph_get(); _be = _b.evaluated_get(_dg); _bm = _be.to_mesh()
     _M = np.array(_b.matrix_world); _n = len(_bm.vertices)
     HV = np.zeros(_n * 3, np.float32); _bm.vertices.foreach_get("co", HV); HV = HV.reshape(-1, 3) @ _M[:3, :3].T + _M[:3, 3]
     HN = np.zeros(_n * 3, np.float32); _bm.vertices.foreach_get("normal", HN); HN = HN.reshape(-1, 3) @ _M[:3, :3].T; HN /= np.linalg.norm(HN, axis=1, keepdims=True) + 1e-9
@@ -91,7 +91,7 @@ def build(o, rig, sc, n_locks=150, seed=3):
     V, Fc = _tubes(paths, radii)
     # base cap: his own scalp skin (body faces near the cut's roots) pushed out along the normals, closed into a thin shell
     from mathutils.kdtree import KDTree
-    body = bpy.data.objects.get("him.body"); dg = bpy.context.evaluated_depsgraph_get(); be = body.evaluated_get(dg); bm_ = be.to_mesh()
+    body = bpy.data.objects.get(who + ".body"); dg = bpy.context.evaluated_depsgraph_get(); be = body.evaluated_get(dg); bm_ = be.to_mesh()
     Mb = np.array(body.matrix_world); nv = len(bm_.vertices)
     bv = np.zeros(nv * 3, np.float32); bm_.vertices.foreach_get("co", bv); bv = bv.reshape(-1, 3) @ Mb[:3, :3].T + Mb[:3, 3]
     bn = np.zeros(nv * 3, np.float32); bm_.vertices.foreach_get("normal", bn); bn = bn.reshape(-1, 3) @ Mb[:3, :3].T; bn /= np.linalg.norm(bn, axis=1, keepdims=True) + 1e-9
@@ -107,8 +107,8 @@ def build(o, rig, sc, n_locks=150, seed=3):
     outer = bv[keep] + bn[keep] * off; inner = bv[keep] + bn[keep] * (off * 0.2); nC = len(outer); be.to_mesh_clear()
     V = np.vstack([V, outer, inner]); Fc = list(Fc) + capF + [tuple(i + nC for i in f_)[::-1] for f_ in capF]
     print("ANIMEHAIR cap verts", nC, "faces", len(capF))
-    me = bpy.data.meshes.new("him_anime_hair"); me.from_pydata(V.tolist(), [], Fc); me.update(calc_edges=True)
-    ob = bpy.data.objects.new("him_anime_hair", me); sc.collection.objects.link(ob)
+    me = bpy.data.meshes.new(who + "_anime_hair"); me.from_pydata(V.tolist(), [], Fc); me.update(calc_edges=True)
+    ob = bpy.data.objects.new(who + "_anime_hair", me); sc.collection.objects.link(ob)
     vx = float(os.environ.get("AHVOX", "0.0022"))
     rm = ob.modifiers.new("fuse", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = vx
     sm = ob.modifiers.new("soft", "SMOOTH"); sm.factor = 0.7; sm.iterations = int(os.environ.get("AHSM", "10"))
