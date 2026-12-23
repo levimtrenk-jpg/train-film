@@ -1107,6 +1107,10 @@ if os.environ.get("CONDUCTOR") == "1":
         for _o in (_cap, _vis):
             _mw = _o.matrix_world.copy(); _o.parent = cond; _o.parent_type = "BONE"; _o.parent_bone = "head"; bpy.context.view_layer.update(); _o.matrix_world = _mw
         print("CONDCAP ok top %.3f" % _ztop)
+    if os.environ.get("CONDHAIR", "taper") == "under":   # r28: the cap covers the crown, so only a trimmed dark band shows at the sides/nape: hide his curly hair (it poked out above and below the cap)
+        for _o in cond.children_recursive:
+            if "hair" in _o.name.lower() or "brow" in _o.name.lower() and False: _o.hide_render = True; _o.hide_viewport = True
+        print("CONDHAIR under")
     if os.environ.get("CONDHAIR", "taper") == "taper":
         try:
             import leads as _ldc
