@@ -504,6 +504,7 @@ if LOOK == "anime":
             print("FOLDSOFT", o.name)
             if "sweater" in o.name:   # ribbed cuffs folded into many tiny silhouettes (line clumps at her wrists): relax the surface itself
                 lp = o.modifiers.new("cuff_relax", "SMOOTH"); lp.factor = 0.8; lp.iterations = 6
+                ifl = o.modifiers.new("skin_clear", "DISPLACE"); ifl.strength = float(os.environ.get("SWEATERPUFF", "0.006")); ifl.mid_level = 0.0   # her hips/belly poked through the knit (r13 09a): puff the sweater out a few mm
 
 # ---- hand recipes (the director Dec 22 23:41: frozen, unnatural fingers; book not gripped). Root cause: every finger joint had the same
 # 30-40 deg curl from the base pose = a 'claw'. Real relaxed hands (anatomy / figure-drawing refs): curl cascades - index least,
@@ -616,7 +617,8 @@ for o in bpy.data.objects:
         if c is None: sky_mat(m); continue
         if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)
         if "rose_red" in key or o.name.startswith("rose"): c = (0.62, 0.02, 0.04)   # deep red roses (the bouquet read grey)
-        if os.environ.get("STAGE") == "wedding" and "her_under" in key: c = (0.9, 0.88, 0.84)   # gaps at the waist showed skin-tone bands on the dress   # kraft paper coffee cup (it rendered bright red; red = her motif only)
+        if os.environ.get("STAGE") == "wedding" and "her_under" in key: c = (0.9, 0.88, 0.84)   # gaps at the waist showed skin-tone bands on the dress
+        elif "her_under" in key and "her_top" in WD: c = tuple(WD["her_top"][:3])   # same for her knit at home (r13 09a bare band at the waist)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
         if os.environ.get("NIGHT") == "1" and not _is_person(o):
             if o.name.startswith(("hwin", "lamp", "light", "clock_face")):   # lit windows / lamps glow warm (Shinkai night refs)
                 nt = m.node_tree; nt.nodes.clear(); out_ = nt.nodes.new("ShaderNodeOutputMaterial"); em_ = nt.nodes.new("ShaderNodeEmission")
