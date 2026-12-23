@@ -299,7 +299,7 @@ def hair_locks(o, every=40, r=0.007, res=6):
 
 # hair colour per life stage: old age = silver-white (the realistic grey was lost when hair became painted masses)
 HAIRC = {"her": (0.045, 0.028, 0.022), "him": (0.07, 0.045, 0.03)}
-if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0.5, 0.49, 0.48)}
+if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.40, 0.385, 0.40), "him": (0.36, 0.35, 0.345)}   # r24: 0.62 rendered as a flat white sheet (10c); darker grey keeps the toon shading bands
 masses = []
 for o in list(bpy.data.objects):   # wedding guests: their strand hair ran the runner out of memory and draws nothing useful in anime; the proxy hair mesh under it stays and is painted hair-dark
     if o.type == "CURVES" and o.name.startswith("gst") and LOOK == "anime":
