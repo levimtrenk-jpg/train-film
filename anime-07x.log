@@ -1,0 +1,582 @@
+23:11:49 | INFO: Data are loaded, start creating Blender stuff
+23:11:49 | INFO: Blender create Mesh node Cube.001
+23:11:49 | INFO: Blender create Mesh node Cube.004
+23:11:49 | INFO: Blender create Mesh node Cylinder.031
+23:11:49 | INFO: glTF import finished in 0.14s
+23:11:49 | INFO: Data are loaded, start creating Blender stuff
+23:11:49 | INFO: Blender create Mesh node Cube.001
+23:11:49 | INFO: Blender create Mesh node Cube.004
+23:11:49 | INFO: Blender create Mesh node Cylinder.031
+23:11:49 | INFO: glTF import finished in 0.14s
+23:11:50 | INFO: Data are loaded, start creating Blender stuff
+23:11:50 | INFO: Blender create Mesh node Cube.001
+23:11:50 | INFO: Blender create Mesh node Cube.004
+23:11:50 | INFO: Blender create Mesh node Cylinder.031
+23:11:50 | INFO: glTF import finished in 0.14s
+23:11:50 | INFO: Data are loaded, start creating Blender stuff
+23:11:50 | INFO: Blender create Mesh node Cube.001
+23:11:50 | INFO: Blender create Mesh node Cube.004
+23:11:50 | INFO: Blender create Mesh node Cylinder.031
+23:11:50 | INFO: glTF import finished in 0.15s
+23:11:50 | INFO: Data are loaded, start creating Blender stuff
+23:11:50 | INFO: Blender create Mesh node Cube.054
+23:11:50 | INFO: glTF import finished in 0.16s
+23:11:50 | INFO: Data are loaded, start creating Blender stuff
+23:11:50 | INFO: Blender create Mesh node Cube.054
+23:11:50 | INFO: glTF import finished in 0.16s
+23:11:51 | INFO: Data are loaded, start creating Blender stuff
+23:11:51 | INFO: Blender create Mesh node Cube.054
+23:11:51 | INFO: glTF import finished in 0.15s
+23:11:51 | INFO: Data are loaded, start creating Blender stuff
+23:11:51 | INFO: Blender create Mesh node Cube.054
+23:11:51 | INFO: glTF import finished in 0.15s
+23:11:51 | INFO: Data are loaded, start creating Blender stuff
+23:11:51 | INFO: Blender create Mesh node Cube.054
+23:11:51 | INFO: glTF import finished in 0.15s
+23:11:51 | INFO: Data are loaded, start creating Blender stuff
+23:11:51 | INFO: Blender create Mesh node Cube.054
+23:11:52 | INFO: glTF import finished in 0.16s
+23:11:52 | INFO: Data are loaded, start creating Blender stuff
+23:11:52 | INFO: Blender create Mesh node Cube.054
+23:11:52 | INFO: glTF import finished in 0.15s
+23:11:52 | INFO: Data are loaded, start creating Blender stuff
+23:11:52 | INFO: Blender create Mesh node Cube.054
+23:11:52 | INFO: glTF import finished in 0.15s
+23:11:52 | INFO: Data are loaded, start creating Blender stuff
+23:11:52 | INFO: Blender create Mesh node Cube.054
+23:11:52 | INFO: glTF import finished in 0.15s
+23:11:52 | INFO: Data are loaded, start creating Blender stuff
+23:11:52 | INFO: Blender create Mesh node Cube.054
+23:11:53 | INFO: glTF import finished in 0.16s
+23:11:53 | INFO: Data are loaded, start creating Blender stuff
+23:11:53 | INFO: Blender create Mesh node Cube.054
+23:11:53 | INFO: glTF import finished in 0.16s
+23:11:53 | INFO: Data are loaded, start creating Blender stuff
+23:11:53 | INFO: Blender create Mesh node Cube.054
+23:11:53 | INFO: glTF import finished in 0.15s
+23:11:53 | INFO: Data are loaded, start creating Blender stuff
+23:11:53 | INFO: Blender create Mesh node Cube.054
+23:11:53 | INFO: glTF import finished in 0.20s
+23:11:54 | INFO: Data are loaded, start creating Blender stuff
+23:11:54 | INFO: Blender create Mesh node Cube.054
+23:11:54 | INFO: glTF import finished in 0.18s
+23:11:54 | INFO: Data are loaded, start creating Blender stuff
+23:11:54 | INFO: Blender create Mesh node Cube.054
+23:11:54 | INFO: glTF import finished in 0.15s
+23:11:54 | INFO: Data are loaded, start creating Blender stuff
+23:11:54 | INFO: Blender create Mesh node Cube.054
+23:11:54 | INFO: glTF import finished in 0.16s
+/home/runner/work/train-film/train-film/train/still_wedding.py:159: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: continue
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0734
+	importing to blender...Done in 0.8510
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0698
+	importing to blender...Done in 0.7939
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0686
+	importing to blender...Done in 0.8265
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0702
+	importing to blender...Done in 0.8239
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0667
+	importing to blender...Done in 0.8237
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0670
+	importing to blender...Done in 0.8778
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0657
+	importing to blender...Done in 0.8508
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.1671
+	importing to blender...Done in 0.9147
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0943
+	importing to blender...Done in 0.9522
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0717
+	importing to blender...Done in 1.0320
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0901
+	importing to blender...Done in 1.0228
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0652
+	importing to blender...Done in 0.9767
+
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0485
+	importing to blender...Done in 0.9084
+
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0508
+	importing to blender...Done in 0.9351
+
+HAIRPTS 1080000
+HERSCALP scale 0.57492554411178
+HERSCALP painted 197
+HEM her.toigo_fisherman_sweater 0.8384884595870972 1.3716877698898315
+ARMTO him r dist 0.542 arm 0.543 ratio 1.00 -> pulled in
+ARMTO him l dist 0.474 arm 0.543 ratio 0.87 -> pulled in
+ARMTO her r dist 0.332 arm 0.448 ratio 0.74
+ARMTO her l dist 0.302 arm 0.448 ratio 0.67
+BQ <Vector (0.4501, 0.4562, 1.0233)> <Vector (0.4444, 0.4984, 0.9604)>
+HEADS <Vector (0.2834, 0.4919, 1.4326)> <Vector (0.2606, 0.4570, 1.3203)> <Vector (-0.2586, 0.4549, 1.6585)>
+ARMANGLE gst0 l elbow_bend=54 wrist=57
+ARMANGLE gst0 r elbow_bend=66 wrist=57
+ARMANGLE gst1 l elbow_bend=54 wrist=59
+ARMANGLE gst1 r elbow_bend=66 wrist=59
+ARMANGLE gst10 l elbow_bend=54 wrist=59
+ARMANGLE gst10 r elbow_bend=66 wrist=59
+ARMANGLE gst11 l elbow_bend=54 wrist=57
+ARMANGLE gst11 r elbow_bend=66 wrist=57
+ARMANGLE gst2 l elbow_bend=54 wrist=59
+ARMANGLE gst2 r elbow_bend=66 wrist=59
+ARMANGLE gst3 l elbow_bend=54 wrist=57
+ARMANGLE gst3 r elbow_bend=66 wrist=57
+ARMANGLE gst4 l elbow_bend=54 wrist=57
+ARMANGLE gst4 r elbow_bend=66 wrist=57
+ARMANGLE gst5 l elbow_bend=54 wrist=59
+ARMANGLE gst5 r elbow_bend=66 wrist=59
+ARMANGLE gst6 l elbow_bend=54 wrist=59
+ARMANGLE gst6 r elbow_bend=66 wrist=59
+ARMANGLE gst7 l elbow_bend=54 wrist=57
+ARMANGLE gst7 r elbow_bend=66 wrist=57
+ARMANGLE gst8 l elbow_bend=54 wrist=57
+ARMANGLE gst8 r elbow_bend=66 wrist=57
+ARMANGLE gst9 l elbow_bend=54 wrist=59
+ARMANGLE gst9 r elbow_bend=66 wrist=59
+ARMANGLE her l elbow_bend=95 wrist=57
+ARMANGLE her r elbow_bend=84 wrist=57
+ARMANGLE him l elbow_bend=68 wrist=59
+ARMANGLE him r elbow_bend=69 wrist=59
+PRECHECK FAIL face_hair.py changed from the approved face/hair (set LOCKOK=1 only on purpose)
+PRECHECK FAIL face_hair.py is not the hair look the director approved (golden hash)
+PRECHECK FAIL him hand_l inside her.toigo_fisherman_sweater
+PRECHECK WARN hair gst0.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK WARN hair gst11.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK WARN hair gst3.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK WARN hair gst4.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK WARN hair gst7.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK WARN hair gst8.ponytail01.strands melanin 0.75 redness 0.35 (orange crown risk)
+PRECHECK FAIL 3 (6 warnings)
+Info: Saved as "scene.blend"
+SAVEBLEND /home/claude/train/q_ci_b07x
+00:00.301  blend            | Read blend: "/home/claude/train/q_ci_b07x/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:555: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:538: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:935: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:116: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1087: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1115: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1121: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 74
+REFRAME chest her,him dist 2.44 size 2.2
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 411 faces 344
+ANIMEHAIR F [ 0.99 -0.07 -0.11] U [ 0.11 -0.01  0.99] locks 145 verts 8652 R 0.094
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE her r hold_hand
+HPOSE her l bouquet
+HPOSE him l hold_hand
+HPOSE him r hold_hand
+WARDDBG on
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 173
+NEARHEAD him.eyebrow001 MESH 0.151 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.162 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.206 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.076 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.086 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+LIPS kept 177
+LIPS mirrored 177
+HERBLUSH mat woman.body.006
+HERBLUSH mat her_under
+HERBLUSH lips 202 cheeks 39
+HDRI backdrop garden_nook.hdr
+GSTLAYER saved
+00:42.789  blend            | Read blend: "/home/claude/train/q_ci_b07x/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:555: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:538: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:935: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:116: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1087: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1115: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1121: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+PAINTBG ok /home/claude/train/q_ci_a07x/anime.png
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 74
+REFRAME chest her,him dist 2.44 size 2.2
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 411 faces 344
+ANIMEHAIR F [ 0.99 -0.07 -0.11] U [ 0.11 -0.01  0.99] locks 145 verts 8652 R 0.094
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE her r hold_hand
+HPOSE her l bouquet
+HPOSE him l hold_hand
+HPOSE him r hold_hand
+WARDDBG on
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 173
+NEARHEAD him.eyebrow001 MESH 0.151 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.162 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.206 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.076 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.086 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+LIPS kept 177
+LIPS mirrored 177
+HERBLUSH mat woman.body.006
+HERBLUSH mat her_under
+HERBLUSH lips 202 cheeks 39
+HDRI backdrop garden_nook.hdr
+SPLITGST 377 guest objects on their own layer /home/claude/train/q_ci_a07x/anime_gst.png
+FLAKECLEAR 0
+SAVED anime
+00:00.283  blend            | Read blend: "/home/claude/train/q_ci_b07x/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:555: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:538: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:935: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:116: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1087: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1115: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1121: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 74
+REFRAME hands her,him dist 2.89 size 1.73
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 411 faces 344
+ANIMEHAIR F [ 0.99 -0.07 -0.11] U [ 0.11 -0.01  0.99] locks 145 verts 8652 R 0.094
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE her r hold_hand
+HPOSE her l bouquet
+HPOSE him l hold_wrap
+HPOSE him r relax
+WARDDBG on
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 173
+NEARHEAD him.eyebrow001 MESH 0.151 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.162 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.206 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.076 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.086 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+LIPS kept 177
+LIPS mirrored 177
+HERBLUSH mat woman.body.006
+HERBLUSH mat her_under
+HERBLUSH lips 202 cheeks 39
+HDRI backdrop garden_nook.hdr
+GSTLAYER saved
+00:44.657  blend            | Read blend: "/home/claude/train/q_ci_b07x/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:555: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:538: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:935: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:116: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1087: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1115: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1121: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+PAINTBG ok /home/claude/train/q_ci_a07y/anime.png
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 74
+REFRAME hands her,him dist 2.89 size 1.73
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 411 faces 344
+ANIMEHAIR F [ 0.99 -0.07 -0.11] U [ 0.11 -0.01  0.99] locks 145 verts 8652 R 0.094
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE her r hold_hand
+HPOSE her l bouquet
+HPOSE him l hold_wrap
+HPOSE him r relax
+WARDDBG on
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 173
+NEARHEAD him.eyebrow001 MESH 0.151 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.162 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.206 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.076 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.086 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+LIPS kept 177
+LIPS mirrored 177
+HERBLUSH mat woman.body.006
+HERBLUSH mat her_under
+HERBLUSH lips 202 cheeks 39
+HDRI backdrop garden_nook.hdr
+SPLITGST 377 guest objects on their own layer /home/claude/train/q_ci_a07y/anime_gst.png
+FLAKECLEAR 0
+SAVED anime
