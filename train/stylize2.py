@@ -327,7 +327,7 @@ for o in bpy.data.objects:   # each guest in their own colours (all wore the sam
                     m2 = sl.material.copy(); m2.name = "gstcloth_%d_%s_%.2f_%.2f_%.2f" % (k_, o.name.split(".")[-1][:6], *c_); sl.material = m2
         except Exception as e: print("GPAL", e)
 for o in list(bpy.data.objects):
-    _PONY = os.environ.get("KIDPONY", "0") == "1" and os.environ.get("KIDCROP") != "1"
+    _PONY = os.environ.get("KIDPONY", "0") == "1" and (os.environ.get("KIDCROP") != "1" or os.environ.get("TODDLERPIGS", "0") == "1")
     if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid") and (os.environ.get("KIDCROP") == "1" or _PONY) and LOOK == "anime":
         # toddler (12-18 months, refs: short soft wisps hugging the scalp, a little tuft on top, nothing sticking out behind):
         # the same scalp-cap + short tapered locks build as his crop, scaled down; the bob stuck out behind her like a dish (r6-r14 08b)
@@ -428,7 +428,7 @@ for o in list(bpy.data.objects):
                             bs = P_[np.argmax((P_ - C_) @ (sg3 * 0.85 * S_ + 0.35 * U_ - 0.3 * F_))]
                             pts = []; rr = []
                             for t in np.linspace(0, 1, 22):
-                                q = bs + S_ * sg3 * (0.035 * math.sin(min(1, t * 1.6) * math.pi * 0.5) + 0.01 * t) - U_ * (0.17 * t ** 1.3) + U_ * (0.012 * math.sin(min(1, t * 3) * math.pi)) - F_ * 0.01 * t
+                                q = bs + S_ * sg3 * (0.035 * math.sin(min(1, t * 1.6) * math.pi * 0.5) + 0.01 * t) - U_ * (float(os.environ.get("PIGLEN", "0.17")) * t ** 1.3) + U_ * (0.012 * math.sin(min(1, t * 3) * math.pi)) - F_ * 0.01 * t
                                 pts.append(q); rr.append(float(os.environ.get("PIGR", "0.028")) * (0.7 + 0.6 * math.sin(min(1, t * 2.4) * math.pi * 0.5)) * (1 - 0.8 * t ** 1.5))
                             _lock(pts, rr, "kid_pig%d" % sg3, flat=1.0)
                             tg0 = pts[3] - pts[1]; tg0 /= np.linalg.norm(tg0)
@@ -612,8 +612,8 @@ if os.environ.get("DBGKIDONLY") == "1":   # debug turnaround: hide everything th
 if LOOK == "anime" and bpy.data.objects.get("kid.body") and float(os.environ.get("KIDWIDE", "0.7")) > 0:
     _w = float(os.environ.get("KIDWIDE", "0.7")); _kk = bpy.data.objects["kid.body"].data.shape_keys.key_blocks
     for _nm, _v in (("eyeWideLeft", _w), ("eyeWideRight", _w), ("browInnerUp", 0.6 * _w), ("browOuterUpLeft", 0.4 * _w), ("browOuterUpRight", 0.4 * _w),
-                    ("eyeSquintLeft", 0.0), ("eyeSquintRight", 0.0), ("eyeBlinkLeft", -0.6 * _w), ("eyeBlinkRight", -0.6 * _w), ("browDownLeft", -0.5 * _w), ("browDownRight", -0.5 * _w)):
-        if _nm in _kk: _kk[_nm].slider_max = max(_kk[_nm].slider_max, 1.0); _kk[_nm].slider_min = -1.0; _kk[_nm].value = _v   # negative blink = lids open wider
+                    ("eyeSquintLeft", 0.0), ("eyeSquintRight", 0.0), ("eyeBlinkLeft", -0.6 * _w * float(os.environ.get("KWB", "1"))), ("eyeBlinkRight", -0.6 * _w * float(os.environ.get("KWB", "1"))), ("browDownLeft", -0.5 * _w), ("browDownRight", -0.5 * _w)):
+        if _nm in _kk: _kk[_nm].slider_max = max(_kk[_nm].slider_max, 1.0); _kk[_nm].slider_min = -10.0; _kk[_nm].value = _v   # negative blink = lids open wider
     print("KIDWIDE", _w, [n for n in ("eyeWideLeft", "browInnerUp") if n in _kk])
 # r20 anime child smile (refs: anime/stylized 3D kids draw the mouth as a clean curved line; the MPFB face keys are too weak
 # to make one, shape keys past 1.6 broke the mouth). A thin dark curve in a smile arc, just in front of her lips, bound to her head.
@@ -1017,6 +1017,12 @@ if LOOK == "anime":
                         for side in (c2[:, 0] >= 0, c2[:, 0] < 0):
                             if side.any(): cz = c2[side, 2].mean(); c2[side, 2] = cz + (c2[side, 2] - cz) * kz
                         kb2.data.foreach_set("co", c2.ravel())
+                if ob.name.startswith("kid") and float(os.environ.get("KIDBROWUP", "0.004")) > 0:   # r20: kid brows lifted, inner ends most (a frown read as sly/angry)
+                    _bu = float(os.environ.get("KIDBROWUP", "0.004")); _xm = np.abs(co_[:, 0]).max() + 1e-9; _inner = 1 - np.abs(co_[:, 0]) / _xm
+                    co_[:, 2] += _bu * (0.6 + 1.2 * _inner)
+                    if me_.shape_keys:
+                        for kb2 in me_.shape_keys.key_blocks:
+                            c2 = np.zeros(n_ * 3, np.float32); kb2.data.foreach_get("co", c2); c2 = c2.reshape(-1, 3); c2[:, 2] += _bu * (0.6 + 1.2 * (1 - np.abs(c2[:, 0]) / (np.abs(c2[:, 0]).max() + 1e-9))); kb2.data.foreach_set("co", c2.ravel())
                 me_.vertices.foreach_set("co", co_.ravel()); me_.update(); print("BROWS thinner", ob.name, kz)
             except Exception as _e:
                 print("BROWS FAIL", ob.name, _e)
@@ -1156,6 +1162,24 @@ if PAINT and (os.environ.get("SPLITGST") == "1" or os.environ.get("GSTLAYER") ==
     if not os.path.exists(GSTP): GSTP = None
     for o in _gst: o.hide_render = True
     print("SPLITGST", len(_gst), "guest objects on their own layer", GSTP)
+if LOOK == "anime" and os.environ.get("KIDEYECAM", "1") == "1" and sc.camera:   # r20: her eyes slid sideways (read as sly): both eyeballs look into the lens
+    try:
+        _ebs = [o for o in bpy.data.objects if o.name.startswith("kid_eyeball") and not o.hide_render]
+        if len(_ebs) == 2:
+            _kr = bpy.data.objects["kid"]; _hc = _kr.matrix_world @ _kr.pose.bones["head"].head
+            _fw = ((_ebs[0].matrix_world.translation + _ebs[1].matrix_world.translation) / 2 - _hc).normalized()
+            for _eb in _ebs:
+                _m3 = _eb.matrix_world.to_3x3().normalized(); _best = None
+                for _ax, _v in (("TRACK_X", (1, 0, 0)), ("TRACK_Y", (0, 1, 0)), ("TRACK_Z", (0, 0, 1)), ("TRACK_NEGATIVE_X", (-1, 0, 0)), ("TRACK_NEGATIVE_Y", (0, -1, 0)), ("TRACK_NEGATIVE_Z", (0, 0, -1))):
+                    _d = (_m3 @ Vector(_v)).dot(_fw)
+                    if _best is None or _d > _best[0]: _best = (_d, _ax)
+                _c = _eb.constraints.new("DAMPED_TRACK"); _c.target = sc.camera; _c.track_axis = _best[1]; _c.influence = float(os.environ.get("KIDEYEINF", "0.85"))
+            print("KIDEYECAM", _best)
+    except Exception as _e: print("KIDEYECAM fail", _e)
+try:
+    _kb9 = bpy.data.objects.get("kid.body")
+    if _kb9: print("PRERENDER kid keys", [(k.name, round(k.value, 2)) for k in _kb9.data.shape_keys.key_blocks if k.name in ("eyeBlinkLeft", "smile_sculpt", "eyeWideLeft")], "show_only", _kb9.show_only_shape_key, "hide", _kb9.hide_render)
+except Exception as _e: print("PRERENDER", _e)
 bpy.ops.render.render(write_still=False)
 try: sc.render.image_settings.media_type = "IMAGE"
 except Exception: pass
