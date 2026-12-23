@@ -464,8 +464,9 @@ for nm in ("her.body", "him.body", "kid.body"):
                 if k in kb: kb[k].value = v
             print("KIDFACE child")
         if nm == "kid.body" and LOOK == "anime":   # a happy little girl, not a frowning adult face (r2): smile, round open eyes, raised brows
-            for k, v in (("mouthSmileLeft", 0.55), ("mouthSmileRight", 0.55), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2), ("cheekSquintRight", 0.2), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
-                if k in kb: kb[k].value = v
+            _ks = float(os.environ.get("KIDSMILE", "1.6"))   # r20: 0.55 read as a serious face on the rebuilt 8-year-old: these face keys are weak, push past 1
+            for k, v in (("mouthSmileLeft", 0.55 * _ks), ("mouthSmileRight", 0.55 * _ks), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2 * _ks), ("cheekSquintRight", 0.2 * _ks), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
+                if k in kb: kb[k].slider_max = max(kb[k].slider_max, 2.0); kb[k].value = v
             print("KIDFACE happy")
 if LOOK == "feature":
     for rn in ("her", "him"):
