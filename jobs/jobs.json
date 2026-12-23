@@ -71,7 +71,7 @@
  },
  {
   "name": "anime-06",
-  "cmd": "python3 still_bench2.py ; env HANDS= W=1600 SMP=24 STAGE=proposal python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06a anime ; env HANDS=\"him_r=10,18,12,4,10,6;him_l=10,18,12,4,10,6\" W=1600 SMP=24 STAGE=proposal REFRAME=hands:him RELENS=60 REYAW=140 RELIFT=0.2 REPAD=2.2 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06b anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=head:her python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06c anime",
+  "cmd": "python3 still_bench2.py ; env HANDS= W=1600 SMP=24 STAGE=proposal python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06a anime ; env HANDS=\"him_r=10,18,12,4,10,6;him_l=10,18,12,4,10,6\" W=1600 SMP=24 STAGE=proposal REFRAME=hands:him RELENS=60 REYAW=140 RELIFT=0.2 REPAD=2.2 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06b anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=head:her python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06c anime ; env HANDS= W=1600 SMP=24 STAGE=proposal REFRAME=chest:him REPAD=4 RELENS=35 REYAW=90 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06d anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
@@ -113,7 +113,7 @@
  },
  {
   "name": "anime-10",
-  "cmd": "python3 still_old.py ; env HANDS= W=1600 SMP=24 STAGE=old python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10a anime ; env HANDS= W=1600 SMP=24 STAGE=old REFRAME=hands:her,him RELENS=85 python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10b anime",
+  "cmd": "python3 still_old.py ; env HANDS= W=1600 SMP=24 STAGE=old python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10a anime ; env HANDS= W=1600 SMP=24 STAGE=old REFRAME=heads:her,him RELENS=60 REPAD=2.0 python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10b anime",
   "env": {
    "SALTPEP": "1",
    "SAVEBLEND": "1",
