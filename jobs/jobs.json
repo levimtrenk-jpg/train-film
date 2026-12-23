@@ -75,12 +75,13 @@
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
-   "OUT": "/home/claude/train/q_ci_b06"
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.5"
   }
  },
  {
   "name": "anime-07",
-  "cmd": "python3 still_wedding.py ; env HANDS= W=1600 SMP=24 STAGE=wedding python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07a anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=hands:her,him RELENS=85 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07b anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=heads:her,him python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07c anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=chest:her RELENS=60 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07d anime",
+  "cmd": "python3 still_wedding.py ; env HANDS= W=1600 SMP=24 STAGE=wedding python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07a anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=hands:her,him RELENS=85 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07b anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=heads:her,him REPAD=2.3 RELENS=60 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07c anime ; env HANDS= W=1600 SMP=24 STAGE=wedding REFRAME=chest:her RELENS=60 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07d anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",

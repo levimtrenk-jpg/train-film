@@ -164,7 +164,7 @@ else:
     look(him, mk); look(her, kh + Vector((0, 0, 0.1)))
     # mum stands relaxed, arms hanging naturally (the stand clip left her hands clasped on her belly, r2 09a)
     for s_, sx in (("l", 1), ("r", -1)):
-        th = bw(her, "thigh_" + s_); arm_to(her, s_, th + (th - bw(her, "pelvis")).normalized() * 0.06 + Vector((0, 0, -0.12)), bw(her, "spine_02") + Vector((0, 0.5, -0.4)))
+        th = bw(her, "thigh_" + s_); arm_to(her, s_, th + (th - bw(her, "pelvis")).normalized() * 0.07 + Vector((0, 0, -0.14)), bw(her, "spine_02") + Vector((0, 0.5, -0.4)), frac=0.97)   # 0.82 pulled the hands in front of her belly (r9 09a)
 mid = (bw(him, "head") + bw(her, "head") + bw(kid, "head")) / 3
 
 # ---------- morning light: low warm sun from a window on the right, soft fill ----------
