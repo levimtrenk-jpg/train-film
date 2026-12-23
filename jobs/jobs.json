@@ -206,5 +206,44 @@
    "OUT": "/home/claude/train/q_ci_b14",
    "RUNTAG": "r28"
   }
+ },
+ {
+  "name": "anime-05h90",
+  "cmd": "python3 still_street2.py ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=12 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05h90/scene.blend /home/claude/train/q_ci_a05h90 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05h90",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "r28",
+   "HROT": "90"
+  }
+ },
+ {
+  "name": "anime-05h180",
+  "cmd": "python3 still_street2.py ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=12 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05h180/scene.blend /home/claude/train/q_ci_a05h180 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05h180",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "r28",
+   "HROT": "180"
+  }
+ },
+ {
+  "name": "anime-05h270",
+  "cmd": "python3 still_street2.py ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=12 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05h270/scene.blend /home/claude/train/q_ci_a05h270 anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05h270",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "r28",
+   "HROT": "270"
+  }
  }
 ]
