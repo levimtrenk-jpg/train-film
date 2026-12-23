@@ -178,5 +178,7 @@ light("SUN", "sun", (0, 0, 10), float(os.environ.get("SUN", "1.4")), (1.0, 0.8, 
 light("AREA", "fill", mid + Vector((-0.6, -2.2, 0.4)), float(os.environ.get("FILL", "25")), (1.0, 0.9, 0.8), size=2.0, look=tuple(mid))
 c0 = Vector(tuple(float(v) for v in os.environ.get("CAM", "0.15,-3.2,1.5" if MODE == "steps" else "0.55,-2.6,1.05").split(",")))
 aim = Vector(tuple(float(v) for v in os.environ.get("AIM", "0.35,0.2,1.1" if MODE == "steps" else "0.85,0.1,1.0").split(",")))
+if MODE == "steps" and os.environ.get("KIDLOOKCAM", "1") == "1":   # r20 (his rule: no face-hiding angles): the toddler turns her face toward us
+    look(kid, c0.lerp(bw(kid, "head"), float(os.environ.get("KIDLOOKMIX", "0.35"))))
 cam, cd = camera(tuple(c0), tuple(aim), lens=float(os.environ.get("LENS", "32")), fstop=2.8, focus=(mid - c0).length)
 render()

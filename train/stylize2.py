@@ -100,7 +100,7 @@ def mat_colour(m, n):
     if "bag" in n or "leather" in n: return (0.62, 0.05, 0.07)
     if "glass" in n or "window" in n: return None
     if "eyebrow" in n and os.environ.get("STAGE") == "old": return (0.6, 0.58, 0.56)   # old age: silver brows (dark brows kept them young)
-    if any(k in n for k in ("eyebrow", "eyelash")): return (0.1, 0.06, 0.045) if ("woman" in n or "her" in n) and "eyebrow" in n else (0.05, 0.03, 0.025)   # her brows softer
+    if any(k in n for k in ("eyebrow", "eyelash")): return (0.1, 0.06, 0.045) if ("woman" in n or "her" in n or "kid" in n) and "eyebrow" in n else (0.05, 0.03, 0.025)   # her brows softer
     if n.startswith("gstcloth_"):
         try: return tuple(float(x) for x in n.split(" ")[0].split("_")[-3:])
         except Exception: pass
@@ -327,7 +327,8 @@ for o in bpy.data.objects:   # each guest in their own colours (all wore the sam
                     m2 = sl.material.copy(); m2.name = "gstcloth_%d_%s_%.2f_%.2f_%.2f" % (k_, o.name.split(".")[-1][:6], *c_); sl.material = m2
         except Exception as e: print("GPAL", e)
 for o in list(bpy.data.objects):
-    if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid") and os.environ.get("KIDCROP") == "1" and LOOK == "anime":
+    _PONY = os.environ.get("KIDPONY", "0") == "1" and os.environ.get("KIDCROP") != "1"
+    if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid") and (os.environ.get("KIDCROP") == "1" or _PONY) and LOOK == "anime":
         # toddler (12-18 months, refs: short soft wisps hugging the scalp, a little tuft on top, nothing sticking out behind):
         # the same scalp-cap + short tapered locks build as his crop, scaled down; the bob stuck out behind her like a dish (r6-r14 08b)
         try:
@@ -347,10 +348,10 @@ for o in list(bpy.data.objects):
             F_ = E_ - C_; F_ -= U_ * (F_ @ U_); F_ /= np.linalg.norm(F_)
             d_ = V_ - C_; h_ = d_ @ U_; he_ = (E_ - C_) @ U_; fw_ = d_ @ F_ / (np.linalg.norm(d_, axis=1) + 1e-9)
             # hairline: a little above the brows in front, dropping to the nape behind and just above the ears at the sides
-            line_ = he_ + float(os.environ.get("KCFRONT", "0.035")) * np.clip(fw_, 0, 1) - float(os.environ.get("KCBACK", "0.09")) * np.clip(-fw_, 0, 1)
+            line_ = he_ + float(os.environ.get("KCFRONT", "0.10" if _PONY else "0.035")) * np.clip(fw_, 0, 1) - float(os.environ.get("KCBACK", "0.15" if _PONY else "0.09")) * np.clip(-fw_, 0, 1)
             sel_ = (W_ > float(os.environ.get("KCW", "0.15"))) & (h_ > line_)
             idx_ = -np.ones(nv_, np.int64); idx_[sel_] = np.arange(sel_.sum())
-            th_ = float(os.environ.get("KCTH", "0.007")); P_ = V_[sel_] + N_[sel_] * th_
+            th_ = float(os.environ.get("KCTH", "0.0045" if _PONY else "0.007")); P_ = V_[sel_] + N_[sel_] * th_
             fs_ = [[int(idx_[i]) for i in p_.vertices] for p_ in km_.polygons if all(sel_[i] for i in p_.vertices)]
             ke_.to_mesh_clear()
             for m_, sv_ in _mods: m_.show_viewport = sv_
@@ -362,7 +363,117 @@ for o in list(bpy.data.objects):
             mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
             print("KIDCROP verts", int(sel_.sum()), "faces", len(fs_))
             ah.data.materials.append(mat); o.hide_render = True
-            try:   # a small pink bow clip on one side (toddler girl; short hair alone read as a boy)
+            if _PONY:   # the director Dec 23 17:07: hair tied up. A high ponytail (kids' refs: gathered at the crown-back, a soft tapered tail with a slight S swing, a coloured hair tie)
+                try:
+                    S_ = np.cross(U_, F_); S_ /= np.linalg.norm(S_)
+                    _dn = np.linalg.norm(P_ - C_, axis=1); print("KIDPONY cap dist pct", np.round(np.percentile(_dn, [5, 50, 95, 100]), 3))
+                    P_ = P_[_dn < float(os.environ.get("CAPMAXR", "0.14"))]   # the cap selection also caught far vertices (33 cm wide): only the skull counts here
+                    _sc = (P_ - C_) @ (float(os.environ.get("PONYUP", "1.6")) * U_ - 0.6 * F_); b0 = P_[np.argmax(_sc)] + (-F_) * 0.004   # relative to the head centre (absolute dot picked a far vertex)
+                    print("KIDPONY cap", np.round(P_.min(0), 3), np.round(P_.max(0), 3), "C", np.round(C_, 3), "F", np.round(F_, 2), "U", np.round(U_, 2))
+                    L_ = float(os.environ.get("PONYLEN", "0.21")); R0 = float(os.environ.get("PONYR", "0.034"))
+                    nR, nS = 28, 14; ring = []; rs = []
+                    for i in range(nR):
+                        t = i / (nR - 1)
+                        # out behind the crown, then arcing down with a small sideways swing
+                        _pb = float(os.environ.get("PONYBACK", "0.10"))
+                        if os.environ.get("PONYSIDE", "1") == "1":   # over one shoulder toward the camera (she stands with her back to the door frame: a tail hanging behind was hidden, r20 09a/b)
+                            try: _cs = 1.0 if (np.array(sc.camera.matrix_world.translation) - C_) @ S_ > 0 else -1.0
+                            except Exception: _cs = 1.0
+                            if os.environ.get("PONYCS"): _cs = float(os.environ["PONYCS"])
+                            c = b0 + (-F_) * (0.05 * math.sin(t * math.pi)) + S_ * _cs * (0.11 * t ** 0.8) + F_ * (0.07 * t * t) - U_ * (L_ * t * t * 0.95) + U_ * (0.03 * math.sin(min(1, t * 2.5) * math.pi))
+                            ring.append(c); rs.append(R0 * (0.75 + 0.55 * math.sin(min(1, t * 2.2) * math.pi * 0.5)) * (1 - 0.82 * t ** 1.6)); continue
+                        c = b0 + (-F_) * (_pb * math.sin(t * math.pi * 0.5) + 0.006 * t) - U_ * (L_ * t * t * 0.9 + 0.01 * t) + S_ * (float(os.environ.get("PONYSWING", "0.09")) * math.sin(t * math.pi * 0.7)) + U_ * (float(os.environ.get("PONYARC", "0.035")) * math.sin(min(1, t * 2.5) * math.pi))   # springs up off the crown first (a high pony shows above the head from the front)
+                        ring.append(c); rs.append(R0 * (0.75 + 0.55 * math.sin(min(1, t * 2.2) * math.pi * 0.5)) * (1 - 0.82 * t ** 1.6))
+                    ring = np.array(ring); verts = []; faces = []
+                    for i in range(nR):
+                        tg = ring[min(i + 1, nR - 1)] - ring[max(i - 1, 0)]; tg /= np.linalg.norm(tg) + 1e-9
+                        a = np.cross(tg, S_); a /= np.linalg.norm(a) + 1e-9; b = np.cross(tg, a)
+                        for j in range(nS):
+                            ang = 2 * math.pi * j / nS; wob = 1 + 0.12 * math.sin(ang * 3 + i * 0.7)   # a few lock grooves, not a smooth tube
+                            verts.append(ring[i] + (a * math.cos(ang) + b * math.sin(ang)) * rs[i] * wob)
+                    for i in range(nR - 1):
+                        for j in range(nS): faces.append((i * nS + j, i * nS + (j + 1) % nS, (i + 1) * nS + (j + 1) % nS, (i + 1) * nS + j))
+                    verts.append(ring[-1] + (ring[-1] - ring[-2]) * 0.5); tip = len(verts) - 1
+                    for j in range(nS): faces.append(((nR - 1) * nS + j, (nR - 1) * nS + (j + 1) % nS, tip))
+                    pm = bpy.data.meshes.new("kid_pony"); pm.from_pydata([tuple(v) for v in verts], [], faces); pm.update(calc_edges=True)
+                    po = bpy.data.objects.new("kid_pony", pm); sc.collection.objects.link(po); po.modifiers.new("sub", "SUBSURF").levels = 1
+                    for pl in pm.polygons: pl.use_smooth = True
+                    pmat = bpy.data.materials.new("kid_pony_massmat"); pmat.use_nodes = True; po.data.materials.append(pmat)
+                    masses.append((po, pmat, (0.06, 0.035, 0.025)))
+                    tg0 = ring[2] - ring[0]; tg0 /= np.linalg.norm(tg0)
+                    bpy.ops.mesh.primitive_torus_add(major_radius=R0 * 1.05, minor_radius=0.007, location=tuple(ring[3]))
+                    tie = bpy.context.active_object; tie.name = "kid_hairtie"; tie.rotation_mode = "QUATERNION"; tie.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(tg0)))
+                    tm = bpy.data.materials.new("kid_tie"); tm.use_nodes = True; tie.data.materials.append(tm); cel(tm, (0.88, 0.16, 0.36))
+                    print("KIDPONY base", np.round(b0, 3), "len", L_)
+                    # two soft face-framing strands at the temples (girls' up-styles keep a few loose wisps; front view read as a boy's cut)
+                    def _lock(pts, rr, nm, flat=1.6):
+                        vv = []; ff = []; m8 = 8; n = len(pts)
+                        for i, c in enumerate(pts):
+                            tg = pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]; tg /= np.linalg.norm(tg) + 1e-9
+                            ou = c - C_; ou /= np.linalg.norm(ou) + 1e-9; a = np.cross(tg, ou); a /= np.linalg.norm(a) + 1e-9; b = np.cross(tg, a)
+                            for j in range(m8):
+                                ang = 2 * math.pi * j / m8; vv.append(c + (a * math.cos(ang) * flat + b * math.sin(ang) * 0.5) * rr[i])
+                        for i in range(n - 1):
+                            for j in range(m8): ff.append((i * m8 + j, i * m8 + (j + 1) % m8, (i + 1) * m8 + (j + 1) % m8, (i + 1) * m8 + j))
+                        lm = bpy.data.meshes.new(nm); lm.from_pydata([tuple(v) for v in vv], [], ff); lm.update(calc_edges=True)
+                        lo = bpy.data.objects.new(nm, lm); sc.collection.objects.link(lo); lo.data.materials.append(pmat)
+                        for pl in lm.polygons: pl.use_smooth = True
+                        masses.append((lo, pmat, (0.06, 0.035, 0.025)))
+                    def _hug(p, off):   # project a point onto the cap surface (nearest cap vertex direction), then out by off
+                        d = p - C_; d /= np.linalg.norm(d) + 1e-9; k = np.argmax((P_ - C_) @ d / (np.linalg.norm(P_ - C_, axis=1) + 1e-9))
+                        r = np.linalg.norm(P_[k] - C_); return C_ + d * (r + off)
+                    if os.environ.get("PIGTAILS", "1") == "1":   # r20: two tails tied at the sides, seen from the front too (the single high pony hid behind her head against the door frame)
+                        po.hide_render = True; tie.hide_render = True; masses[:] = [m for m in masses if m[0] is not po]
+                        for sg3 in (-1, 1):
+                            bs = P_[np.argmax((P_ - C_) @ (sg3 * 0.85 * S_ + 0.35 * U_ - 0.3 * F_))]
+                            pts = []; rr = []
+                            for t in np.linspace(0, 1, 22):
+                                q = bs + S_ * sg3 * (0.035 * math.sin(min(1, t * 1.6) * math.pi * 0.5) + 0.01 * t) - U_ * (0.17 * t ** 1.3) + U_ * (0.012 * math.sin(min(1, t * 3) * math.pi)) - F_ * 0.01 * t
+                                pts.append(q); rr.append(float(os.environ.get("PIGR", "0.028")) * (0.7 + 0.6 * math.sin(min(1, t * 2.4) * math.pi * 0.5)) * (1 - 0.8 * t ** 1.5))
+                            _lock(pts, rr, "kid_pig%d" % sg3, flat=1.0)
+                            tg0 = pts[3] - pts[1]; tg0 /= np.linalg.norm(tg0)
+                            bpy.ops.mesh.primitive_torus_add(major_radius=0.02, minor_radius=0.0065, location=tuple(pts[2]))
+                            t2 = bpy.context.active_object; t2.name = "kid_tie%d" % sg3; t2.rotation_mode = "QUATERNION"; t2.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(tg0))); t2.data.materials.append(tm)
+                        print("PIGTAILS")
+                    if os.environ.get("KIDBANGS", "1") == "1":
+                        # soft side-swept bang: from a side part across the forehead to the far temple, lying on the head
+                        sp = os.environ.get("BANGSIDE", "1"); sg = 1.0 if sp == "1" else -1.0
+                        a0 = C_ + U_ * 0.075 + F_ * 0.045 + S_ * sg * 0.03; a1 = C_ + U_ * 0.06 + F_ * 0.08 - S_ * sg * 0.005; a2 = C_ + U_ * 0.04 + F_ * 0.07 - S_ * sg * 0.058
+                        for k_, dz in enumerate((0.0, -0.012, 0.012)):
+                            pts = []
+                            for t in np.linspace(0, 1, 16):
+                                q = (1 - t) ** 2 * a0 + 2 * (1 - t) * t * a1 + t * t * a2 + U_ * dz * (1 - t)
+                                pts.append(_hug(q, 0.002 + 0.004 * math.sin(t * math.pi)))
+                            _lock(pts, [0.016 * (1 - 0.7 * t ** 1.4) for t in np.linspace(0, 1, 16)], "kid_bang%d" % k_, flat=1.6)
+                        # loose strands at both temples, lying in front of the ears, down to the jaw
+                        for sg2 in ((-1, 1) if os.environ.get("KIDTEMPLE", "0") == "1" else ()):   # off: read as sideburns (r20)
+                            pts = []
+                            for t in np.linspace(0, 1, 14):
+                                q = C_ + F_ * (0.04 - 0.005 * t) + S_ * sg2 * 0.058 + U_ * (0.03 - 0.08 * t)
+                                pts.append(_hug(q, 0.0015 + 0.002 * t))
+                            _lock(pts, [0.011 * (1 - 0.75 * t ** 1.3) for t in np.linspace(0, 1, 14)], "kid_temple%d" % sg2, flat=1.5)
+                        print("KIDBANGS")
+                    for sg in ((-1, 1) if os.environ.get("KIDWISPS", "0") == "1" else ()):   # off: stiff, stuck out like headphones (r20 try 4)
+                        st = P_[np.argmax((P_ - C_) @ (sg * 0.75 * S_ + 0.55 * F_ + 0.05 * U_))] + F_ * 0.002
+                        pts = [st + (-U_) * (0.12 * t) + F_ * (0.012 + 0.01 * math.sin(t * math.pi)) + sg * S_ * (0.006 * t) for t in np.linspace(0, 1, 14)]
+                        rr = [0.011 * (1 - 0.8 * t ** 1.3) for t in np.linspace(0, 1, 14)]
+                        vv = []; ff = []; m8 = 8
+                        for i, c in enumerate(pts):
+                            tg = pts[min(i + 1, 13)] - pts[max(i - 1, 0)]; tg /= np.linalg.norm(tg) + 1e-9
+                            a = np.cross(tg, F_); a /= np.linalg.norm(a) + 1e-9; b = np.cross(tg, a)
+                            for j in range(m8):
+                                ang = 2 * math.pi * j / m8; vv.append(c + (a * math.cos(ang) * 1.6 + b * math.sin(ang) * 0.6) * rr[i])   # flat ribbon-ish lock
+                        for i in range(13):
+                            for j in range(m8): ff.append((i * m8 + j, i * m8 + (j + 1) % m8, (i + 1) * m8 + (j + 1) % m8, (i + 1) * m8 + j))
+                        lm = bpy.data.meshes.new("kid_wisp"); lm.from_pydata([tuple(v) for v in vv], [], ff); lm.update(calc_edges=True)
+                        lo = bpy.data.objects.new("kid_wisp%d" % sg, lm); sc.collection.objects.link(lo); lo.data.materials.append(pmat)
+                        for pl in lm.polygons: pl.use_smooth = True
+                        masses.append((lo, pmat, (0.06, 0.035, 0.025)))
+                    print("KIDWISPS")
+                except Exception as e:
+                    import traceback; traceback.print_exc(); print("KIDPONY fail", e)
+            if not _PONY:
+              try:   # a small pink bow clip on one side (toddler girl; short hair alone read as a boy)
                 S_ = np.cross(U_, F_); S_ /= np.linalg.norm(S_); Pc_ = P_[np.argmax(P_ @ (0.55 * S_ + 0.45 * U_ + 0.25 * F_))]
                 bm_ = bpy.data.materials.new("kid_bow"); bm_.use_nodes = True
                 for k_, sg in enumerate((-1, 1)):
@@ -370,10 +481,10 @@ for o in list(bpy.data.objects):
                     bw_ = bpy.context.active_object; bw_.name = "kid_bow%d" % k_; bw_.scale = (1.0, 1.0, 0.55)
                     bw_.rotation_mode = "QUATERNION"; bw_.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(S_))); bw_.data.materials.append(bm_)
                 cel(bm_, (0.9, 0.12, 0.38)); print("KIDBOW")
-            except Exception as e: print("KIDBOW fail", e)
+              except Exception as e: print("KIDBOW fail", e)
             for _ho in bpy.data.objects:   # the bob's own base mesh (a big cap shell) is what bulged out behind her head
                 if _ho.type == "MESH" and _ho.name.startswith("kid.") and "bob" in _ho.name: _ho.hide_render = True
-            masses.append((ah, mat, (0.08, 0.05, 0.035))); print("KIDCROP toddler"); continue
+            masses.append((ah, mat, (0.8, 0.0, 0.0) if os.environ.get("PONYDBG") else (0.08, 0.05, 0.035))); print("KIDCROP toddler"); continue
         except Exception as e:
             import traceback; traceback.print_exc(); print("KIDCROP FAIL", e)
     if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid"):   # the daughter: a tidy painted bob, not a huge strand helmet (r2 08b/09b)
@@ -464,13 +575,46 @@ for nm in ("her.body", "him.body", "kid.body"):
                 if k in kb: kb[k].value = v
             print("KIDFACE child")
         if nm == "kid.body" and LOOK == "anime":   # a happy little girl, not a frowning adult face (r2): smile, round open eyes, raised brows
-            _ks = float(os.environ.get("KIDSMILE", "1.6"))   # r20: 0.55 read as a serious face on the rebuilt 8-year-old: these face keys are weak, push past 1
+            _ks = float(os.environ.get("KIDSMILE", "0.5"))   # r20: 0.55 read as a serious face on the rebuilt 8-year-old: these face keys are weak, push past 1
             for k, v in (("mouthSmileLeft", 0.55 * _ks), ("mouthSmileRight", 0.55 * _ks), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2 * _ks), ("cheekSquintRight", 0.2 * _ks), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
                 if k in kb: kb[k].slider_max = max(kb[k].slider_max, 2.0); kb[k].value = v
             _kj = float(os.environ.get("KIDJOY", "1.0"))   # r20 anime child smile refs: the joy reads from raised cheeks + softly squinted eyes, the mouth stays small
             for k, v in (("cheekSquintLeft", 0.6), ("cheekSquintRight", 0.6), ("eyeSquintLeft", 0.35), ("eyeSquintRight", 0.35), ("mouthDimpleLeft", 0.3), ("mouthDimpleRight", 0.3)):
                 if k in kb and _kj > 0: kb[k].slider_max = max(kb[k].slider_max, 2.0); kb[k].value = v * _kj
             print("KIDFACE happy")
+# r20 sculpted smile (try 6): a new shape key made on her own face, in rest space (no posed/evaluated positions to drift):
+# mouth corners = lateral extremes of BOTH lips (dot test), lifted up and back with a smooth falloff; cheeks above them lifted.
+if LOOK == "anime" and os.environ.get("KIDSCULPT", "1") == "1" and bpy.data.objects.get("kid.body"):
+    try:
+        import numpy as _np
+        _kb = bpy.data.objects["kid.body"]; _k = _kb.data.shape_keys.key_blocks; _n = len(_kb.data.vertices)
+        _B = _np.zeros(_n * 3, _np.float32); _k["Basis"].data.foreach_get("co", _B); _B = _B.reshape(-1, 3)
+        def _dl(nm):
+            a = _np.zeros(_n * 3, _np.float32); _k[nm].data.foreach_get("co", a); return _np.linalg.norm(a.reshape(-1, 3) - _B, axis=1)
+        _lip = _np.maximum(_dl("mouthRollLower"), _dl("mouthRollUpper")); _L = _B[_lip > _lip.max() * 0.45]
+        _cL = _B[int(_np.argmax(_dl("mouthSmileLeft")))]; _cR = _B[int(_np.argmax(_dl("mouthSmileRight")))]   # true corners (r20 test: lip-roll extremes sat ~2 cm inside)
+        _mid = (_cL + _cR) / 2; _fwd = _np.sign((_mid - _B.mean(0))[1]) or -1.0   # face side along y in MPFB rest
+        R = float(os.environ.get("KSR", "0.02")); LIFT = float(os.environ.get("KSL", "0.011"))
+        D = _np.zeros_like(_B)
+        for c in (_cL, _cR):
+            d = _np.linalg.norm(_B - c, axis=1); f = _np.clip(1 - d / R, 0, 1) ** 2
+            D[:, 2] += LIFT * f; D[:, 1] -= _fwd * LIFT * 0.4 * f   # up and a little back into the cheek
+            ck = c + _np.array((0, 0, 0.012)); d2 = _np.linalg.norm(_B - ck, axis=1); f2 = _np.clip(1 - d2 / 0.016, 0, 1) ** 2
+            D[:, 2] += LIFT * 0.5 * f2; D[:, 1] += _fwd * LIFT * 0.3 * f2   # apple of the cheek rises and rounds out
+        sk = _kb.shape_key_add(name="smile_sculpt", from_mix=False); sk.data.foreach_set("co", (_B + D).astype(_np.float32).ravel()); sk.value = 1.0
+        print("KIDSCULPT corners", _np.round(_cL, 3), _np.round(_cR, 3), "w", round(float(_np.linalg.norm(_cL - _cR)), 3), "moved", int((D[:, 2] > 1e-4).sum()))
+    except Exception as _e3:
+        import traceback; traceback.print_exc(); print("KIDSCULPT fail", _e3)
+if os.environ.get("DBGKIDONLY") == "1":   # debug turnaround: hide everything that is not the kid
+    for _o in bpy.data.objects:
+        if _o.type in ("MESH", "CURVES") and not _o.name.startswith("kid"): _o.hide_render = True
+# r20: open, bright eyes for the kid (the half-closed lids read as sly): eyes wide, brows up, no squint
+if LOOK == "anime" and bpy.data.objects.get("kid.body") and float(os.environ.get("KIDWIDE", "0.7")) > 0:
+    _w = float(os.environ.get("KIDWIDE", "0.7")); _kk = bpy.data.objects["kid.body"].data.shape_keys.key_blocks
+    for _nm, _v in (("eyeWideLeft", _w), ("eyeWideRight", _w), ("browInnerUp", 0.6 * _w), ("browOuterUpLeft", 0.4 * _w), ("browOuterUpRight", 0.4 * _w),
+                    ("eyeSquintLeft", 0.0), ("eyeSquintRight", 0.0), ("eyeBlinkLeft", -0.6 * _w), ("eyeBlinkRight", -0.6 * _w), ("browDownLeft", -0.5 * _w), ("browDownRight", -0.5 * _w)):
+        if _nm in _kk: _kk[_nm].slider_max = max(_kk[_nm].slider_max, 1.0); _kk[_nm].slider_min = -1.0; _kk[_nm].value = _v   # negative blink = lids open wider
+    print("KIDWIDE", _w, [n for n in ("eyeWideLeft", "browInnerUp") if n in _kk])
 # r20 anime child smile (refs: anime/stylized 3D kids draw the mouth as a clean curved line; the MPFB face keys are too weak
 # to make one, shape keys past 1.6 broke the mouth). A thin dark curve in a smile arc, just in front of her lips, bound to her head.
 if LOOK == "anime" and os.environ.get("KIDMOUTH", "0") == "1" and bpy.data.objects.get("kid.body"):
@@ -481,7 +625,7 @@ if LOOK == "anime" and os.environ.get("KIDMOUTH", "0") == "1" and bpy.data.objec
         _n = len(_kb.data.vertices); _b0 = _np.zeros(_n * 3, _np.float32); _k["Basis"].data.foreach_get("co", _b0)
         def _dl(nm):
             a = _np.zeros(_n * 3, _np.float32); _k[nm].data.foreach_get("co", a); return _np.linalg.norm((a - _b0).reshape(-1, 3), axis=1)
-        _lip = _np.maximum(_dl("mouthRollLower"), _dl("mouthRollUpper")); _sel = _lip > _lip.max() * 0.7
+        _lip = _np.maximum(_dl("mouthRollLower"), _dl("mouthRollUpper")); _sel = _lip > _lip.max() * float(os.environ.get("KMTH", "0.3"))   # 0.7 kept one side of the lips only: the line sat 1 cm off centre (dot test r20)
         _mm = [(m_, m_.show_viewport) for m_ in _kb.modifiers if m_.type in ("MASK", "SUBSURF", "MULTIRES")]
         for m_, _ in _mm: m_.show_viewport = False   # keep the vertex order (as KIDCROP does)
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = _kb.evaluated_get(dg); me = ev.to_mesh()
@@ -489,8 +633,11 @@ if LOOK == "anime" and os.environ.get("KIDMOUTH", "0") == "1" and bpy.data.objec
         if len(me.vertices) == _n:
             P = _np.array([_kb.matrix_world @ v.co for v in me.vertices]); ev.to_mesh_clear()
             # mouth corners = the vertices the smile keys move most (the lip-roll centroid sat under the nose, r20)
-            _cl = P[int(_np.argmax(_dl("mouthSmileLeft")))]; _cr = P[int(_np.argmax(_dl("mouthSmileRight")))]
-            c = (_cl + _cr) / 2; w = float(_np.linalg.norm(_cl - _cr))
+            # try 3: corners = the two lateral extremes of the lip vertices (smile-key argmax picked a cheek vertex, w=10 cm)
+            _hd0 = _np.array(_kr.matrix_world @ _kr.pose.bones["head"].head); _lp = P[_sel]
+            _f0 = _lp.mean(0) - _hd0; _f0[2] = 0; _f0 /= _np.linalg.norm(_f0) + 1e-9; _lt0 = _np.cross(_np.array((0, 0, 1.0)), _f0)
+            _s = _lp @ _lt0; _cl = _lp[int(_np.argmax(_s))]; _cr = _lp[int(_np.argmin(_s))]
+            _zl = _np.median(_lp[:, 2]); c = (_cl + _cr) / 2; c[2] = min(c[2], _zl); w = float(_np.linalg.norm(_cl - _cr))
             _e = [o for o in bpy.data.objects if o.name.startswith("kid") and "high-poly" in o.name]
             hd = _np.array(_kr.matrix_world @ _kr.pose.bones["head"].head)
             em = _np.array(sum((o.matrix_world @ _V(o.data.vertices[0].co) for o in _e), _V())) / max(1, len(_e)) if _e else c + _np.array((0, -0.05, 0.04))
@@ -502,6 +649,8 @@ if LOOK == "anime" and os.environ.get("KIDMOUTH", "0") == "1" and bpy.data.objec
                 q = c + lt * (t * hw) + up * (float(os.environ.get("KMC", "0.0045")) * t * t - 0.0005) + fw * (float(os.environ.get("KMF", "0.004")) - 0.003 * t * t)
                 sp.points[i].co = (q[0], q[1], q[2], 1)
             mo = bpy.data.objects.new("kid_mouth_line", cu); bpy.context.scene.collection.objects.link(mo)
+            # bone-parent to her head so it follows any later pose change in this script (the line was placed at an earlier pose)
+            pass   # bone parenting hid the line (r20); the dot test showed world placement is right
             mat = bpy.data.materials.new("kid_mouth_line"); mat.use_nodes = True; _nt = mat.node_tree
             for _x in list(_nt.nodes):
                 if _x.type != "OUTPUT_MATERIAL": _nt.nodes.remove(_x)
@@ -858,7 +1007,7 @@ if LOOK == "anime":
         if ob.type == "MESH" and "eyebrow" in ob.name and not ob.hide_render and ob.name.split(".")[0] in ("her", "him", "kid"):
             try:
                 me_ = ob.data; n_ = len(me_.vertices); co_ = np.zeros(n_ * 3, np.float32); me_.vertices.foreach_get("co", co_); co_ = co_.reshape(-1, 3)
-                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.4" if ob.name.startswith(("her", "kid")) else "0.75"))
+                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], ("0.28" if ob.name.startswith("kid") else "0.4") if ob.name.startswith(("her", "kid")) else "0.75"))
                 for side in (co_[:, 0] >= 0, co_[:, 0] < 0):
                     if side.any():
                         cz = co_[side, 2].mean(); co_[side, 2] = cz + (co_[side, 2] - cz) * kz
@@ -874,51 +1023,53 @@ if LOOK == "anime":
 
 # her face, delicate (the director Dec 23 00:11): soft pink lips + light anime blush, painted as per-vertex weights on her body
 try:
-    if LOOK == "anime" and os.environ.get("HERBLUSH", "1") == "1":
-        hb_ = bpy.data.objects.get("her.body"); hr_ = bpy.data.objects.get("her")
-        eyes_ = [o for o in bpy.data.objects if o.name.startswith("her_eyeball") and not o.hide_render]
-        if hb_ and hr_ and len(eyes_) == 2:
-            dg_ = bpy.context.evaluated_depsgraph_get()
-            E = [np.array(o.matrix_world.translation) for o in eyes_]; Em = (E[0] + E[1]) / 2
-            pb_ = hr_.pose.bones["head"]; Mw_ = hr_.matrix_world; U_ = np.array((Mw_ @ pb_.tail) - (Mw_ @ pb_.head)); U_ /= np.linalg.norm(U_)
-            Hc = (np.array(Mw_ @ pb_.head) + np.array(Mw_ @ pb_.tail)) / 2; Fw = Em - Hc; Fw -= (Fw @ U_) * U_; Fw /= np.linalg.norm(Fw)   # forward = head centre -> eyes
-            # lips / cheeks straight from her own face rig: the vertices that the mouthPucker / cheekPuff shape keys move are exactly
-            # the lips and the cheeks (the eye-offset guess put the pink under the nose seen from the front, draft 02)
-            kb_ = hb_.data.shape_keys.key_blocks; nvv = len(hb_.data.vertices)
-            def _delta(k):
-                if k not in kb_: return np.zeros(nvv)
-                a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
-                d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
-            lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - 0.55) / 0.25, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
-            try:   # r16 03: the roll keys also move the chin, so the pink smeared below the mouth: keep only what lies close to the mouth itself
-                b0_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b0_); P_ = b0_.reshape(-1, 3)
-                ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); dd_ = np.linalg.norm(P_ - ctr_, axis=1)
-                lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.018")) - dd_) / 0.006, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
-            except Exception as e: print("LIPS fail", e)
-            bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
-            try: bw = bw * np.clip((dd_ - 0.04) / 0.012, 0, 1)   # no blush round the mouth/chin (read as a pink smudge under her lips, r16 03)
-            except Exception: pass
-            try:   # r19 02/03: pink patches on her nose: blush only on the cheeks, i.e. off to the side of the nose line
-                Lw_ = np.cross(Fw, U_); lat_ = np.abs((P_ - ctr_) @ Lw_)
-                bw = bw * np.clip((lat_ - 0.026) / 0.01, 0, 1)
-            except Exception as e: print("BLUSHSIDE fail", e)
-            if True:
-                for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
-                    at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
-                for sl in hb_.material_slots:
-                    m_ = sl.material
-                    if not m_ or not m_.use_nodes: continue
-                    nt = m_.node_tree; em = next((x for x in nt.nodes if x.type == "EMISSION"), None)
-                    if not em or not em.inputs[0].is_linked: continue
-                    src = em.inputs[0].links[0].from_socket
-                    for nm_, col_, k_ in (("blushw", (1.0, 0.5, 0.55, 1), 0.22), ("lipw", (0.85, 0.35, 0.4, 1), 0.8)):
-                        at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = nm_
-                        mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k_
-                        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if nm_ == "lipw" else "MIX"
-                        mx.inputs["B"].default_value = col_
-                        nt.links.new(at_.outputs["Fac"], mu.inputs[0]); nt.links.new(mu.outputs[0], mx.inputs["Factor"]); nt.links.new(src, mx.inputs["A"]); src = mx.outputs["Result"]
-                    nt.links.new(src, em.inputs[0]); print("HERBLUSH mat", m_.name)
-                print("HERBLUSH lips", int((lipw > 0.3).sum()), "cheeks", int((bw > 0.3).sum()))
+  for _pfx in (("her",) + (("kid",) if os.environ.get("KIDBLUSH", "1") == "1" else ())):   # r20: the girls get the same soft lips + cheek blush (front view read as a boy)
+      if LOOK == "anime" and os.environ.get("HERBLUSH", "1") == "1":
+          hb_ = bpy.data.objects.get(_pfx + ".body"); hr_ = bpy.data.objects.get(_pfx)
+          eyes_ = [o for o in bpy.data.objects if o.name.startswith(_pfx + "_eyeball") and not o.hide_render]
+          if hb_ and hr_ and len(eyes_) == 2:
+              dg_ = bpy.context.evaluated_depsgraph_get()
+              E = [np.array(o.matrix_world.translation) for o in eyes_]; Em = (E[0] + E[1]) / 2
+              pb_ = hr_.pose.bones["head"]; Mw_ = hr_.matrix_world; U_ = np.array((Mw_ @ pb_.tail) - (Mw_ @ pb_.head)); U_ /= np.linalg.norm(U_)
+              Hc = (np.array(Mw_ @ pb_.head) + np.array(Mw_ @ pb_.tail)) / 2; Fw = Em - Hc; Fw -= (Fw @ U_) * U_; Fw /= np.linalg.norm(Fw)   # forward = head centre -> eyes
+              # lips / cheeks straight from her own face rig: the vertices that the mouthPucker / cheekPuff shape keys move are exactly
+              # the lips and the cheeks (the eye-offset guess put the pink under the nose seen from the front, draft 02)
+              kb_ = hb_.data.shape_keys.key_blocks; nvv = len(hb_.data.vertices)
+              def _delta(k):
+                  if k not in kb_: return np.zeros(nvv)
+                  a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
+                  d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
+              _lt = 0.55 if _pfx == "her" else 0.22   # the kid's roll keys are one-sided above ~0.5 (dot test r20): lower cut keeps both halves of the lips
+              lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - _lt) / 0.25, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
+              try:   # r16 03: the roll keys also move the chin, so the pink smeared below the mouth: keep only what lies close to the mouth itself
+                  b0_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b0_); P_ = b0_.reshape(-1, 3)
+                  ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); dd_ = np.linalg.norm(P_ - ctr_, axis=1)
+                  lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.018" if _pfx == "her" else "0.011")) - dd_) / 0.005, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
+              except Exception as e: print("LIPS fail", e)
+              bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
+              try: bw = bw * np.clip((dd_ - 0.04) / 0.012, 0, 1)   # no blush round the mouth/chin (read as a pink smudge under her lips, r16 03)
+              except Exception: pass
+              try:   # r19 02/03: pink patches on her nose: blush only on the cheeks, i.e. off to the side of the nose line
+                  Lw_ = np.cross(Fw, U_); lat_ = np.abs((P_ - ctr_) @ Lw_)
+                  bw = bw * np.clip((lat_ - 0.026) / 0.01, 0, 1)
+              except Exception as e: print("BLUSHSIDE fail", e)
+              if True:
+                  for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
+                      at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
+                  for sl in hb_.material_slots:
+                      m_ = sl.material
+                      if not m_ or not m_.use_nodes: continue
+                      nt = m_.node_tree; em = next((x for x in nt.nodes if x.type == "EMISSION"), None)
+                      if not em or not em.inputs[0].is_linked: continue
+                      src = em.inputs[0].links[0].from_socket
+                      for nm_, col_, k_ in (("blushw", (1.0, 0.5, 0.55, 1), 0.22), ("lipw", (0.85, 0.35, 0.4, 1), 0.8)):
+                          at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = nm_
+                          mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k_
+                          mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if nm_ == "lipw" else "MIX"
+                          mx.inputs["B"].default_value = col_
+                          nt.links.new(at_.outputs["Fac"], mu.inputs[0]); nt.links.new(mu.outputs[0], mx.inputs["Factor"]); nt.links.new(src, mx.inputs["A"]); src = mx.outputs["Result"]
+                      nt.links.new(src, em.inputs[0]); print("HERBLUSH mat", m_.name)
+                  print("HERBLUSH lips", int((lipw > 0.3).sum()), "cheeks", int((bw > 0.3).sum()))
 except Exception as _e:
     import traceback; traceback.print_exc(); print("HERBLUSH FAIL", _e)
 
@@ -929,7 +1080,7 @@ if LOOK == "feature":
             o.scale = o.scale * 1.15
 # hide the photo-real eyelashes (a drawn/sculpted look has none at this size)
 for o in bpy.data.objects:
-    if "eyelashes" in o.name.lower(): o.hide_render = not (LOOK == "anime" and o.name.startswith("her"))   # anime: her lash line reads as the dark upper eyeliner
+    if "eyelashes" in o.name.lower(): o.hide_render = not (LOOK == "anime" and (o.name.startswith("her") or (o.name.startswith("kid") and os.environ.get("KIDLASH", "1") == "1")))   # anime: her lash line reads as the dark upper eyeliner
 # lights
 for o in bpy.data.objects:
     if o.type == "LIGHT": o.hide_render = LOOK not in ("feature", "clay")
