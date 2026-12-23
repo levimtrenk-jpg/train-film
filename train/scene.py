@@ -1035,7 +1035,7 @@ if os.environ.get("CONDUCTOR") == "1":
     # 12x: the conductor stared past the man's head (looked into the window). He looks DOWN at the man's face.
     _cf = link(bpy.data.objects.new("cond_look", None)); _cf.location = his_eye if 'his_eye' in globals() else (man.matrix_world @ man.pose.bones["head"].head)
     _cfw = (cond.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
-    for _bn, _amt in (("neck_01", 0.5), ("head", 0.8)):
+    for _bn, _amt in (("neck_01", 0.5 * float(os.environ.get("CLOOK", "1"))), ("head", 0.8 * float(os.environ.get("CLOOK", "1")))):   # r22: full look-down + 30 deg lean craned his neck forward like a hook
         _pb = cond.pose.bones[_bn]; _m = (cond.matrix_world @ _pb.matrix).to_3x3()
         _best = max((("TRACK_X", _m.col[0]), ("TRACK_NEGATIVE_X", -_m.col[0]), ("TRACK_Z", _m.col[2]), ("TRACK_NEGATIVE_Z", -_m.col[2])), key=lambda q: q[1].normalized().dot(_cfw))[0]
         _c = _pb.constraints.new("DAMPED_TRACK"); _c.target = _cf; _c.track_axis = _best; _c.influence = _amt

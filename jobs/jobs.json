@@ -1,12 +1,12 @@
 [
  {
   "name": "anime-01",
-  "cmd": "python3 still_platform.py ; env HANDS= W=1600 SMP=24 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01a anime ; env HANDS= W=1600 SMP=24 STAGE=train NIGHT=1 REFRAME=chest:him RELENS=60 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01b anime",
+  "cmd": "python3 still_platform.py ; env HANDS= W=1600 SMP=24 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01a anime ; env HANDS= W=1600 SMP=24 STAGE=train NIGHT=1 REFRAME=chest:him RELENS=60 REPAD=2.4 RELIFT=0.1 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01b anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -24,7 +24,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -42,7 +42,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -61,7 +61,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -73,7 +73,7 @@
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -84,7 +84,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -101,7 +101,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -113,7 +113,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
    "KIDCROP": "1",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -124,7 +124,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -135,7 +135,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -158,10 +158,10 @@
    "DIM": "1",
    "CONDUCTOR": "1",
    "C12": "-1.15,-1.05,0.02",
-   "CHAND": "0.0,0.0,0.015",
+   "CHAND": "0.0,0.0,0.015", "BENDMAX": "12", "SLIDEMAX": "0.32", "CLOOK": "0.55",
    "SKBUMP": "0.16",
    "CLEAN": "0",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -182,7 +182,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  },
  {
@@ -193,7 +193,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r22"
+   "RUNTAG": "r23"
   }
  }
 ]
