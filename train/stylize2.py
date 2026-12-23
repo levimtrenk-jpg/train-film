@@ -297,7 +297,9 @@ for o in list(bpy.data.objects):
         except Exception as e: print("KIDHAIR FAIL", e)
     if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
         try:
-            if "shortcut" in o.name and os.environ.get("AHAIR", "1") == "1" and LOOK == "anime":   # researched anime crop (the director Dec 22 22:32)
+            if o.name.startswith("him.hair_dup") and LOOK == "anime" and os.environ.get("AHAIR", "1") == "1":   # density copies of the old realistic hair (dream stills): the crop below replaces them
+                o.hide_render = True; continue
+            if ("shortcut" in o.name or o.name == "him.hair_strands") and os.environ.get("AHAIR", "1") == "1" and LOOK == "anime":   # researched anime crop (the director Dec 22 22:32); dream stills name it hair_strands (r4 05b showed the old mass as a cap)
                 import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
                 hb = bpy.data.objects.get("him"); ah = anime_hair.build(o, hb, sc, n_locks=int(os.environ.get("AHN", "320")))
                 ah.data.materials.clear(); ah.data.materials.append(mat); o.hide_render = True
