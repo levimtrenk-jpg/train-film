@@ -6,7 +6,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -24,7 +24,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -42,7 +42,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -61,7 +61,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -73,7 +73,7 @@
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -84,7 +84,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -101,7 +101,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -113,7 +113,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
    "KIDCROP": "1",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -124,7 +124,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -135,7 +135,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -161,7 +161,7 @@
    "CHAND": "0.0,0.0,0.015",
    "SKBUMP": "0.16",
    "CLEAN": "0",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -182,7 +182,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  },
  {
@@ -193,7 +193,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r20"
+   "RUNTAG": "r21"
   }
  }
 ]
