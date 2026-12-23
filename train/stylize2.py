@@ -1049,12 +1049,21 @@ try:
                   if k not in kb_: return np.zeros(nvv)
                   a_ = np.zeros(nvv * 3, np.float32); kb_[k].data.foreach_get("co", a_); b_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b_)
                   d_ = np.linalg.norm((a_ - b_).reshape(-1, 3), axis=1); return d_ / (d_.max() + 1e-9)
-              _lt = 0.55 if _pfx == "her" else 0.22   # the kid's roll keys are one-sided above ~0.5 (dot test r20): lower cut keeps both halves of the lips
+              _lt = 0.3 if _pfx == "her" else 0.22   # the kid's roll keys are one-sided above ~0.5 (dot test r20): lower cut keeps both halves of the lips
               lipw = np.clip((np.maximum(_delta("mouthRollLower"), _delta("mouthRollUpper")) - _lt) / 0.25, 0, 1)   # roll keys move only the lips (pucker/funnel move ~1000 verts: pink smear, r1-02)
               try:   # r16 03: the roll keys also move the chin, so the pink smeared below the mouth: keep only what lies close to the mouth itself
                   b0_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b0_); P_ = b0_.reshape(-1, 3)
-                  ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); dd_ = np.linalg.norm(P_ - ctr_, axis=1)
-                  lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.018" if _pfx == "her" else "0.011")) - dd_) / 0.005, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
+                  ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); ctr_[0] = 0.0; dd_ = np.linalg.norm(P_ - ctr_, axis=1)
+                  lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.022" if _pfx == "her" else "0.011")) - dd_) / 0.005, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
+                  if os.environ.get("LIPMIRROR", "1") == "1":   # r29: the roll keys are one-sided on these faces, the pink sat on one half of the mouth: mirror it across the face centre line (x = 0 in rest space)
+                      from mathutils import kdtree as _kdt
+                      _kd = _kdt.KDTree(nvv)
+                      for _i, _pp in enumerate(P_): _kd.insert(_pp, _i)
+                      _kd.balance(); _lm = lipw.copy()
+                      for _i in np.nonzero(lipw > 0.05)[0]:
+                          _q = P_[_i].copy(); _q[0] = -_q[0]; _co, _j, _dd = _kd.find(_q)
+                          if _dd < 0.004: _lm[_j] = max(_lm[_j], lipw[_i])
+                      lipw = _lm; print("LIPS mirrored", int((lipw > 0.5).sum()))
               except Exception as e: print("LIPS fail", e)
               bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
               try: bw = bw * np.clip((dd_ - 0.04) / 0.012, 0, 1)   # no blush round the mouth/chin (read as a pink smudge under her lips, r16 03)
@@ -1072,7 +1081,7 @@ try:
                       nt = m_.node_tree; em = next((x for x in nt.nodes if x.type == "EMISSION"), None)
                       if not em or not em.inputs[0].is_linked: continue
                       src = em.inputs[0].links[0].from_socket
-                      for nm_, col_, k_ in (("blushw", (1.0, 0.5, 0.55, 1), 0.22), ("lipw", (0.85, 0.35, 0.4, 1), 0.8)):
+                      for nm_, col_, k_ in (("blushw", (1.0, 0.5, 0.55, 1), 0.22), ("lipw", (0.85, 0.35, 0.4, 1), float(os.environ.get("LIPK", "0.6")))):
                           at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = nm_
                           mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k_
                           mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY" if nm_ == "lipw" else "MIX"
