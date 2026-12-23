@@ -947,7 +947,7 @@ if os.environ.get("CONDUCTOR") == "1":
         print("CONDFACE", tuple(round(v, 3) for v in _mf))
         _cl = Vector((_sh.x, _sh.y, 0.0)) + _mf * float(os.environ.get("CFWD", "0.62")) + _ms * float(os.environ.get("CSIDE", "0.12"))
     _d = (_sh - _cl); _d.z = 0; _d.normalize()
-    cond = people.person("man", loc=(_cl.x, _cl.y, 0.0), yaw=math.atan2(_d.x, -_d.y), pose="stand", suffix="cond", val=0.35)
+    cond = people.person("man", loc=(_cl.x, _cl.y, 0.0), yaw=math.atan2(_d.x, -_d.y) + math.radians(float(os.environ.get("CYAWOFF", "0"))), pose="stand", suffix="cond", val=0.35)   # r25: CYAWOFF turns him toward the lens (we saw only his back)
     bpy.context.view_layer.update()
     _fz = min((cond.matrix_world @ cond.pose.bones[b].tail).z for b in ("foot_l", "foot_r"))
     cond.location.z += 0.01 - _fz
@@ -1029,9 +1029,17 @@ if os.environ.get("CONDUCTOR") == "1":
         bpy.context.view_layer.update()
     print("CONDTILT", _tilt)
     print("CONDREACH dist %.3f arm %.3f ratio %.2f" % ((_tgt - cond.matrix_world @ cond.pose.bones["upperarm_" + _ch].head).length, _L, (_tgt - cond.matrix_world @ cond.pose.bones["upperarm_" + _ch].head).length / _L))
+    if os.environ.get("CNOREACH", "0") == "1":   # r25 (the director 19:06): standing back from him, the hand offers a ticket at chest height, elbow bent, not stretched to his shoulder
+        _S = cond.matrix_world @ cond.pose.bones["upperarm_" + _ch].head; _tw = (_sh - _S); _tw.z = 0; _tw.normalize()
+        _tgt = _S + _tw * (0.5 * _L) + Vector((0, 0, -0.22))
     people.reach(cond, "lowerarm_" + _ch, _tgt, chain=2, pole=cond.matrix_world @ Vector((0.5 if _ch == "l" else -0.5, 0.6, -0.4)))
     bpy.context.view_layer.update()
     people.hand_shape(cond, _ch, float(os.environ.get("CGRIP", "0.32")))   # fingers curled over his shoulder
+    if os.environ.get("CNOREACH", "0") == "1":   # the ticket he holds out (between thumb and fingers)
+        bpy.context.view_layer.update(); _hbn = cond.pose.bones["hand_" + _ch]; _hp2 = cond.matrix_world @ (_hbn.head * 0.35 + _hbn.tail * 0.65)
+        _tk2 = box("cond_ticket", -0.035, 0.035, -0.022, 0.022, 0.0, 0.0008, flat("ticket2", (0.92, 0.88, 0.74), rough=0.6), bev=0.0)
+        _tk2.location = _hp2 + Vector((0, 0, 0.01)); _tk2.rotation_euler = (math.radians(70), 0, math.atan2(_tw.x, -_tw.y))
+        _mw2 = _tk2.matrix_world.copy(); bpy.context.view_layer.update(); _tk2.parent = cond; _tk2.parent_type = "BONE"; _tk2.parent_bone = "hand_" + _ch; bpy.context.view_layer.update(); _tk2.matrix_world = _mw2
     # 12x: the conductor stared past the man's head (looked into the window). He looks DOWN at the man's face.
     _cf = link(bpy.data.objects.new("cond_look", None)); _cf.location = his_eye if 'his_eye' in globals() else (man.matrix_world @ man.pose.bones["head"].head)
     _cfw = (cond.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
