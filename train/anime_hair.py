@@ -79,7 +79,7 @@ def build(o, rig, sc, n_locks=150, seed=3):
             q = q + step * t
             nq = (q - C) / np.linalg.norm(q - C); front = nq @ F
             lift = float(os.environ.get('AHLIFT','0.004')) + 0.003 * np.sin(np.pi * f)   # lie close to the head, lift a little mid-lock
-            if front > 0.5 and (nq @ U) < 0.6: lift = 0.008 + 0.010 * f   # fringe stands off the brow
+            if front > 0.5 and (nq @ U) < 0.6: lift = 0.005 + 0.004 * f   # fringe rests near the brow (more lift read as a cap visor from below, r2 05b)
             q, nq = onhead(q, lift)
             t = t - (t @ nq) * nq; t /= np.linalg.norm(t) + 1e-9
             if front > 0.45: t = t - 0.35 * U * f; t /= np.linalg.norm(t)   # fringe tips fall down
