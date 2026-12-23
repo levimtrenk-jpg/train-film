@@ -54,7 +54,7 @@ for o in bpy.data.objects:   # the cut's scalp shell can be (re)made by the exec
 # scalp shell under the FRONT of the hair only (its back half was the brown fin, r6-r9): cut it behind the ear line.
 _sd = [o for o in bpy.data.objects if o.name.startswith("him_scalp_dark") and o.type == "MESH"]
 _eyes = [o for o in bpy.data.objects if o.name.startswith("him_eyeball")]
-if _sd and _eyes and LOOK == "anime" and os.environ.get("HIMSCALP", "1") == "1":
+if _sd and _eyes and LOOK == "anime" and os.environ.get("HIMSCALP", "1") == "1" and os.environ.get("STAGE") != "old":   # grey hair: a dark shell shows through as holes (r19 10b)
     import bmesh
     from mathutils import Vector as _V
     bpy.context.view_layer.update()
@@ -63,7 +63,7 @@ if _sd and _eyes and LOOK == "anime" and os.environ.get("HIMSCALP", "1") == "1":
     _fw = _ey - _hd; _fw.z = 0; _fw.normalize()
     for _o in _sd:
         _bm = bmesh.new(); _bm.from_mesh(_o.data); _mw = _o.matrix_world
-        _kill = [v for v in _bm.verts if (_mw @ v.co - _hd).dot(_fw) < float(os.environ.get("HIMSCALPCUT", "0.01"))]
+        _kill = [v for v in _bm.verts if (_mw @ v.co - _hd).dot(_fw) < float(os.environ.get("HIMSCALPCUT", "0.045"))]
         bmesh.ops.delete(_bm, geom=_kill, context="VERTS"); _bm.to_mesh(_o.data); _bm.free()
         _o.hide_render = False; print("HIMSCALP front kept", len(_o.data.vertices))
 
@@ -853,6 +853,10 @@ try:
             bw = np.clip((np.maximum(_delta("cheekSquintLeft"), _delta("cheekSquintRight")) - 0.45) / 0.4, 0, 1) * (1 - np.clip(lipw * 3, 0, 1))
             try: bw = bw * np.clip((dd_ - 0.04) / 0.012, 0, 1)   # no blush round the mouth/chin (read as a pink smudge under her lips, r16 03)
             except Exception: pass
+            try:   # r19 02/03: pink patches on her nose: blush only on the cheeks, i.e. off to the side of the nose line
+                Lw_ = np.cross(Fw, U_); lat_ = np.abs((P_ - ctr_) @ Lw_)
+                bw = bw * np.clip((lat_ - 0.026) / 0.01, 0, 1)
+            except Exception as e: print("BLUSHSIDE fail", e)
             if True:
                 for nm_, w_ in (("lipw", lipw), ("blushw", bw)):
                     at = hb_.data.attributes.get(nm_) or hb_.data.attributes.new(nm_, "FLOAT", "POINT"); at.data.foreach_set("value", w_.astype(np.float32))
