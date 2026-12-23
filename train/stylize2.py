@@ -295,6 +295,10 @@ for o in list(bpy.data.objects):   # wedding guests: their strand hair ran the r
         o.hide_render = True
 for o in bpy.data.objects:   # men guests: their proxy hair mesh (short02) is the anime cut; the strand mass read as pale bald patches (r17 07a)
     if o.type == "MESH" and o.name.startswith("gst") and ".short0" in o.name and LOOK == "anime": o.hide_render = False
+    if o.type == "MESH" and o.name.startswith("gst") and os.environ.get("NORACEHAIR") == "1" and o.data.shape_keys and "race_fit" in o.data.shape_keys.key_blocks and (".short0" in o.name or "ponytail" in o.name):
+        o.data.shape_keys.key_blocks["race_fit"].value = 0.0   # test: race refit of the hair card
+    if o.type == "MESH" and o.name.startswith("gst") and ".short0" in o.name and LOOK == "anime" and os.environ.get("GHAIRPUSH", "0.008") != "0":
+        _dm = o.modifiers.new("hair_out", "DISPLACE"); _dm.strength = float(os.environ.get("GHAIRPUSH", "0.008")); _dm.mid_level = 0.0   # varied skulls poke through the tight hair card (pale crowns, r18)
 _GPAL = [(0.55, 0.65, 0.85), (0.85, 0.55, 0.6), (0.4, 0.55, 0.45), (0.9, 0.8, 0.55), (0.55, 0.45, 0.7), (0.25, 0.3, 0.45),
          (0.75, 0.75, 0.78), (0.6, 0.4, 0.3), (0.45, 0.65, 0.7), (0.85, 0.65, 0.45), (0.3, 0.35, 0.3), (0.7, 0.5, 0.65)]
 for o in bpy.data.objects:   # each guest in their own colours (all wore the same red sweater / grey suit, r17 test)
