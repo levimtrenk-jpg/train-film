@@ -895,6 +895,7 @@ WARD = {
     "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
                   "him_jeans": _srgb(55, 78, 120), "him_shoes": _srgb(235, 232, 225), "her_pants": _srgb(120, 150, 195), "her_shoes": _srgb(235, 232, 225)}}
 STAGE = os.environ.get("STAGE", "train"); WD = WARD.get(STAGE, {})
+if os.environ.get("WARDDBG") == "1": WD = dict(WD); WD.update({"him_jacket": (0.0, 0.8, 0.0), "him_knit": (0.9, 0.0, 0.0), "him_collar": (0.0, 0.0, 0.9), "him_jeans": (0.9, 0.9, 0.0)}); print("WARDDBG on")   # debug: which suit island is where
 if STAGE == "wedding":   # her wool trousers showed through the dress as a blue patch
     for _o in bpy.data.objects:
         if _o.name.startswith("her.") and "pants" in _o.name: _o.hide_render = True
