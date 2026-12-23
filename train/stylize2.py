@@ -50,6 +50,22 @@ except Exception as e:
     import traceback; traceback.print_exc(); print("HAIRCUT FAIL", e)
 for o in bpy.data.objects:   # the cut's scalp shell can be (re)made by the exec above
     if o.name.startswith("him_scalp_dark") and LOOK == "anime": o.hide_render = True
+# r19 'skin stripes in his fringe': the anime crop is thin, so forehead skin shows between strands. Keep the dark
+# scalp shell under the FRONT of the hair only (its back half was the brown fin, r6-r9): cut it behind the ear line.
+_sd = [o for o in bpy.data.objects if o.name.startswith("him_scalp_dark") and o.type == "MESH"]
+_eyes = [o for o in bpy.data.objects if o.name.startswith("him_eyeball")]
+if _sd and _eyes and LOOK == "anime" and os.environ.get("HIMSCALP", "1") == "1":
+    import bmesh
+    from mathutils import Vector as _V
+    bpy.context.view_layer.update()
+    _hd = him.matrix_world @ him.pose.bones["head"].head; _hd = _hd + (him.matrix_world @ him.pose.bones["head"].tail - _hd) * 0.6
+    _ey = sum((e.matrix_world.translation for e in _eyes), _V()) / len(_eyes)
+    _fw = _ey - _hd; _fw.z = 0; _fw.normalize()
+    for _o in _sd:
+        _bm = bmesh.new(); _bm.from_mesh(_o.data); _mw = _o.matrix_world
+        _kill = [v for v in _bm.verts if (_mw @ v.co - _hd).dot(_fw) < float(os.environ.get("HIMSCALPCUT", "0.01"))]
+        bmesh.ops.delete(_bm, geom=_kill, context="VERTS"); _bm.to_mesh(_o.data); _bm.free()
+        _o.hide_render = False; print("HIMSCALP front kept", len(_o.data.vertices))
 
 # extra shots from the same built scene (the director Dec 23 01:04: more shots per stage): REFRAME="heads:her,him" | "hands:him,her" | "head:her"
 # keeps the camera's viewing direction, moves in on the named bones and fits them with a longer lens
