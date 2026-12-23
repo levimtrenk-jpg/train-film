@@ -544,13 +544,14 @@ for o in list(bpy.data.objects):
                 lk = hair_locks(o, every=int(os.environ.get("LKEVERY", "40")), r=float(os.environ.get("LKR", "0.007")))
                 lk.data.materials.clear(); lk.data.materials.append(mat); o.hide_render = True
                 masses.append((lk, mat, (0.07, 0.045, 0.03))); continue
-            if o.name.startswith("her") and os.environ.get("STAGE") == "old" and os.environ.get("OLDLOCKS", "1") == "1":   # r33 10c: her grey hair read as one white sheet: separate tapered locks give strands and shading
+            if o.name.startswith("her") and os.environ.get("STAGE") == "old" and os.environ.get("OLDLOCKS", "0") == "1":   # r33 10c: her grey hair read as one white sheet: separate tapered locks give strands and shading
                 mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
                 lk = hair_locks(o, every=int(os.environ.get("OLDLKEVERY", "18")), r=float(os.environ.get("OLDLKR", "0.0055")))
                 lk.data.materials.clear(); lk.data.materials.append(mat); o.hide_render = True
                 masses.append((lk, mat, HAIRC["her"])); continue
-            mo = hair_to_mass(o, every=12 if o.name.startswith("her") else 4, r=0.0035 if o.name.startswith("her") else 0.0022,
-                              voxel=0.005 if o.name.startswith("her") else 0.0045)
+            _old_her = o.name.startswith("her") and os.environ.get("STAGE") == "old"   # r33 10c: finer clumps so her grey hair has strands, not one smooth sheet
+            mo = hair_to_mass(o, every=(7 if _old_her else 12) if o.name.startswith("her") else 4, r=(0.0026 if _old_her else 0.0035) if o.name.startswith("her") else 0.0022,
+                              voxel=(0.0036 if _old_her else 0.005) if o.name.startswith("her") else 0.0045)
             mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
             hc = HAIRC["her"] if o.name.startswith("her") else HAIRC["him"]
             masses.append((mo, mat, hc))
