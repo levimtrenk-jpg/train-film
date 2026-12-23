@@ -78,6 +78,7 @@ def mat_colour(m, n):
     n = n.lower()
     if "bag" in n or "leather" in n: return (0.62, 0.05, 0.07)
     if "glass" in n or "window" in n: return None
+    if "eyebrow" in n and os.environ.get("STAGE") == "old": return (0.6, 0.58, 0.56)   # old age: silver brows (dark brows kept them young)
     if any(k in n for k in ("eyebrow", "eyelash")): return (0.1, 0.06, 0.045) if ("woman" in n or "her" in n) and "eyebrow" in n else (0.05, 0.03, 0.025)   # her brows softer
     if "hair" in n or "strand" in n or "short" in n: return (0.07, 0.045, 0.035) if "him" in n else (0.05, 0.03, 0.025)
     if "sweater" in n and "her" in n: return (0.55, 0.12, 0.14)       # her sweater: deep red-rose (bag stays the brighter red)
@@ -647,6 +648,23 @@ for mo, mat, c in masses:
         nt = mat.node_tree; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial"); b = nt.nodes.new("ShaderNodeBsdfPrincipled")
         b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = 0.38
         b.inputs["Sheen Weight"].default_value = 0.3; nt.links.new(b.outputs[0], out.inputs[0])
+if os.environ.get("STAGE") == "old" and os.environ.get("OLDGLASSES", "1") == "1":   # old age read young in close shots: thin round reading glasses on him (anime shorthand for age)
+    try:
+        import bmesh; _r = bpy.data.objects.get("him"); _eyes = [bpy.data.objects.get(n) for n in ("him_eyeball1", "him_eyeball-1")]
+        _hp = _r.matrix_world @ _r.pose.bones["head"].head; _ec = [e.matrix_world.translation.copy() for e in _eyes if e]
+        if len(_ec) == 2:
+            _mid = (_ec[0] + _ec[1]) / 2; _fw = (_mid - _hp); _fw = (_fw - (_fw.dot((_r.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized())) * Vector((0, 0, 0))).normalized()
+            gm = bpy.data.materials.new("glasses_frame"); gm.use_nodes = True
+            for k_, ec in enumerate(_ec):
+                bpy.ops.mesh.primitive_torus_add(major_radius=0.019, minor_radius=0.0016, major_segments=32, minor_segments=6, location=ec + _fw * 0.022)
+                t_ = bpy.context.active_object; t_.name = "him_glasses%d" % k_
+                t_.rotation_mode = "QUATERNION"; t_.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(_fw)
+                t_.data.materials.append(gm); t_.parent = None
+            a_, b_ = [e + _fw * 0.022 for e in _ec]; d_ = (b_ - a_); br = d_.normalized()
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.0014, depth=max(0.001, d_.length - 0.038), location=(a_ + b_) / 2)
+            c_ = bpy.context.active_object; c_.name = "him_glasses_bridge"; c_.rotation_mode = "QUATERNION"; c_.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(br); c_.data.materials.append(gm)
+            cel(gm, (0.35, 0.22, 0.12)); print("OLDGLASSES on")
+    except Exception as e: print("OLDGLASSES fail", e)
 print("STYLED", len(done))
 try:   # what sits around his head (CI-only brown fin behind it, r6-r8 05b/07c)
     _hr = bpy.data.objects.get("him"); _hp = _hr.matrix_world @ _hr.pose.bones["head"].tail
