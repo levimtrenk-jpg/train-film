@@ -288,8 +288,24 @@ for o in list(bpy.data.objects):
                 rs_ = _np.percentile(rad[top & ((d0 @ ax) < hv.length * 1.2)], 90) if (top.sum() > 50) else 0.08
                 d = co - c; h = d @ ax; rv = d - _np.outer(h, ax); r_ = _np.linalg.norm(rv, axis=1) + 1e-6
                 hb_ = (h > 0.35 * h.max()) & (h < 0.6 * h.max()); rs_ = float(_np.percentile(r_[hb_], 35)) if hb_.sum() > 50 else rs_   # skull width from the hair's own temple band (body verts gave 0.37 m)
-                rmax = rs_ * float(os.environ.get("KHR", "1.22")); nr = _np.where(r_ > rs_, rs_ + (rmax - rs_) * _np.tanh((r_ - rs_) / (rmax - rs_)), r_)
+                lowf = _np.clip(-h / (0.5 * abs(h.min()) + 1e-6), 0, 1)   # 0 above the ears -> 1 at the hem: the curtains hang straight, no bell flare
+                rmax = rs_ * (float(os.environ.get("KHR", "1.22")) * (1 - lowf) + float(os.environ.get("KHRLOW", "1.06")) * lowf)
+                nr = _np.where(r_ > rs_, rs_ + (rmax - rs_) * _np.tanh((r_ - rs_) / (rmax - rs_)), r_)
+                if os.environ.get("KHCUT"):   # toddler (steps): a short crop that ends near the ears; the long bob stuck out behind her tilted head like a dish
+                    h = _np.maximum(h, -float(os.environ["KHCUT"]) * abs(h.min()))
                 new = c + _np.outer(h, ax) + rv * (nr / r_)[:, None]
+                if os.environ.get("KHWRAP", "0") == "1":   # hug the skull at a fixed thickness above the ears (a toddler's tilted head pushed the bob out behind like a dish, r6 08b)
+                    from mathutils.bvhtree import BVHTree
+                    dgk = bpy.context.evaluated_depsgraph_get(); kev = kb_.evaluated_get(dgk); kme = kev.to_mesh()
+                    kmw = kb_.matrix_world; bvh = BVHTree.FromPolygons([tuple(kmw @ v.co) for v in kme.vertices], [tuple(p.vertices) for p in kme.polygons])
+                    kev.to_mesh_clear(); th = float(os.environ.get("KHTHICK", "0.011")); hc = 0.25 * abs(h.min())
+                    wgt = _np.clip((h + hc) / hc, 0, 1)   # 1 above the ears -> 0 a quarter of the way down the curtains
+                    for i_ in _np.nonzero(wgt > 0)[0]:
+                        loc, nrm, _, dist = bvh.find_nearest(Vector(new[i_]))
+                        if loc is None or dist > 0.08: continue
+                        out_ = _np.array(tuple(loc)) - c; out_ /= (_np.linalg.norm(out_) + 1e-9)   # outward from the head centre (face normals pointed in)
+                        tgt = _np.array(tuple(loc)) + out_ * th
+                        new[i_] = new[i_] * (1 - wgt[i_]) + tgt * wgt[i_]
                 for v, q in zip(vs, new): v.co = inv @ Vector(q)
                 print("KIDHAIR compress skull r", round(float(rs_), 3), "max r before", round(float(r_.max()), 3), "h range", round(float(h.min()), 3), round(float(h.max()), 3), "head len", round(hv.length, 3))
             except Exception as e: print("KIDHAIR compress fail", e)
