@@ -273,6 +273,11 @@ HAIRC = {"her": (0.045, 0.028, 0.022), "him": (0.07, 0.045, 0.03)}
 if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0.5, 0.49, 0.48)}
 masses = []
 for o in list(bpy.data.objects):
+    if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid"):   # the daughter: a tidy painted bob, not a huge strand helmet (r2 08b/09b)
+        try:
+            mo = hair_to_mass(o, every=10, r=0.003, voxel=0.004); mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+            mo.data.materials.clear(); mo.data.materials.append(mat); masses.append((mo, mat, (0.06, 0.035, 0.025))); continue
+        except Exception as e: print("KIDHAIR FAIL", e)
     if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
         try:
             if "shortcut" in o.name and os.environ.get("AHAIR", "1") == "1" and LOOK == "anime":   # researched anime crop (the director Dec 22 22:32)
@@ -294,7 +299,7 @@ for o in list(bpy.data.objects):
         except Exception as e:
             import traceback; traceback.print_exc(); print("HAIRMASS FAIL", o.name, e)
 # faces: open the eyes wider (ARKit shape keys on these bodies) and, for the 3D feature look, a slightly bigger head
-for nm in ("her.body", "him.body"):
+for nm in ("her.body", "him.body", "kid.body"):
     b = bpy.data.objects.get(nm)
     if b and b.data.shape_keys:
         kb = b.data.shape_keys.key_blocks
@@ -306,6 +311,10 @@ for nm in ("her.body", "him.body"):
                          ("cheekSquintLeft", 0.08), ("cheekSquintRight", 0.08), ("browInnerUp", 0.1), ("mouthPucker", 0.06)):
                 if k in kb: kb[k].value = float(os.environ.get("HF_" + k, v))
             print("HERFACE delicate")
+        if nm == "kid.body" and LOOK == "anime":   # a happy little girl, not a frowning adult face (r2): smile, round open eyes, raised brows
+            for k, v in (("mouthSmileLeft", 0.55), ("mouthSmileRight", 0.55), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2), ("cheekSquintRight", 0.2), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
+                if k in kb: kb[k].value = v
+            print("KIDFACE happy")
 if LOOK == "feature":
     for rn in ("her", "him"):
         r = bpy.data.objects.get(rn)

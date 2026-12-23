@@ -128,12 +128,20 @@
    "H": "720",
    "SMP": "16",
    "HIMHAIR": "new",
-   "CLOTH": "1",
+   "CLOTH": "0",
    "SHOT": "12",
    "SHOTS": "12",
    "SAVEBLEND": "1",
    "SAVE": "1",
-   "OUT": "/home/claude/train/q_ci_b12"
+   "OUT": "/home/claude/train/q_ci_b12",
+   "HIDEHER": "1",
+   "EXTRA": "0",
+   "DIM": "1",
+   "CONDUCTOR": "1",
+   "C12": "-1.15,-1.05,0.02",
+   "CHAND": "0.0,0.0,0.015",
+   "SKBUMP": "0.16",
+   "CLEAN": "0"
   }
  },
  {
@@ -145,12 +153,15 @@
    "H": "720",
    "SMP": "16",
    "HIMHAIR": "new",
-   "CLOTH": "1",
+   "CLOTH": "0",
    "SHOT": "13",
    "SHOTS": "13",
    "SAVEBLEND": "1",
    "SAVE": "1",
-   "OUT": "/home/claude/train/q_ci_b13"
+   "OUT": "/home/claude/train/q_ci_b13",
+   "HIDEHER": "1",
+   "EXTRA": "0",
+   "DIM": "1"
   }
  },
  {

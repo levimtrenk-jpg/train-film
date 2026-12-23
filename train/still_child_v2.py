@@ -162,6 +162,9 @@ else:
     bpy.context.view_layer.update()
     tube("pencil", [tuple(bw(him, "hand_l", tail=True)), tuple(mk)], 0.0035, flat("pencil", (0.85, 0.65, 0.12), rough=0.5), res=6)
     look(him, mk); look(her, kh + Vector((0, 0, 0.1)))
+    # mum stands relaxed, arms hanging naturally (the stand clip left her hands clasped on her belly, r2 09a)
+    for s_, sx in (("l", 1), ("r", -1)):
+        th = bw(her, "thigh_" + s_); arm_to(her, s_, th + (th - bw(her, "pelvis")).normalized() * 0.06 + Vector((0, 0, -0.12)), bw(her, "spine_02") + Vector((0, 0.5, -0.4)))
 mid = (bw(him, "head") + bw(her, "head") + bw(kid, "head")) / 3
 
 # ---------- morning light: low warm sun from a window on the right, soft fill ----------
