@@ -43,6 +43,8 @@ try:
     print("HAIRCUT approved taper OK")
 except Exception as e:
     import traceback; traceback.print_exc(); print("HAIRCUT FAIL", e)
+for o in bpy.data.objects:   # the cut's scalp shell can be (re)made by the exec above
+    if o.name.startswith("him_scalp_dark") and LOOK == "anime": o.hide_render = True
 
 # extra shots from the same built scene (the director Dec 23 01:04: more shots per stage): REFRAME="heads:her,him" | "hands:him,her" | "head:her"
 # keeps the camera's viewing direction, moves in on the named bones and fits them with a longer lens
