@@ -6,7 +6,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -24,7 +24,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -42,7 +42,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -61,7 +61,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -73,7 +73,7 @@
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r34",
+   "RUNTAG": "r35",
    "HROT": "180"
   }
  },
@@ -85,7 +85,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -102,7 +102,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -114,7 +114,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
    "KIDCROP": "1",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -125,7 +125,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -136,7 +136,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -165,7 +165,7 @@
    "CLOOK": "0.6",
    "SKBUMP": "0.16",
    "CLEAN": "6",
-   "RUNTAG": "r34",
+   "RUNTAG": "r35",
    "CNOREACH": "1",
    "CFWD": "0.95",
    "CAPDOWN": "0.1",
@@ -174,7 +174,9 @@
    "CYAWOFF": "35",
    "CAPTILT": "14",
    "CAPH": "0.105",
-   "CONDHAIR": "under"
+   "CONDHAIR": "under",
+   "CWRISTY": "70",
+   "CWRISTX": "-15"
   }
  },
  {
@@ -195,7 +197,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
   }
  },
  {
@@ -206,7 +208,47 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r34"
+   "RUNTAG": "r35"
+  }
+ },
+ {
+  "name": "anime-12x",
+  "cmd": "python3 scene.py ; env HANDS= W=1600 SMP=24 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b12x/scene.blend /home/claude/train/q_ci_a12x anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "0",
+   "SHOT": "12",
+   "SHOTS": "12",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b12x",
+   "HIDEHER": "1",
+   "EXTRA": "0",
+   "DIM": "1",
+   "CONDUCTOR": "1",
+   "C12": "-1.15,-1.05,0.02",
+   "CHAND": "0.0,0.0,0.015",
+   "BENDMAX": "8",
+   "SLIDEMAX": "0",
+   "CLOOK": "0.6",
+   "SKBUMP": "0.16",
+   "CLEAN": "6",
+   "RUNTAG": "r35",
+   "CNOREACH": "1",
+   "CFWD": "0.95",
+   "CAPDOWN": "0.1",
+   "CAPR": "0.112",
+   "CGRIP": "0.18",
+   "CYAWOFF": "35",
+   "CAPTILT": "14",
+   "CAPH": "0.105",
+   "CONDHAIR": "under",
+   "CWRISTY": "-70",
+   "CWRISTX": "-15"
   }
  }
 ]

@@ -1035,6 +1035,10 @@ if os.environ.get("CONDUCTOR") == "1":
     people.reach(cond, "lowerarm_" + _ch, _tgt, chain=2, pole=cond.matrix_world @ Vector((0.5 if _ch == "l" else -0.5, 0.6, -0.4)))
     bpy.context.view_layer.update()
     people.hand_shape(cond, _ch, float(os.environ.get("CGRIP", "0.32")))   # fingers curled over his shoulder
+    if os.environ.get("CWRISTY"):   # r35 12: the offering hand pointed its knuckles at the lens and read as a fist: turn the palm up/open toward him
+        _hb2 = cond.pose.bones["hand_" + _ch]; _hb2.rotation_mode = "XYZ"
+        _hb2.rotation_euler = (math.radians(float(os.environ.get("CWRISTX", "0"))), math.radians(float(os.environ["CWRISTY"]) * (1 if _ch == "l" else -1)), 0)
+        for _fr in (0, 1): _hb2.keyframe_insert("rotation_euler", frame=_fr)
     if os.environ.get("CNOREACH", "0") == "1":   # the ticket he holds out (between thumb and fingers)
         bpy.context.view_layer.update(); _hbn = cond.pose.bones["hand_" + _ch]; _hp2 = cond.matrix_world @ (_hbn.head * 0.35 + _hbn.tail * 0.65)
         _tk2 = box("cond_ticket", -0.045, 0.045, -0.028, 0.028, 0.0, 0.001, flat("ticket2", (0.96, 0.93, 0.8), rough=0.6), bev=0.0)
