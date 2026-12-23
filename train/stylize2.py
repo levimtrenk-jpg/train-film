@@ -276,6 +276,23 @@ for o in list(bpy.data.objects):
     if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid"):   # the daughter: a tidy painted bob, not a huge strand helmet (r2 08b/09b)
         try:
             mo = hair_to_mass(o, every=10, r=0.003, voxel=0.004); mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+            # the bob flared into a bell twice the head width (r4 08b/09b "helmet"): pull every vertex in toward the head axis,
+            # soft-capped at KHR x the skull radius, and bring the hem up a little so it ends at the chin
+            try:
+                import numpy as _np; bpy.context.view_layer.update(); kb_ = bpy.data.objects.get("kid.body"); kr = bpy.data.objects.get("kid")
+                hm = kr.matrix_world @ kr.pose.bones["head"].head; hv = (kr.matrix_world @ kr.pose.bones["head"].tail) - hm
+                mw = mo.matrix_world; inv = mw.inverted(); vs = mo.data.vertices
+                co = _np.array([tuple(mw @ v.co) for v in vs]); c = _np.array(tuple(hm)); ax = _np.array(tuple(hv.normalized()))
+                bv = _np.array([tuple(kb_.matrix_world @ v.co) for v in kb_.data.vertices]); d0 = bv - c
+                rad = _np.linalg.norm(d0 - _np.outer(d0 @ ax, ax), axis=1); top = (d0 @ ax) > 0.0
+                rs_ = _np.percentile(rad[top & ((d0 @ ax) < hv.length * 1.2)], 90) if (top.sum() > 50) else 0.08
+                d = co - c; h = d @ ax; rv = d - _np.outer(h, ax); r_ = _np.linalg.norm(rv, axis=1) + 1e-6
+                hb_ = (h > 0.35 * h.max()) & (h < 0.6 * h.max()); rs_ = float(_np.percentile(r_[hb_], 35)) if hb_.sum() > 50 else rs_   # skull width from the hair's own temple band (body verts gave 0.37 m)
+                rmax = rs_ * float(os.environ.get("KHR", "1.22")); nr = _np.where(r_ > rs_, rs_ + (rmax - rs_) * _np.tanh((r_ - rs_) / (rmax - rs_)), r_)
+                new = c + _np.outer(h, ax) + rv * (nr / r_)[:, None]
+                for v, q in zip(vs, new): v.co = inv @ Vector(q)
+                print("KIDHAIR compress skull r", round(float(rs_), 3), "max r before", round(float(r_.max()), 3), "h range", round(float(h.min()), 3), round(float(h.max()), 3), "head len", round(hv.length, 3))
+            except Exception as e: print("KIDHAIR compress fail", e)
             mo.data.materials.clear(); mo.data.materials.append(mat); masses.append((mo, mat, (0.06, 0.035, 0.025))); continue
         except Exception as e: print("KIDHAIR FAIL", e)
     if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
@@ -614,10 +631,10 @@ print("STYLED", len(done))
 # squash each brow mesh toward its own centre line (local Z) instead.
 if LOOK == "anime":
     for ob in bpy.data.objects:
-        if ob.type == "MESH" and "eyebrow" in ob.name and not ob.hide_render and ob.name.split(".")[0] in ("her", "him"):
+        if ob.type == "MESH" and "eyebrow" in ob.name and not ob.hide_render and ob.name.split(".")[0] in ("her", "him", "kid"):
             try:
                 me_ = ob.data; n_ = len(me_.vertices); co_ = np.zeros(n_ * 3, np.float32); me_.vertices.foreach_get("co", co_); co_ = co_.reshape(-1, 3)
-                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.4" if ob.name.startswith("her") else "0.75"))
+                kz = float(os.environ.get("BROWZ_" + ob.name.split(".")[0], "0.4" if ob.name.startswith(("her", "kid")) else "0.75"))
                 for side in (co_[:, 0] >= 0, co_[:, 0] < 0):
                     if side.any():
                         cz = co_[side, 2].mean(); co_[side, 2] = cz + (co_[side, 2] - cz) * kz
