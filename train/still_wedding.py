@@ -201,7 +201,9 @@ _HR = her.matrix_world.to_3x3().normalized()
 bq = bw(her, "spine_01") + _HR @ Vector((0.05, -0.22, 0.13))   # held up at her waist in front of her (low at the hip read wrong), elbow bent
 arm_to(her, "l", bq + _HR @ Vector((0, 0.03, -0.05)), bw(her, "spine_02") + _HR @ Vector((0.45, 0.2, -0.45)))
 bpy.context.view_layer.update()
-bq = bw(her, "hand_l") + Vector((0, 0, 0.07))   # the bouquet sits in her hand, not beside it
+_pb = her.pose.bones; _hm = her.matrix_world
+bq = (_hm @ _pb["hand_l"].head + _hm @ _pb["middle_01_l"].head) / 2 + Vector((0, 0, 0.05))   # r18: the palm centre, not the wrist bone (07d showed it floating beside her)
+print("BQ", bq, _hm @ _pb["hand_l"].head)
 try: people.hand_shape(her, "l", 0.62)   # fingers closed round the stems
 except Exception as _e: print("GRIPSKIP", _e)
 M_ROSE = flat("rose_red", (0.36, 0.012, 0.02), rough=0.5, trans=0.1, bump=0.5, bscale=300)

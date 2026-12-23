@@ -1,3 +1,4 @@
+import json, math
 """stylize2.py BLEND OUT LOOK  (the director Dec 22 17:59: pick between 'hand-drawn anime' and 'stylized 3D feature').
 Not only a shader swap: hair becomes sculpted masses, skin one clean tone, faces simplified, light restyled.
 anime   : cel shading (2 tones + thin rim), thin coloured line art (Freestyle), painted sunset outside the windows,
@@ -626,9 +627,30 @@ def apply_hands(spec):
                     b.keyframe_insert("rotation_euler", frame=sc.frame_current)   # the rig's action overrides plain pose edits at render
         for j in range(3):
             b = r.pose.bones.get("thumb_%02d_%s" % (j + 1, side))
-            if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(th * (1 + 0.5 * j)), 0, 0); b.keyframe_insert("rotation_euler", frame=sc.frame_current)
+            if b: b.rotation_mode = "XYZ"; b.rotation_euler = (0, 0, math.radians(th * (1 + 0.5 * j))); b.keyframe_insert("rotation_euler", frame=sc.frame_current)
         print("HANDS", rn, side, v)
+def apply_hpose(spec):
+    # named hand poses from hand_poses.json (hand lab Dec 23). Root cause of the old 'distorted hands': the thumb was curled on X,
+    # which folds it over the back of the hand; the MPFB thumb bends on Z. Pose = per-finger mcp/pip/dip/spread + thumb [x1, z1, c2, c3, axis].
+    P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand_poses.json")))
+    sc = bpy.context.scene
+    for item in [x for x in spec.replace(",", ";").split(";") if x]:
+        key, name = item.split("="); rn, side = key.split("_"); r = bpy.data.objects.get(rn); p = P[name]
+        if not r: continue
+        for fn, (a1, a2, a3, spr) in p["fingers"].items():
+            for j, a in enumerate((a1, a2, a3)):
+                b = r.pose.bones.get("%s_%02d_%s" % (fn, j + 1, side))
+                if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(a), 0, math.radians(spr) if j == 0 else 0); b.keyframe_insert("rotation_euler", frame=sc.frame_current)
+        t = p["thumb"]
+        for j in range(3):
+            b = r.pose.bones.get("thumb_%02d_%s" % (j + 1, side))
+            if not b: continue
+            b.rotation_mode = "XYZ"
+            b.rotation_euler = (math.radians(t[0]), 0, math.radians(t[1])) if j == 0 else (0, 0, math.radians(t[1 + j]))
+            b.keyframe_insert("rotation_euler", frame=sc.frame_current)
+        print("HPOSE", rn, side, name)
 apply_hands(os.environ.get("HANDS", "him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_l=4,6,4,2,5,3;her_r=28,40,20,6,12,2"))   # carriage still: tuned in region renders hd1-hd9
+if os.environ.get("HPOSE"): apply_hpose(os.environ["HPOSE"])
 
 # ---- wardrobe per life stage (the director Dec 22 22:32: research real outfits per stage, match hair + clothes) ----
 # train meeting = 'modern commute look' (menswear refs): camel overshirt, navy knit, pale-blue shirt collar, dark indigo jeans, white sneakers;
