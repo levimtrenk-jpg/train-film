@@ -158,7 +158,7 @@ hk = _kn[_in] + Vector((0.03, -0.02, 0.06))
 arm_to(him, _in, hk, bw(him, "spine_02") + Vector((0.5 if _in == "l" else -0.5, 0.4, -0.3)))
 arm_to(her, _hin, hk + Vector((0.03, 0.0, 0.03)), bw(her, "spine_02") + Vector((0.3 if _hin == "l" else -0.3, 0.4, -0.4)))
 arm_to(her, _hout, _hn[_hout] + Vector((0.0, -0.02, 0.06)), bw(her, "spine_02") + Vector((0.4 if _hout == "l" else -0.4, 0.3, -0.5)))
-arm_to(him, _out, _kn[_out] + Vector((0.0, -0.02, 0.06)), bw(him, "spine_02") + Vector((0.4 if _out == "l" else -0.4, 0.3, -0.5)))
+arm_to(him, _out, (bw(him, "thigh_" + _out) + _kn[_out]) / 2 + Vector((0.0, -0.03, 0.08)), bw(him, "spine_02") + Vector((0.4 if _out == "l" else -0.4, 0.3, -0.5)))
 print("OLDHANDS joined", _in, _hin)
 # the director Dec 22: the scarf is gone; her object is the small red crossbody bag
 if os.environ.get("SCARFC", "0") == "1":
