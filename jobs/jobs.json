@@ -83,7 +83,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
-   "RB": "1.5",
+   "RB": "1.0",
    "RUNTAG": "r20"
   }
  },
