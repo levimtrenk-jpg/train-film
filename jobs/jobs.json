@@ -62,7 +62,7 @@
  },
  {
   "name": "anime-05",
-  "cmd": "python3 still_street2.py ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05a anime ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date REFRAME=heads:her,him python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05b anime ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date REFRAME=chest:him,her REPAD=2.4 RELENS=50 REYAW=90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05c anime",
+  "cmd": "python3 still_street2.py ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05a anime ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date REFRAME=heads:her,him python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05b anime ; env HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1600 SMP=24 STAGE=date REFRAME=chest:him,her REPAD=2.4 RELENS=50 REYAW=-90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05c anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
