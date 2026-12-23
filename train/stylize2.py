@@ -467,7 +467,51 @@ for nm in ("her.body", "him.body", "kid.body"):
             _ks = float(os.environ.get("KIDSMILE", "1.6"))   # r20: 0.55 read as a serious face on the rebuilt 8-year-old: these face keys are weak, push past 1
             for k, v in (("mouthSmileLeft", 0.55 * _ks), ("mouthSmileRight", 0.55 * _ks), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2 * _ks), ("cheekSquintRight", 0.2 * _ks), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
                 if k in kb: kb[k].slider_max = max(kb[k].slider_max, 2.0); kb[k].value = v
+            _kj = float(os.environ.get("KIDJOY", "1.0"))   # r20 anime child smile refs: the joy reads from raised cheeks + softly squinted eyes, the mouth stays small
+            for k, v in (("cheekSquintLeft", 0.6), ("cheekSquintRight", 0.6), ("eyeSquintLeft", 0.35), ("eyeSquintRight", 0.35), ("mouthDimpleLeft", 0.3), ("mouthDimpleRight", 0.3)):
+                if k in kb and _kj > 0: kb[k].slider_max = max(kb[k].slider_max, 2.0); kb[k].value = v * _kj
             print("KIDFACE happy")
+# r20 anime child smile (refs: anime/stylized 3D kids draw the mouth as a clean curved line; the MPFB face keys are too weak
+# to make one, shape keys past 1.6 broke the mouth). A thin dark curve in a smile arc, just in front of her lips, bound to her head.
+if LOOK == "anime" and os.environ.get("KIDMOUTH", "0") == "1" and bpy.data.objects.get("kid.body"):
+    try:
+        import numpy as _np
+        from mathutils import Vector as _V
+        _kb = bpy.data.objects["kid.body"]; _kr = bpy.data.objects["kid"]; _k = _kb.data.shape_keys.key_blocks
+        _n = len(_kb.data.vertices); _b0 = _np.zeros(_n * 3, _np.float32); _k["Basis"].data.foreach_get("co", _b0)
+        def _dl(nm):
+            a = _np.zeros(_n * 3, _np.float32); _k[nm].data.foreach_get("co", a); return _np.linalg.norm((a - _b0).reshape(-1, 3), axis=1)
+        _lip = _np.maximum(_dl("mouthRollLower"), _dl("mouthRollUpper")); _sel = _lip > _lip.max() * 0.7
+        _mm = [(m_, m_.show_viewport) for m_ in _kb.modifiers if m_.type in ("MASK", "SUBSURF", "MULTIRES")]
+        for m_, _ in _mm: m_.show_viewport = False   # keep the vertex order (as KIDCROP does)
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = _kb.evaluated_get(dg); me = ev.to_mesh()
+        for m_, v_ in _mm: m_.show_viewport = v_
+        if len(me.vertices) == _n:
+            P = _np.array([_kb.matrix_world @ v.co for v in me.vertices]); ev.to_mesh_clear()
+            # mouth corners = the vertices the smile keys move most (the lip-roll centroid sat under the nose, r20)
+            _cl = P[int(_np.argmax(_dl("mouthSmileLeft")))]; _cr = P[int(_np.argmax(_dl("mouthSmileRight")))]
+            c = (_cl + _cr) / 2; w = float(_np.linalg.norm(_cl - _cr))
+            _e = [o for o in bpy.data.objects if o.name.startswith("kid") and "high-poly" in o.name]
+            hd = _np.array(_kr.matrix_world @ _kr.pose.bones["head"].head)
+            em = _np.array(sum((o.matrix_world @ _V(o.data.vertices[0].co) for o in _e), _V())) / max(1, len(_e)) if _e else c + _np.array((0, -0.05, 0.04))
+            fw = c - hd; fw[2] = 0; fw /= _np.linalg.norm(fw) + 1e-9; up = _np.array((0, 0, 1.0)); lt = (_cl - _cr) / (_np.linalg.norm(_cl - _cr) + 1e-9)
+            cu = bpy.data.curves.new("kid_mouth_line", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = float(os.environ.get("KMW", "0.0011"))
+            sp = cu.splines.new("POLY"); N = 9; sp.points.add(N - 1); hw = w * float(os.environ.get("KMS", "0.55"))
+            for i in range(N):
+                t = i / (N - 1) * 2 - 1
+                q = c + lt * (t * hw) + up * (float(os.environ.get("KMC", "0.0045")) * t * t - 0.0005) + fw * (float(os.environ.get("KMF", "0.004")) - 0.003 * t * t)
+                sp.points[i].co = (q[0], q[1], q[2], 1)
+            mo = bpy.data.objects.new("kid_mouth_line", cu); bpy.context.scene.collection.objects.link(mo)
+            mat = bpy.data.materials.new("kid_mouth_line"); mat.use_nodes = True; _nt = mat.node_tree
+            for _x in list(_nt.nodes):
+                if _x.type != "OUTPUT_MATERIAL": _nt.nodes.remove(_x)
+            _em = _nt.nodes.new("ShaderNodeEmission"); _em.inputs[0].default_value = (0.32, 0.12, 0.12, 1)
+            _nt.links.new(_em.outputs[0], next(x for x in _nt.nodes if x.type == "OUTPUT_MATERIAL").inputs[0]); cu.materials.append(mat)   # stills: placed at the posed mouth, no constraint
+            print("KIDMOUTH line", _np.round(c, 3), round(float(w), 3))
+        else:
+            ev.to_mesh_clear(); print("KIDMOUTH skip vertex count")
+    except Exception as _e2:
+        import traceback; traceback.print_exc(); print("KIDMOUTH fail", _e2)
 if LOOK == "feature":
     for rn in ("her", "him"):
         r = bpy.data.objects.get(rn)

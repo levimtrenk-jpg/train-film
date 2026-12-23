@@ -147,12 +147,17 @@ if MODE == "steps":
     side = toher.cross(Vector((0, 0, 1))).normalized()
     for s_, sx in (("l", 1), ("r", -1)):
         sh_ = bw(kid, "upperarm_" + s_)
-        arm_to(kid, s_, sh_ + side * (sx * 0.24 * (1 if (sh_ - kh).dot(side) * sx >= 0 else -1)) + Vector((0, 0, 0.02)) + toher * 0.04, bw(kid, "spine_02") + Vector((0, 0, -0.3)))
+        _ka = float(os.environ.get("KIDARM", "0.24"))   # r20: the age-3 body has shorter arms; 0.24 out pulled the hands back to her face
+        arm_to(kid, s_, sh_ + side * (sx * _ka * (1 if (sh_ - kh).dot(side) * sx >= 0 else -1)) + Vector((0, 0, float(os.environ.get("KIDARMZ", "0.02")))) + toher * 0.04, bw(kid, "spine_02") + Vector((0, 0, -0.3)), frac=float(os.environ.get("KIDARMF", "0.82")))
     bpy.context.view_layer.update()
     for s_, sx in (("l", 1), ("r", -1)):
         sp_ = bw(kid, "spine_02"); tgt = sp_ - toher * 0.12 + side * (0.13 if (bw(him, "upperarm_" + s_) - bw(him, "spine_02")).dot(side) >= 0 else -0.13)
         arm_to(him, s_, tgt, bw(him, "spine_02") + Vector((0.0, 0.0, -0.6)))
         mt = kh + toher * 0.22 + side * (0.12 if (bw(her, "upperarm_" + s_) - bw(her, "spine_02")).dot(side) >= 0 else -0.12) + Vector((0, 0, -0.05))
+        if os.environ.get("MUMHANDS", "0") == "1":   # r20 (toddler rebuilt at 3, shorter): mum's hand landed on her face. First-steps refs: mum holds the toddler's raised hands
+            _kh = [bw(kid, "hand_" + k_) for k_ in ("l", "r")]; _mine = (bw(her, "upperarm_" + s_) - bw(her, "spine_02")).dot(side)
+            _pick = max(_kh, key=lambda h_: (h_ - kh).dot(side) * (1 if _mine >= 0 else -1))
+            mt = bw(kid, "spine_03") + side * (0.085 if _mine >= 0 else -0.085) + toher * 0.02   # hold her under the arms (first-steps support refs)
         arm_to(her, s_, mt, bw(her, "spine_02") + Vector((0, 0, -0.6)))
     look(him, kh); look(her, kh + Vector((0, 0, 0.05)))
 else:
