@@ -32,9 +32,9 @@ for o in bpy.data.objects:   # stylized needs no fine subdivision (Freestyle ran
 
 # ---- his APPROVED haircut (test 20): run the taper branch of face_him_v2 on the saved rig ----
 him = bpy.data.objects["him"]; hb = bpy.data.objects["him.body"]
-for n in ("him_short_hair", "him.short02", "him.hair_strands"):
-    o = bpy.data.objects.get(n)
-    if o: o.hide_render = True
+for o in bpy.data.objects:   # every copy of his old hair (CI builds carry .001 duplicates and density copies that drew a brown fin behind his head, r6/r7 05b)
+    if o.name.startswith(("him_short_hair", "him.short02", "him.hair_strands", "him.hair_dup")): o.hide_render = True
+print("HIMVIS", sorted(o.name for o in bpy.data.objects if o.name.startswith("him") and not o.hide_render and o.type in ("MESH", "CURVES")))
 src = open("/home/claude/train/face_him_v2.py").read().splitlines()
 blk = ["import hairclump, math, os as _os"] + [l[4:] for l in src[10:81]]
 os.environ["HIMN"] = os.environ.get("HIMN", "90000")
