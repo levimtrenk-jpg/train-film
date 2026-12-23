@@ -311,6 +311,9 @@ for nm in ("her.body", "him.body", "kid.body"):
                          ("cheekSquintLeft", 0.08), ("cheekSquintRight", 0.08), ("browInnerUp", 0.1), ("mouthPucker", 0.06)):
                 if k in kb: kb[k].value = float(os.environ.get("HF_" + k, v))
             print("HERFACE delicate")
+        if nm in ("her.body", "him.body") and LOOK == "anime" and os.environ.get("STAGE") in ("date", "proposal", "wedding", "home"):
+            for k, v in (("mouthSmileLeft", 0.38), ("mouthSmileRight", 0.38), ("cheekSquintLeft", 0.15), ("cheekSquintRight", 0.15)):   # happy stages: real smiles
+                if k in kb: kb[k].value = max(kb[k].value, v)
         if nm == "kid.body" and LOOK == "anime":   # a happy little girl, not a frowning adult face (r2): smile, round open eyes, raised brows
             for k, v in (("mouthSmileLeft", 0.55), ("mouthSmileRight", 0.55), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2), ("cheekSquintRight", 0.2), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
                 if k in kb: kb[k].value = v
@@ -573,7 +576,8 @@ for o in bpy.data.objects:
         c = ward_col(m) or mat_colour(m, key)
         if c is None: sky_mat(m); continue
         if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)
-        if "rose_red" in key or o.name.startswith("rose"): c = (0.62, 0.02, 0.04)   # deep red roses (the bouquet read grey)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
+        if "rose_red" in key or o.name.startswith("rose"): c = (0.62, 0.02, 0.04)   # deep red roses (the bouquet read grey)
+        if os.environ.get("STAGE") == "wedding" and "her_under" in key: c = (0.9, 0.88, 0.84)   # gaps at the waist showed skin-tone bands on the dress   # kraft paper coffee cup (it rendered bright red; red = her motif only)
         if os.environ.get("NIGHT") == "1" and not _is_person(o):
             if o.name.startswith(("hwin", "lamp", "light", "clock_face")):   # lit windows / lamps glow warm (Shinkai night refs)
                 nt = m.node_tree; nt.nodes.clear(); out_ = nt.nodes.new("ShaderNodeOutputMaterial"); em_ = nt.nodes.new("ShaderNodeEmission")
