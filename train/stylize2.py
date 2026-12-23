@@ -155,6 +155,8 @@ def cel(m, col, hair=False, skin=False):
     cr.elements[1].position = 0.38 if skin else 0.52; cr.elements[1].color = (*b, 1)   # faces mostly lit (anime faces: little shadow, no half-face split)
     lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)   # polish: orange sunset light inside the carriage
     e = cr.elements.new(0.8); e.color = (*lit, 1)
+    if skin and os.environ.get("SKINLIT", "0") != "1":   # r27 02/03: the lit band split her face into a pale half and a tan half; anime faces are one flat tone + a small shadow
+        e.color = (*np.clip(b * 1.04, 0, 1), 1)
     if hair:   # dark hair keeps its own hue when lit: the +0.08 offsets turned his hair skin-tan (looked like bald patches)
         e.color = (*np.clip(b * np.array((1.35, 1.2, 1.05)), 0, 1), 1)
         h = cr.elements.new(0.93); h.color = (*np.clip(np.minimum(b * 2.1, b + 0.22), 0, 1), 1)   # one narrow hard highlight band (capped: silver hair blew out to white blotches, old 10)
