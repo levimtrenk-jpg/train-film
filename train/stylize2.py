@@ -435,13 +435,18 @@ for nm in ("her.body", "him.body", "kid.body"):
                 if k in kb: kb[k].value = float(os.environ.get("HF_" + k, v))
             print("HERFACE delicate")
         if nm == "him.body" and LOOK == "anime" and os.environ.get("HIMFACE", "1") == "1":   # the director Dec 23 09:48: make him more handsome (anime male lead refs: clear open eyes, lifted outer brows, firm jaw, hint of a smile)
-            for k, v in (("eyeWideLeft", float(os.environ.get("HF_EW", "0.58"))), ("eyeWideRight", float(os.environ.get("HF_EW", "0.58"))), ("browOuterUpLeft", 0.18), ("browOuterUpRight", 0.18),
-                         ("jawForward", float(os.environ.get("HF_JAW", "0.12"))), ("mouthSmileLeft", 0.12), ("mouthSmileRight", 0.12), ("cheekSquintLeft", 0.05), ("cheekSquintRight", 0.05), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
+            for k, v in (("eyeWideLeft", float(os.environ.get("HF_EW", "0.75"))), ("eyeWideRight", float(os.environ.get("HF_EW", "0.75"))), ("browOuterUpLeft", 0.18), ("browOuterUpRight", 0.18),
+                         ("jawForward", float(os.environ.get("HF_JAW", "0.25"))), ("mouthSmileLeft", 0.12), ("mouthSmileRight", 0.12), ("cheekSquintLeft", 0.05), ("cheekSquintRight", 0.05), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
                 if k in kb: kb[k].value = v
             print("HIMFACE handsome")
         if nm in ("her.body", "him.body") and LOOK == "anime" and os.environ.get("STAGE") in ("date", "proposal", "wedding", "home"):
             for k, v in (("mouthSmileLeft", 0.38), ("mouthSmileRight", 0.38), ("cheekSquintLeft", 0.15), ("cheekSquintRight", 0.15)):   # happy stages: real smiles
                 if k in kb: kb[k].value = max(kb[k].value, v)
+        if nm == "kid.body" and LOOK == "anime" and os.environ.get("KIDFACE", "1") == "1" and os.environ.get("MODE", "") != "steps":
+            # the director Dec 23 09:48 'the girl looks odd': child face refs (age 8-10): fuller cheeks, bigger eyes, smaller mouth, softer jaw
+            for k, v in (("cheekPuff", float(os.environ.get("KF_CHEEK", "0.35"))), ("mouthPucker", 0.12), ("jawForward", -0.2)):
+                if k in kb: kb[k].value = v
+            print("KIDFACE child")
         if nm == "kid.body" and LOOK == "anime":   # a happy little girl, not a frowning adult face (r2): smile, round open eyes, raised brows
             for k, v in (("mouthSmileLeft", 0.55), ("mouthSmileRight", 0.55), ("eyeWideLeft", 0.5), ("eyeWideRight", 0.5), ("browInnerUp", 0.35), ("cheekSquintLeft", 0.2), ("cheekSquintRight", 0.2), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
                 if k in kb: kb[k].value = v
