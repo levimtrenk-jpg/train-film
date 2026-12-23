@@ -532,7 +532,7 @@ WARD = {
     "date":     {"him_jacket": _srgb(38, 52, 84), "him_knit": _srgb(232, 222, 200), "him_collar": _srgb(232, 222, 200), "him_jeans": _srgb(58, 58, 66), "him_shoes": _srgb(92, 60, 40), "her_pants": _srgb(120, 150, 195)},
     "proposal": {"him_jacket": _srgb(98, 104, 62), "him_knit": _srgb(236, 230, 214), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(48, 64, 100), "him_shoes": _srgb(120, 80, 50), "her_top": _srgb(238, 226, 200), "her_pants": _srgb(110, 140, 185)},
     "wedding":  {"her_top": _srgb(246, 243, 236), "him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
-    "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(120, 158, 150), "her_pants": _srgb(232, 222, 205)},   # sage knit + cream trousers (beige top read as bare skin, r1-08a)
+    "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(120, 158, 150), "her_pants": _srgb(232, 222, 205), "kid_top": _srgb(246, 196, 72), "kid_pants": _srgb(96, 132, 192)},   # sage knit + cream trousers (beige top read as bare skin, r1-08a)
     "old":      {"him_jacket": _srgb(196, 170, 130), "him_knit": _srgb(150, 140, 125), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(110, 85, 60), "him_shoes": _srgb(70, 50, 35), "her_top": _srgb(170, 150, 175), "her_pants": _srgb(90, 85, 95)},
     "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
                   "him_jeans": _srgb(55, 78, 120), "him_shoes": _srgb(235, 232, 225), "her_pants": _srgb(120, 150, 195), "her_shoes": _srgb(235, 232, 225)}}
@@ -559,7 +559,7 @@ if LOOK == "anime" and WD:
             for f in fs: me.polygons[f].material_index = mats[lab]
             cnt[lab] = cnt.get(lab, 0) + len(fs)
         print("WARDROBE suit", cnt)
-    for nm, slot in (("him.shoes05", "him_shoes"), ("her.toigo_wool_pants", "her_pants"), ("her.shoes06", "her_shoes"), ("her.toigo_fisherman_sweater", "her_top")):
+    for nm, slot in (("him.shoes05", "him_shoes"), ("her.toigo_wool_pants", "her_pants"), ("her.shoes06", "her_shoes"), ("her.toigo_fisherman_sweater", "her_top"), ("kid.toigo_basic_tucked_t-shirt", "kid_top"), ("kid.toigo_wool_pants", "kid_pants")):   # the daughter in a sunny yellow tee + jeans (grey tee read dull, r4)
         if slot not in WD: continue
         ob = bpy.data.objects.get(nm)
         if ob and ob.material_slots and ob.material_slots[0].material:
