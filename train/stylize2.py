@@ -646,6 +646,13 @@ for mo, mat, c in masses:
         b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = 0.38
         b.inputs["Sheen Weight"].default_value = 0.3; nt.links.new(b.outputs[0], out.inputs[0])
 print("STYLED", len(done))
+try:   # what sits around his head (CI-only brown fin behind it, r6-r8 05b/07c)
+    _hr = bpy.data.objects.get("him"); _hp = _hr.matrix_world @ _hr.pose.bones["head"].tail
+    for _o in bpy.data.objects:
+        if _o.hide_render or _o.type not in ("MESH", "CURVES"): continue
+        _bb = [(_o.matrix_world @ Vector(c)) for c in _o.bound_box]; _c = sum(_bb, Vector()) / 8
+        if min((b - _hp).length for b in _bb + [_c]) < 0.2: print("NEARHEAD", _o.name, _o.type, round((_c - _hp).length, 3), [m.type for m in _o.modifiers][:4])
+except Exception as e: print("NEARHEAD fail", e)
 # brows thinner and softer (draft 02 front view: thick dark bars = stern). The brow cards lost their alpha texture, so
 # squash each brow mesh toward its own centre line (local Z) instead.
 if LOOK == "anime":

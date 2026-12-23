@@ -102,7 +102,7 @@ hs, ls = 1.0, 1.0
 for it in range(4):
     H, hh, hip = _measure()
     hs *= ((H / HEADS) / hh) ** 0.9; ls *= (LEGF / (hip / H)) ** 0.9
-    hs = max(0.8, min(hs, 1.85))   # 2.2 made a balloon head that read older (r1-08b); ls = max(0.55, min(ls, 1.2))
+    hs = max(0.8, min(hs, float(os.environ.get("HSCAP", "1.85"))))   # 2.2 made a balloon head that read older (r1-08b); ls = max(0.55, min(ls, 1.2))
     for bn, v in (("head", (hs, hs, hs)), ("neck_01", (1.0, 0.6 if MODE == "steps" else 0.8, 1.0)),
                   ("thigh_l", (1.15 if MODE == "steps" else 1.05, ls, 1.15 if MODE == "steps" else 1.05)), ("thigh_r", (1.15 if MODE == "steps" else 1.05, ls, 1.15 if MODE == "steps" else 1.05)),
                   ("calf_l", (1.1, ls, 1.1)), ("calf_r", (1.1, ls, 1.1)),
