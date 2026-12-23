@@ -73,8 +73,10 @@ if os.environ.get("SCARFC", "0") == "1":
 mid = (bw(him, "head") + bw(her, "head")) / 2
 light("AREA", "face_fill", mid + Vector((1.5, 0.5, 0.7)), float(os.environ.get("FILL", "30")), (1.0, 0.82, 0.62), size=1.0, look=tuple(mid))
 # r21 05c: a flake sat on his hair and read as a white stain: no flakes within 0.35 m of either head
+_nfl = len([o for o in bpy.data.objects if o.name.startswith("flake")])
 for _fo in [o for o in bpy.data.objects if o.name.startswith("flake")]:
-    if min((_fo.location - bw(him, "head")).length, (_fo.location - bw(her, "head")).length) < 0.35: bpy.data.objects.remove(_fo, do_unlink=True)
+    if min((_fo.location - bw(r_, "head", tail=t_)).length for r_ in (him, her) for t_ in (False, True)) < 0.5: bpy.data.objects.remove(_fo, do_unlink=True)   # head and crown, 0.5 m (0.35 from the neck missed the one on his crown)
+print("FLAKES near heads removed", _nfl - len([o for o in bpy.data.objects if o.name.startswith("flake")]))
 c0 = mid + Vector(tuple(float(v) for v in os.environ.get("CAM", "2.4,0.9,-0.4").split(",")))
 cam, cd = camera(tuple(c0), tuple(mid + Vector((0, 0, -0.3))), lens=float(os.environ.get("LENS", "35")), fstop=2.0, focus=(mid - c0).length)
 render()
