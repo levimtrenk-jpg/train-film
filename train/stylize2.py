@@ -12,6 +12,10 @@ from mathutils import Vector, Matrix
 sys.path.insert(0, "/home/claude/train"); sys.path.insert(0, "/home/claude/anim-engine/films/violin")
 import leads   # importing it builds a fresh scene: must come BEFORE the saved blend is opened
 blend, OUT, LOOK = sys.argv[-3], sys.argv[-2], sys.argv[-1]
+if os.environ.get("SPLITGST") == "1" and os.environ.get("GSTLAYER") != "only":   # guest layer first, in its own process (memory freed before this one loads the scene)
+    import subprocess as _sp
+    _env = dict(os.environ); _env.pop("SPLITGST"); _env["GSTLAYER"] = "only"
+    _sp.run([sys.executable, os.path.abspath(__file__), *sys.argv[-3:]], env=_env, check=False)
 VARIANT = os.environ.get("VARIANT", "")   # anime sub-looks: wash (watercolour background), ink (thick brush lines)
 OUTNAME = LOOK + ("_" + VARIANT if VARIANT else "")
 bpy.ops.wm.open_mainfile(filepath=blend)
@@ -80,6 +84,11 @@ def mat_colour(m, n):
     if "glass" in n or "window" in n: return None
     if "eyebrow" in n and os.environ.get("STAGE") == "old": return (0.6, 0.58, 0.56)   # old age: silver brows (dark brows kept them young)
     if any(k in n for k in ("eyebrow", "eyelash")): return (0.1, 0.06, 0.045) if ("woman" in n or "her" in n) and "eyebrow" in n else (0.05, 0.03, 0.025)   # her brows softer
+    if n.startswith("gstcloth_"):
+        try: return tuple(float(x) for x in n.split(" ")[0].split("_")[-3:])
+        except Exception: pass
+    if "chair" in n: return (0.9, 0.88, 0.84)   # white ceremony chairs
+    if " gst" in n and any(k in n.split(" gst")[-1] + n for k in ("ponytail", "bob", "bun", "braid", "afro", "curly", "long0", "short0", "updo")): return (0.09, 0.06, 0.045)
     if "hair" in n or "strand" in n or "short" in n: return (0.07, 0.045, 0.035) if "him" in n else (0.05, 0.03, 0.025)
     if "sweater" in n and "her" in n: return (0.55, 0.12, 0.14)       # her sweater: deep red-rose (bag stays the brighter red)
     if "pants" in n and "her" in n: return (0.18, 0.2, 0.28)
@@ -275,6 +284,25 @@ def hair_locks(o, every=40, r=0.007, res=6):
 HAIRC = {"her": (0.045, 0.028, 0.022), "him": (0.07, 0.045, 0.03)}
 if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0.5, 0.49, 0.48)}
 masses = []
+for o in list(bpy.data.objects):   # wedding guests: their strand hair ran the runner out of memory and draws nothing useful in anime; the proxy hair mesh under it stays and is painted hair-dark
+    if o.type == "CURVES" and o.name.startswith("gst") and LOOK == "anime":
+        if o.name.endswith("hair_strands"):   # men guests: a short painted mass (hiding it left them bald, r17 test)
+            try:
+                mo = hair_to_mass(o, every=1, r=0.0045, voxel=0.006); mat = bpy.data.materials.new(o.name + "_massmat")   # guest strands were thinned to 8 % in the build: use them all; mat.use_nodes = True
+                mo.data.materials.clear(); mo.data.materials.append(mat); masses.append((mo, mat, (0.07, 0.05, 0.04))); continue
+            except Exception as e: print("GSTHAIR fail", e)
+        o.hide_render = True
+_GPAL = [(0.55, 0.65, 0.85), (0.85, 0.55, 0.6), (0.4, 0.55, 0.45), (0.9, 0.8, 0.55), (0.55, 0.45, 0.7), (0.25, 0.3, 0.45),
+         (0.75, 0.75, 0.78), (0.6, 0.4, 0.3), (0.45, 0.65, 0.7), (0.85, 0.65, 0.45), (0.3, 0.35, 0.3), (0.7, 0.5, 0.65)]
+for o in bpy.data.objects:   # each guest in their own colours (all wore the same red sweater / grey suit, r17 test)
+    if o.type == "MESH" and o.name.startswith("gst") and not any(k in o.name for k in ("body", "eye", "brow", "lash", "teeth", "tongue", "high-poly", "ponytail", "shoes")):
+        try:
+            k_ = int(o.name[3:].split(".")[0]); c_ = _GPAL[(k_ * 5 + (1 if "pants" in o.name else 0) * 3) % len(_GPAL)]
+            if "pants" in o.name: c_ = tuple(v * 0.55 for v in c_)
+            for sl in o.material_slots:
+                if sl.material:
+                    m2 = sl.material.copy(); m2.name = "gstcloth_%d_%s_%.2f_%.2f_%.2f" % (k_, o.name.split(".")[-1][:6], *c_); sl.material = m2
+        except Exception as e: print("GPAL", e)
 for o in list(bpy.data.objects):
     if o.type == "CURVES" and not o.hide_render and o.name.startswith("kid") and os.environ.get("KIDCROP") == "1" and LOOK == "anime":
         # toddler (12-18 months, refs: short soft wisps hugging the scalp, a little tuft on top, nothing sticking out behind):
@@ -818,7 +846,7 @@ if LOOK in ("feature", "clay"):
     area("rim", (0.5, 1.8, -4.5), 300, (1.0, 0.7, 0.6), 1.0)
 # line art for anime
 if LOOK in ("anime", "pencil", "noir", "water", "paper", "spider", "woodblock", "glass", "lowpoly"):
-    sc.render.use_freestyle = True; sc.render.line_thickness_mode = "ABSOLUTE"; sc.render.line_thickness = {"anime": 1.1, "pencil": 1.0, "noir": 2.0, "water": 0.8, "paper": 1.6, "spider": 2.4, "woodblock": 2.0, "glass": 3.0, "lowpoly": 0.8}[LOOK] * W / 960
+    sc.render.use_freestyle = os.environ.get("NOFS") != "1"; sc.render.line_thickness_mode = "ABSOLUTE"; sc.render.line_thickness = {"anime": 1.1, "pencil": 1.0, "noir": 2.0, "water": 0.8, "paper": 1.6, "spider": 2.4, "woodblock": 2.0, "glass": 3.0, "lowpoly": 0.8}[LOOK] * W / 960
     vl = sc.view_layers[0]; vl.use_freestyle = True; fs = vl.freestyle_settings
     ls = fs.linesets[0] if fs.linesets else fs.linesets.new("lines")
     ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_external_contour = False; ls.select_border = True; ls.select_crease = False
@@ -838,7 +866,7 @@ if LOOK in ("anime", "pencil", "noir", "water", "paper", "spider", "woodblock", 
     # no lines on eyeballs (they turned into black 'sunglasses' in the comic test)
     col = bpy.data.collections.new("noline")
     for o in bpy.data.objects:
-        if any(k in o.name.lower() for k in ("snow", "flake", "particle", "petal", "leaf_fall", "dust")) or "eyeball" in o.name.lower() or o.name.lower().endswith(("eye", "eyes")): col.objects.link(o)
+        if any(k in o.name.lower() for k in ("snow", "flake", "particle", "petal", "leaf_fall", "dust")) or o.name.startswith(("gst", "aflow")) or "chair" in o.name.lower() or "eyeball" in o.name.lower() or o.name.lower().endswith(("eye", "eyes")): col.objects.link(o)
     ls.select_by_collection = True; ls.collection = col; ls.collection_negation = "EXCLUSIVE"
 else:
     sc.render.use_freestyle = False
@@ -852,6 +880,21 @@ if os.environ.get("SAVEONLY"):
     sys.exit(0)
 PAINT = HDRI is not None and LOOK == "anime" and os.environ.get("PAINTBG", "1") == "1"
 if PAINT: sc.render.film_transparent = True
+GSTP = None
+if PAINT and (os.environ.get("SPLITGST") == "1" or os.environ.get("GSTLAYER") == "only"):
+    # many wedding guests + chairs ran Freestyle out of memory (it builds its view map over every edge in the scene): the guests are
+    # rendered in a separate process as their own layer without Freestyle, outlined from the layer's alpha, laid over the couple layer
+    _gst = [o for o in bpy.data.objects if not o.hide_render and o.type in ("MESH", "CURVES") and (o.name.startswith(("gst", "aflow")) or "chair" in o.name.lower() or (os.environ.get("GSTBEHIND") == "1" and o.name.startswith(("ground", "petal"))))]   # reverse shots: the lawn goes under the guests, not over them
+    if os.environ.get("GSTLAYER") == "only":
+        for o in bpy.data.objects:
+            if not o.hide_render and o.type in ("MESH", "CURVES", "CURVE") and o not in _gst: o.hide_render = True
+        sc.render.use_freestyle = False; bpy.ops.render.render(write_still=False)
+        sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.image_settings.color_depth = "8"
+        bpy.data.images["Render Result"].save_render(os.path.join(OUT, OUTNAME + "_gst.png"), scene=sc); print("GSTLAYER saved"); sys.exit(0)
+    GSTP = os.path.join(OUT, OUTNAME + "_gst.png")
+    if not os.path.exists(GSTP): GSTP = None
+    for o in _gst: o.hide_render = True
+    print("SPLITGST", len(_gst), "guest objects on their own layer", GSTP)
 bpy.ops.render.render(write_still=False)
 try: sc.render.image_settings.media_type = "IMAGE"
 except Exception: pass
@@ -865,5 +908,13 @@ if PAINT:
         if o.type in ("MESH", "CURVES", "LIGHT"): o.hide_render = True
     bpy.ops.render.render(write_still=False); sc.render.image_settings.color_mode = "RGB"
     bgp = os.path.join(OUT, OUTNAME + "_bg.png"); bpy.data.images["Render Result"].save_render(bgp, scene=sc)
-    import subprocess; subprocess.run([sys.executable if not sys.executable.endswith("blender") else "python3", "/home/claude/train/post/paint_bg.py", fgp, bgp, os.path.join(OUT, OUTNAME + ".png")], check=False)
+    import subprocess; subprocess.run([sys.executable if not sys.executable.endswith("blender") else "python3", "/home/claude/train/post/paint_bg.py", fgp, bgp, os.path.join(OUT, OUTNAME + ".png")] + ([GSTP] if (GSTP and os.environ.get("GSTBEHIND") == "1") else []), check=False)
+    if GSTP and os.environ.get("GSTBEHIND") != "1":
+        import cv2 as _cv
+        _o = _cv.imread(os.path.join(OUT, OUTNAME + ".png")); _g = _cv.imread(GSTP, _cv.IMREAD_UNCHANGED)
+        _a = _g[..., 3:4].astype(np.float32) / 255; _o = (_g[..., :3] * _a + _o * (1 - _a)).astype(np.uint8)
+        _m = (_g[..., 3] > 128).astype(np.uint8); _k = max(1, int(round(W / 900)))
+        _edge = _cv.dilate(_m, np.ones((2 * _k + 1, 2 * _k + 1), np.uint8)) - _cv.erode(_m, np.ones((3, 3), np.uint8))
+        _o[_edge > 0] = (30, 26, 51)   # BGR of the anime line colour
+        _cv.imwrite(os.path.join(OUT, OUTNAME + ".png"), _o); print("SPLITGST composited")
 print("SAVED", LOOK)

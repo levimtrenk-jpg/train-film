@@ -104,7 +104,7 @@ for side in (-1, 1):
 # white chairs, two rows each side, a few guests seated with their backs to us
 chairs = []
 for x in (-1.85, -1.1, 1.1, 1.85):   # 0.75 m apart: seated guests at 0.5 m sat inside each other (precheck)
-    for yy in (-2.0, -2.8):
+    for yy in (-2.0, -2.8, -3.6, -4.4)[:int(os.environ.get("WROWS", "2"))]:   # r17 (his words 09:48: a real wedding, not the same plain setup): 4 rows down the aisle
         c = import_gltf("dining_chair_02")
         if c:
             c.location = (x, yy, 0.0); c.rotation_euler = (0, 0, math.radians(180)); chairs.append((x, yy))
@@ -115,7 +115,9 @@ for x in (-1.85, -1.1, 1.1, 1.85):   # 0.75 m apart: seated guests at 0.5 m sat 
 # guests seated in the front rows, backs to us, facing the arch (out of focus at f/2.4)
 if os.environ.get("GUESTS", "1") == "1":
     _gl = [("woman", -1.85, -2.0, (0.55, 0.42, 0.36)), ("man", -1.1, -2.0, (0.2, 0.22, 0.26)), ("man", 1.1, -2.0, (0.3, 0.28, 0.25)),
-           ("woman", 1.85, -2.0, (0.62, 0.6, 0.66)), ("woman", -1.1, -2.8, (0.4, 0.3, 0.42)), ("man", 1.85, -2.8, (0.24, 0.26, 0.3))]
+           ("woman", 1.85, -2.0, (0.62, 0.6, 0.66)), ("woman", -1.1, -2.8, (0.4, 0.3, 0.42)), ("man", 1.85, -2.8, (0.24, 0.26, 0.3)),
+           ("man", -1.85, -2.8, (0.28, 0.34, 0.5)), ("woman", 1.1, -2.8, (0.75, 0.45, 0.45)), ("woman", -1.85, -3.6, (0.5, 0.6, 0.45)),
+           ("man", 1.1, -3.6, (0.35, 0.3, 0.28)), ("man", -1.1, -3.6, (0.22, 0.22, 0.24)), ("woman", 1.85, -3.6, (0.82, 0.7, 0.5))]
     for _k, (_w, _x, _y, _tt) in enumerate(_gl[:int(os.environ.get("GUESTN", "4"))]):
         try:
             _g = people.person(_w, loc=(_x, _y + 0.05, 0.0), yaw=math.pi, pose="sit", suffix="gst%d" % _k, val=0.3 + 0.05 * _k, tint=(0.95, 0.9, 0.86))
@@ -126,6 +128,9 @@ if os.environ.get("GUESTS", "1") == "1":
                 for _md in list(getattr(_o, "modifiers", [])):
                     if _md.type in ("SUBSURF", "MULTIRES"): _o.modifiers.remove(_md)
                     elif _md.type == "PARTICLE_SYSTEM": _md.particle_system.settings.count = min(_md.particle_system.settings.count, 4000)
+            if os.environ.get("GHAIRHIDE") == "1":   # anime pass draws guest hair as nothing anyway; their strands are what ran the runner out of memory
+                for _o in _g.children_recursive:
+                    if _o.type == "CURVES": _o.hide_render = True
             for _o in _g.children_recursive:   # 200k-strand curve hair x guests ran the 15 GB machine out of memory (12:01):
                 if _o.type == "CURVES":         # thin them to 8 % (they are soft, out of focus, seen from behind)
                     try:
