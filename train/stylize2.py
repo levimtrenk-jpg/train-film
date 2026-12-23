@@ -286,16 +286,18 @@ if os.environ.get("STAGE") == "old": HAIRC = {"her": (0.62, 0.6, 0.6), "him": (0
 masses = []
 for o in list(bpy.data.objects):   # wedding guests: their strand hair ran the runner out of memory and draws nothing useful in anime; the proxy hair mesh under it stays and is painted hair-dark
     if o.type == "CURVES" and o.name.startswith("gst") and LOOK == "anime":
-        if o.name.endswith("hair_strands"):   # men guests: a short painted mass (hiding it left them bald, r17 test)
+        if o.name.endswith("hair_strands") and os.environ.get("GSTMASS") == "1":   # men guests: a short painted mass (hiding it left them bald, r17 test)
             try:
                 mo = hair_to_mass(o, every=1, r=0.0045, voxel=0.006); mat = bpy.data.materials.new(o.name + "_massmat")   # guest strands were thinned to 8 % in the build: use them all; mat.use_nodes = True
                 mo.data.materials.clear(); mo.data.materials.append(mat); masses.append((mo, mat, (0.07, 0.05, 0.04))); continue
             except Exception as e: print("GSTHAIR fail", e)
         o.hide_render = True
+for o in bpy.data.objects:   # men guests: their proxy hair mesh (short02) is the anime cut; the strand mass read as pale bald patches (r17 07a)
+    if o.type == "MESH" and o.name.startswith("gst") and ".short0" in o.name and LOOK == "anime": o.hide_render = False
 _GPAL = [(0.55, 0.65, 0.85), (0.85, 0.55, 0.6), (0.4, 0.55, 0.45), (0.9, 0.8, 0.55), (0.55, 0.45, 0.7), (0.25, 0.3, 0.45),
          (0.75, 0.75, 0.78), (0.6, 0.4, 0.3), (0.45, 0.65, 0.7), (0.85, 0.65, 0.45), (0.3, 0.35, 0.3), (0.7, 0.5, 0.65)]
 for o in bpy.data.objects:   # each guest in their own colours (all wore the same red sweater / grey suit, r17 test)
-    if o.type == "MESH" and o.name.startswith("gst") and not any(k in o.name for k in ("body", "eye", "brow", "lash", "teeth", "tongue", "high-poly", "ponytail", "shoes")):
+    if o.type == "MESH" and o.name.startswith("gst") and not any(k in o.name for k in ("body", "eye", "brow", "lash", "teeth", "tongue", "high-poly", "ponytail", "shoes", "short0", "hair")):
         try:
             k_ = int(o.name[3:].split(".")[0]); c_ = _GPAL[(k_ * 5 + (1 if "pants" in o.name else 0) * 3) % len(_GPAL)]
             if "pants" in o.name: c_ = tuple(v * 0.55 for v in c_)
@@ -427,6 +429,11 @@ for nm in ("her.body", "him.body", "kid.body"):
                          ("cheekSquintLeft", 0.08), ("cheekSquintRight", 0.08), ("browInnerUp", 0.1), ("mouthPucker", 0.06)):
                 if k in kb: kb[k].value = float(os.environ.get("HF_" + k, v))
             print("HERFACE delicate")
+        if nm == "him.body" and LOOK == "anime" and os.environ.get("HIMFACE", "1") == "1":   # the director Dec 23 09:48: make him more handsome (anime male lead refs: clear open eyes, lifted outer brows, firm jaw, hint of a smile)
+            for k, v in (("eyeWideLeft", float(os.environ.get("HF_EW", "0.58"))), ("eyeWideRight", float(os.environ.get("HF_EW", "0.58"))), ("browOuterUpLeft", 0.18), ("browOuterUpRight", 0.18),
+                         ("jawForward", float(os.environ.get("HF_JAW", "0.12"))), ("mouthSmileLeft", 0.12), ("mouthSmileRight", 0.12), ("cheekSquintLeft", 0.05), ("cheekSquintRight", 0.05), ("browDownLeft", 0.0), ("browDownRight", 0.0)):
+                if k in kb: kb[k].value = v
+            print("HIMFACE handsome")
         if nm in ("her.body", "him.body") and LOOK == "anime" and os.environ.get("STAGE") in ("date", "proposal", "wedding", "home"):
             for k, v in (("mouthSmileLeft", 0.38), ("mouthSmileRight", 0.38), ("cheekSquintLeft", 0.15), ("cheekSquintRight", 0.15)):   # happy stages: real smiles
                 if k in kb: kb[k].value = max(kb[k].value, v)
