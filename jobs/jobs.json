@@ -67,7 +67,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b05",
-   "CAM": "0.4,3.0,-0.55",
+   "CAM": "-0.5,-3.0,-0.55",
    "LENS": "30"
   }
  },
