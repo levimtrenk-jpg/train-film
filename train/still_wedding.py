@@ -121,6 +121,10 @@ if os.environ.get("GUESTS", "1") == "1":
     for _k, (_w, _x, _y, _tt) in enumerate(_gl[:int(os.environ.get("GUESTN", "4"))]):
         try:
             _g = people.person(_w, loc=(_x, _y + 0.05, 0.0), yaw=math.pi, pose="sit", suffix="gst%d" % _k, val=0.3 + 0.05 * _k, tint=(0.95, 0.9, 0.86))
+            if os.environ.get("GVARY", "0") == "1":   # r18 (local only: libvariant is private anim-engine code, never pushed to the public repo): library face variety (race targets) so the 12 guests are 12 different people
+                import sys as _s; _s.path.insert(0, "/home/claude/train_private"); import libvariant
+                _gr = bpy.data.objects.get("gst%d" % _k)
+                if _gr: libvariant.vary(_gr, _k)
             if _g is None: continue
             bpy.context.view_layer.update()
             _g.location.z += 0.5 - (_g.matrix_world @ _g.pose.bones["pelvis"].head).z
