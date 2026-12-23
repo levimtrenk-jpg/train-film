@@ -11,6 +11,14 @@ hsv = cv2.cvtColor(p, cv2.COLOR_BGR2HSV).astype(np.float32)
 hsv[..., 1] = np.clip(hsv[..., 1] * 1.55 + 10, 0, 255); hsv[..., 2] = np.clip(hsv[..., 2] * 1.12 + 8, 0, 255)
 p = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32)
 p *= np.array([0.88, 1.0, 1.1])   # BGR: warm
+import os
+if os.environ.get("BGSUNSET") == "1":   # his decision Dec 21: garden ceremony at SUNSET (the garden HDRI read as midday, r15 07a)
+    H_ = p.shape[0]; t = np.linspace(0, 1, H_)[:, None, None]   # 0 top -> 1 bottom
+    sky = (1 - t) * np.array([150, 120, 200]) + t * np.array([70, 150, 255])   # BGR: lilac high -> deep orange low
+    lum = p.mean(2, keepdims=True) / 255
+    p = np.clip(p * 0.55 * np.array([0.6, 0.85, 1.25]) + sky * (0.35 + 0.4 * lum), 0, 255)
+    if fg.shape[2] == 4:   # warm the cel-shaded people/props too (sunset light on them)
+        fg = fg.astype(np.float32); fg[..., :3] = np.clip(fg[..., :3] * np.array([0.82, 0.95, 1.12]), 0, 255)
 br = np.clip((p.mean(2, keepdims=True) - 170) / 85, 0, 1); glow = cv2.GaussianBlur(p * br, (0, 0), fg.shape[1] / 60)
 p = np.clip(p + glow * 0.6, 0, 255)
 a = fg[..., 3:4].astype(np.float32) / 255; out = fg[..., :3].astype(np.float32) * a + p * (1 - a)

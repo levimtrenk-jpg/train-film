@@ -88,7 +88,8 @@
    "OUT": "/home/claude/train/q_ci_b07",
    "AFLOW": "260",
    "GUESTN": "3",
-   "NOLOOKHER": "1"
+   "NOLOOKHER": "1",
+   "BGSUNSET": "1"
   }
  },
  {
