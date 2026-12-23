@@ -296,6 +296,7 @@ for o in list(bpy.data.objects):
             mo.data.materials.clear(); mo.data.materials.append(mat); masses.append((mo, mat, (0.06, 0.035, 0.025))); continue
         except Exception as e: print("KIDHAIR FAIL", e)
     if o.type == "CURVES" and not o.hide_render and (o.name.startswith("her") or o.name.startswith("him")):
+        print("HAIRCURVE", o.name, len(o.data.curves))
         try:
             if o.name.startswith("him.hair_dup") and LOOK == "anime" and os.environ.get("AHAIR", "1") == "1":   # density copies of the old realistic hair (dream stills): the crop below replaces them
                 o.hide_render = True; continue

@@ -65,7 +65,7 @@ jobs:
           python3 - <<'PY'
           import glob, os
           from PIL import Image
-          for f in glob.glob("/home/claude/train/q_ci_a*/*.png"):
+          for f in glob.glob("/home/claude/train/q_ci_a*/anime.png"):   # only the final composite (anime_fg/anime_bg overwrote it at random)
               n = os.path.basename(os.path.dirname(f))[6:]
               Image.open(f).convert("RGB").save(f"/tmp/pub/{n}.jpg", quality=92)
           PY
