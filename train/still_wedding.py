@@ -214,11 +214,12 @@ M_ROSE = flat("rose_red", (0.36, 0.012, 0.02), rough=0.5, trans=0.1, bump=0.5, b
 # a dome of deep red roses: each one real petals, facing out from the dome centre
 for i in range(21):
     a = i * math.radians(137.5); rr = 0.08 * math.sqrt((i + 0.5) / 21)
-    d = Vector((math.cos(a) * rr, math.sin(a) * rr, 0.0)); up = (d * 7 + Vector((0, 0, 1))).normalized()
-    roses.rose("rose%d" % i, bq + d + Vector((0, 0, 0.06 - 2.0 * rr * rr)), random.uniform(0.026, 0.032), M_ROSE, n=16, openness=random.uniform(0.45, 0.75), seed=100 + i, up=up)
+    d = Vector((math.cos(a) * rr, math.sin(a) * rr, 0.0)); up = (d * 13 + Vector((0, 0, 1))).normalized()
+    _dz = 0.03 + 0.055 * math.sqrt(max(0.0, 1 - (rr / 0.095) ** 2))   # r30: a real round dome (the old 1.3 cm rise read as a flat red disc on sticks, 07d)
+    roses.rose("rose%d" % i, bq + d + Vector((0, 0, _dz)), random.uniform(0.026, 0.032), M_ROSE, n=16, openness=random.uniform(0.45, 0.75), seed=100 + i, up=up)
 for i in range(9):
     a = i * 2 * math.pi / 9
-    roses.leaf("bqleaf%d" % i, bq + Vector((math.cos(a) * 0.05, math.sin(a) * 0.05, -0.01)), 0.055, M_LEAF, (math.radians(150), 0, a + math.pi / 2))   # tucked under the dome, tips down
+    roses.leaf("bqleaf%d" % i, bq + Vector((math.cos(a) * 0.06, math.sin(a) * 0.06, 0.005)), 0.042, M_LEAF, (math.radians(150), 0, a + math.pi / 2))   # tucked under the dome, tips down
 tube("stems", [tuple(bq + Vector((0, 0, -0.01))), tuple(bq + Vector((0, 0, -0.12)))], 0.016, flat("stem", (0.12, 0.2, 0.06), rough=0.6), res=6)
 look(him, bw(her, "head") + Vector((0, 0, 0.06)))
 _d = bw(him, "head") - bw(her, "head"); _d.z = 0; _d.normalize()
