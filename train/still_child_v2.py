@@ -78,11 +78,11 @@ if MODE == "steps":
         psh = bw(par, "upperarm_" + psd)
         # refs (parent and child walking hand in hand, side-by-side photos): the adult arm hangs almost straight, a little out
         # toward the child; the child reaches up and her hand closes round the adult's fingers
-        PW = psh + toward * 0.10 + Vector((0, -0.05, -0.50))
+        PW = psh + toward * float(os.environ.get("PWOUT", "0.16")) + Vector((0, -0.08, -0.50))   # r53: further out toward her and a little forward, so the joined hands sit in front of his leg (08b showed her arm ending behind it)
         arm_to(par, psd, PW, ps + Vector((0, 0.4, -0.6)), frac=0.97)
         bpy.context.view_layer.update()
         pw = bw(par, "hand_" + psd); pt = bw(par, "hand_" + psd, tail=True)
-        T = pw + (pt - pw) * 0.9 - toward * 0.035 + Vector((0, -0.025, 0))
+        T = pw + (pt - pw) * float(os.environ.get("KHT", "0.55")) - toward * 0.02 + Vector((0, -0.04, 0))   # her hand closes round the middle of his hand (0.9 = past his fingertips: stub)
         arm_to(kid, ksd, T, ks + toward * 0.1 + Vector((0, 0.3, -0.3)), frac=0.97)
         fr = "l" if psd == "r" else "r"
         th = bw(par, "thigh_" + fr); o_ = (th - bw(par, "pelvis")); o_.z = 0; o_.normalize()

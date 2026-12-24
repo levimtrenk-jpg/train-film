@@ -956,7 +956,7 @@ for o in bpy.data.objects:
         c = ward_col(m) or mat_colour(m, key)
         if c is None: sky_mat(m); continue
         if o.name.startswith("cup"): c = (0.62, 0.42, 0.24)
-        if "rose_red" in key or o.name.startswith("rose"): c = (0.62, 0.02, 0.04)   # deep red roses (the bouquet read grey)
+        if "rose_red" in key or o.name.startswith("rose"): c = (0.8, 0.06, 0.09)   # brighter: 0.62 read brown under the sunset grade (coord. review r50)   # deep red roses (the bouquet read grey)
         if os.environ.get("STAGE") == "wedding" and "her_under" in key: c = (0.9, 0.88, 0.84)   # gaps at the waist showed skin-tone bands on the dress
         elif "her_under" in key and "her_top" in WD: c = tuple(WD["her_top"][:3])   # same for her knit at home (r13 09a bare band at the waist)   # kraft paper coffee cup (it rendered bright red; red = her motif only)
         if os.environ.get("NIGHT") == "1" and not _is_person(o):
