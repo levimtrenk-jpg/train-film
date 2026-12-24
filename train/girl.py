@@ -13,7 +13,7 @@ import numpy as np
 
 SPEC = {"H": 1.28, "HEADS": 6.0, "HIP": 0.49, "TOL_H": 0.012, "TOL_HEADS": 0.25,
         # parents as the library builds them (measured Dec 24 on k20, floor -> scalp): checked, not changed
-        "MUM_H": 1.58, "DAD_H": 1.82, "TOL_P": 0.03}
+        "MUM_H": 1.634, "DAD_H": 1.891, "TOL_P": 0.03}   # measured Dec 24 in the neutral (straight) stance, which every still now uses
 
 
 def _ev_z(ob, dg):
@@ -57,19 +57,16 @@ def make(loc=(0, 0, 0), yaw=0.0, pose="stand", suffix="kid"):
         else: recolor(o, (0.5, 0.03, 0.04))
     for bn in kid.pose.bones.keys():
         if "breast" in bn.lower(): kid.pose.bones[bn].scale = (0.3, 0.3, 0.3)
-    if os.environ.get("GIRLNEUTRAL", "1") == "1":
-        # the 'stand' mocap clip is an adult woman's sway: hips pushed back, knees bent, chest forward (side view, sheet r1).
-        # A child stands straight and loose: zero the trunk and legs (rest = straight), keep a tiny knee give.
-        from mathutils import Quaternion, Euler
-        import math as _m
-        for bn in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "neck_01"):
-            pb = kid.pose.bones.get(bn)
-            if not pb: continue
-            q = Quaternion((1, 0, 0, 0))
-            if bn.startswith("calf"): q = Euler((_m.radians(3), 0, 0)).to_quaternion()
-            pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = q
-            for fr in (0, 1, 60, 200): pb.keyframe_insert("rotation_quaternion", frame=fr)
-        bpy.context.scene.frame_set(1)
+    if os.environ.get("GIRLNEUTRAL", "1") == "1": neutral(kid); legs_under(kid)
+    # child build, not a slim adult: the MPFB macro mix sat at 'average weight' (adult-looking hips, seat and shoulders,
+    # model sheet r1 side view). Shift it toward the min-weight targets (refs: 8-year-olds are slight, straight-sided)
+    W0 = float(os.environ.get("GIRLSLIM", "0.55"))
+    kk = kb.data.shape_keys.key_blocks if kb.data.shape_keys else {}
+    for a_, b_ in (("$md-universal-$fe-$ch-$av$mu-min$wg", "$md-universal-$fe-$ch-$av$mu-$av$wg"),
+                   ("$md-$fe-$ch-$av$mu-min$wg-mincup-$av$fi", "$md-$fe-$ch-$av$mu-$av$wg-mincup-$av$fi"),
+                   ("$md-$fe-$ch-$av$mu-min$wg-$id$pr", "$md-$fe-$ch-$av$mu-$av$wg-$id$pr")):
+        if a_ in kk and b_ in kk:
+            tot = kk[a_].value + kk[b_].value; kk[a_].value = tot * W0; kk[b_].value = tot * (1 - W0)
     def setb(bn, v):
         pb = kid.pose.bones.get(bn)
         if pb:
@@ -81,7 +78,11 @@ def make(loc=(0, 0, 0), yaw=0.0, pose="stand", suffix="kid"):
         m = measure(kid)
         hs *= ((m["H"] / SPEC["HEADS"]) / m["head"]) ** 0.9; hs = max(0.75, min(hs, 1.5))
         ls *= (SPEC["HIP"] / m["hip"]) ** 0.9; ls = max(0.7, min(ls, 1.3))
-        setb("head", (hs, hs, hs)); setb("neck_01", (1.0, 0.85, 1.0))
+        setb("head", (hs, hs, hs)); setb("neck_01", (0.92, 0.85, 0.92))
+        for s in ("l", "r"):   # narrower shoulders (refs: an 8-year-old's shoulders are ~1.5 head widths; r1 sheet read adult-broad)
+            setb("clavicle_" + s, (1.0, float(os.environ.get("GIRLCLAV", "0.78")), 1.0))
+            ub = kid.pose.bones.get("upperarm_" + s)
+            if ub: ub.bone.inherit_scale = "NONE"   # keep the arm its own length
         for s in ("l", "r"):
             setb("thigh_" + s, (1.04, ls, 1.04)); setb("calf_" + s, (1.04, ls, 1.04))
         m = measure(kid)
@@ -90,6 +91,17 @@ def make(loc=(0, 0, 0), yaw=0.0, pose="stand", suffix="kid"):
     bpy.context.view_layer.update()
     m = measure(kid)
     kid.location.z += loc[2] + 0.0 - m["floor"]
+    # shoe collars stood 22 cm high and poked through the trouser legs as dark spots (sheet r2 back view): the part under the
+    # trousers is never seen, so cut the upper above ankle height
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get(); fl = measure(kid)["floor"]
+    for o in kid.children_recursive:
+        if o.type == "MESH" and any(k in o.name.lower() for k in ("shoe", "sneaker")):
+            ev = o.evaluated_get(dg); em = ev.to_mesh(); Z = [(ev.matrix_world @ v.co).z for v in em.vertices]; ev.to_mesh_clear()
+            if len(Z) != len(o.data.vertices): continue
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+            kill = [v for v in bm.verts if Z[v.index] > fl + float(os.environ.get("SHOECUT", "0.105"))]
+            bmesh.ops.delete(bm, geom=kill, context="VERTS"); bm.to_mesh(o.data); bm.free(); print("SHOECUT", o.name, len(kill))
     kid["girl_spec"] = "H %.3f heads %.2f hip %.3f" % (m["H"], m["heads"], m["hip"])
     return kid
 
@@ -107,3 +119,50 @@ def check(kid=None, mum=None, dad=None, standing=True):
     print("GIRLCHECK", out, "FAIL" if bad else "PASS", bad)
     if bad and os.environ.get("GIRLCHECK_STRICT", "1") == "1": raise SystemExit("GIRLCHECK FAIL " + "; ".join(bad))
     return out
+
+
+def neutral(rig, knee=3.0):
+    """the 'stand' mocap clip is an adult woman's sway (hips back, knees bent, chest forward): zero trunk and legs to a
+    straight, loose stance with a tiny knee give (model sheet r1 side view)."""
+    from mathutils import Quaternion, Euler
+    import math as _m
+    for bn in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "neck_01"):
+        pb = rig.pose.bones.get(bn)
+        if not pb: continue
+        q = Euler((_m.radians(knee), 0, 0)).to_quaternion() if bn.startswith("calf") else Quaternion((1, 0, 0, 0))
+        pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = q
+        for fr in (0, 1, 60, 200): pb.keyframe_insert("rotation_quaternion", frame=fr)
+    bpy.context.scene.frame_set(1)
+
+
+def relax_arms(rig, out_=0.15, twist=-60.0):
+    """arms hang a hand's width off the body, palms toward the thighs (sheet r1/r2: arms pressed into the torso, palms out)."""
+    from dreamlib import bw, arm_to
+    import math as _m
+    for s_ in ("l", "r"):
+        th = bw(rig, "thigh_" + s_); o = (th - bw(rig, "pelvis")); o.z = 0; o.normalize()
+        arm_to(rig, s_, th + o * out_ + Vector((0, 0, -0.04)), bw(rig, "spine_02") + o * 0.3 + Vector((0, 0.5, -0.2)), frac=0.97)
+    bpy.context.view_layer.update()
+    for s_, sg in (("l", 1), ("r", -1)):
+        pb = rig.pose.bones["hand_" + s_]; pb.rotation_mode = "XYZ"; pb.rotation_euler.y += _m.radians(twist * sg)
+        pb.rotation_euler.x += _m.radians(float(os.environ.get("WRISTX", "0")))
+        hs_ = float(os.environ.get("HANDSCALE", "1.0"))
+        if hs_ != 1.0: pb.scale = (hs_, hs_, hs_)
+
+
+def legs_under(rig, frac=float(os.environ.get("LEGIN", "0.6"))):
+    """feet under the hips, not planted wide (sheet r2: legs bowed, feet far apart). Swing each thigh about the rig's front
+    axis so the ankle moves `frac` of the way toward the line straight below the hip joint."""
+    from mathutils import Matrix
+    import math as _m
+    bpy.context.view_layer.update()
+    for s_ in ("l", "r"):
+        th = rig.pose.bones["thigh_" + s_]; ca = rig.pose.bones["calf_" + s_]
+        H = th.head.copy(); A = ca.tail.copy()   # armature space
+        d0 = A - H; want = Vector((d0.x * (1 - frac), d0.y, d0.z))
+        a0 = _m.atan2(d0.x, -d0.z); a1 = _m.atan2(want.x, -want.z); ang = a1 - a0
+        R = Matrix.Translation(H) @ Matrix.Rotation(-ang, 4, "Y") @ Matrix.Translation(-H)   # +Y rotation swings the down vector toward -x
+        th.matrix = R @ th.matrix
+        bpy.context.view_layer.update()
+        for fr in (0, 1, 60, 200): th.keyframe_insert("rotation_quaternion", frame=fr)   # the neutral keys would put it back
+        print("LEGSUNDER", s_, round(_m.degrees(ang), 1))

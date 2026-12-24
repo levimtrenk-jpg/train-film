@@ -76,13 +76,18 @@ if MODE == "steps":
         psd = "l" if (bw(par, "upperarm_l") - ps).dot(-toward) > (bw(par, "upperarm_r") - ps).dot(-toward) else "r"
         ksh = bw(kid, "upperarm_" + ksd)
         psh = bw(par, "upperarm_" + psd)
-        T = ksh + toward * 0.24; T.z = float(os.environ.get("HOLDZ", "0.86")); T.y -= 0.05   # refs (family walking hand in hand): the child's arm rises a little, the adult's hangs almost straight
-        arm_to(kid, ksd, T - toward * 0.04 + Vector((0, 0, -0.02)), ks + toward * 0.1 + Vector((0, 0.3, -0.3)), frac=0.97)
-        arm_to(par, psd, T + toward * 0.03 + Vector((0, 0, 0.05)), ps + Vector((0, 0.4, -0.6)), frac=0.97)
+        # refs (parent and child walking hand in hand, side-by-side photos): the adult arm hangs almost straight, a little out
+        # toward the child; the child reaches up and her hand closes round the adult's fingers
+        PW = psh + toward * 0.10 + Vector((0, -0.05, -0.50))
+        arm_to(par, psd, PW, ps + Vector((0, 0.4, -0.6)), frac=0.97)
+        bpy.context.view_layer.update()
+        pw = bw(par, "hand_" + psd); pt = bw(par, "hand_" + psd, tail=True)
+        T = pw + (pt - pw) * 0.9 - toward * 0.035 + Vector((0, -0.025, 0))
+        arm_to(kid, ksd, T, ks + toward * 0.1 + Vector((0, 0.3, -0.3)), frac=0.97)
         fr = "l" if psd == "r" else "r"
         th = bw(par, "thigh_" + fr); arm_to(par, fr, th + (th - bw(par, "pelvis")).normalized() * 0.13 + Vector((0, 0, -0.10)), ps + Vector((0, 0.5, -0.4)), frac=0.95)
         print("WALKHANDS", par.name, psd, "kid", ksd, tuple(round(c, 3) for c in T))
-    look(him, kh + Vector((0, 0, 0.02))); look(her, kh + Vector((0, 0, 0.02)))
+    look(him, kh + Vector((0.0, -0.6, 0.15))); look(her, kh + Vector((0.0, -0.6, 0.15)))   # both smile down at her, faces open to the lens (no eyes-shut look)
 else:
     # the height mark: she stands back to the frame, he pencils the line on top of her head; her mother watches
     mk = Vector((FX + 0.04, FY - 0.01, girl.measure(kid)["top"] + 0.005))
@@ -99,8 +104,8 @@ mid = (bw(him, "head") + bw(her, "head") + bw(kid, "head")) / 3
 light("SUN", "sun", (0, 0, 10), float(os.environ.get("SUN", "1.4")), (1.0, 0.8, 0.6), size=2.0,
       rot=(math.radians(68), 0, math.radians(float(os.environ.get("SUNZ", "60")))))
 light("AREA", "fill", mid + Vector((-0.6, -2.2, 0.4)), float(os.environ.get("FILL", "25")), (1.0, 0.9, 0.8), size=2.0, look=tuple(mid))
-c0 = Vector(tuple(float(v) for v in os.environ.get("CAM", "0.25,-3.5,1.3" if MODE == "steps" else "0.55,-2.6,1.05").split(",")))
-aim = Vector(tuple(float(v) for v in os.environ.get("AIM", "0.0,0.0,0.95" if MODE == "steps" else "0.85,0.1,1.0").split(",")))
+c0 = Vector(tuple(float(v) for v in os.environ.get("CAM", "0.3,-2.9,1.25" if MODE == "steps" else "0.55,-2.6,1.05").split(",")))
+aim = Vector(tuple(float(v) for v in os.environ.get("AIM", "0.0,0.0,1.0" if MODE == "steps" else "0.85,0.1,1.0").split(",")))
 if MODE == "steps" and os.environ.get("KIDLOOKCAM", "0") == "1":   # r20 (his rule: no face-hiding angles): the toddler turns her face toward us
     look(kid, c0.lerp(bw(kid, "head"), float(os.environ.get("KIDLOOKMIX", "0.35"))))
 cam, cd = camera(tuple(c0), tuple(aim), lens=float(os.environ.get("LENS", "32")), fstop=2.8, focus=(mid - c0).length)

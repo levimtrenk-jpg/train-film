@@ -97,6 +97,8 @@ KEY = (cam.matrix_world.to_3x3() @ Vector((0.75, 0.35, 0.45))).normalized()   # 
 
 def mat_colour(m, n):
     n = n.lower()
+    if "kid_tie" in n: return (0.72, 0.03, 0.06)   # her hair ties: red motif (they fell to the default pale grey)
+    if n.startswith("seam_tube"): return (0.07, 0.035, 0.04)
     if "bag" in n or "leather" in n: return (0.62, 0.05, 0.07)
     if "glass" in n or "window" in n: return None
     if "eyebrow" in n and os.environ.get("STAGE") == "old": return (0.6, 0.58, 0.56)   # old age: silver brows (dark brows kept them young)
@@ -152,7 +154,7 @@ def cel(m, col, hair=False, skin=False):
     r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
     b = np.clip(np.array(col) * np.array((1.06, 0.98, 0.9)), 0, 1); shade = b * np.array((0.62, 0.5, 0.78))   # warm base, violet-blue shadow (refs: coloured shadows, never grey)
     cr.elements[0].position = 0.0; cr.elements[0].color = (*shade, 1)
-    cr.elements[1].position = 0.38 if skin else 0.52; cr.elements[1].color = (*b, 1)   # faces mostly lit (anime faces: little shadow, no half-face split)
+    cr.elements[1].position = float(os.environ.get("SKINSHADOW", "0.32")) if skin else 0.52; cr.elements[1].color = (*b, 1)   # faces mostly lit (anime faces: little shadow, no half-face split)
     lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)   # polish: orange sunset light inside the carriage
     e = cr.elements.new(0.8); e.color = (*lit, 1)
     if not skin and not hair and os.environ.get("CLOTHBAND", "1") == "1":   # r27 (the director 19:27: folds and small wrinkles): a second shadow tone so cloth folds read as shapes, not one flat colour
@@ -352,7 +354,7 @@ for o in list(bpy.data.objects):
             F_ = E_ - C_; F_ -= U_ * (F_ @ U_); F_ /= np.linalg.norm(F_)
             d_ = V_ - C_; h_ = d_ @ U_; he_ = (E_ - C_) @ U_; fw_ = d_ @ F_ / (np.linalg.norm(d_, axis=1) + 1e-9)
             # hairline: a little above the brows in front, dropping to the nape behind and just above the ears at the sides
-            line_ = he_ + float(os.environ.get("KCFRONT", "0.10" if _PONY else "0.035")) * np.clip(fw_, 0, 1) - float(os.environ.get("KCBACK", "0.15" if _PONY else "0.09")) * np.clip(-fw_, 0, 1)
+            line_ = he_ + float(os.environ.get("KCFRONT", "0.10" if _PONY else "0.035")) * np.clip(fw_, 0, 1) - float(os.environ.get("KCBACK", "0.15" if _PONY else "0.09")) * np.clip((-fw_ - float(os.environ.get("KCBK0", "0.55" if _PONY else "0"))) / (1 - float(os.environ.get("KCBK0", "0.55" if _PONY else "0"))), 0, 1)   # tied-up hair: only the true back drops to the nape; the sides behind the ears stay up (r1 sheet: a loose block hung by her cheeks)
             sel_ = (W_ > float(os.environ.get("KCW", "0.15"))) & (h_ > line_)
             idx_ = -np.ones(nv_, np.int64); idx_[sel_] = np.arange(sel_.sum())
             th_ = float(os.environ.get("KCTH", "0.0045" if _PONY else "0.007")); P_ = V_[sel_] + N_[sel_] * th_
@@ -407,7 +409,7 @@ for o in list(bpy.data.objects):
                     tg0 = ring[2] - ring[0]; tg0 /= np.linalg.norm(tg0)
                     bpy.ops.mesh.primitive_torus_add(major_radius=R0 * 1.05, minor_radius=0.007, location=tuple(ring[3]))
                     tie = bpy.context.active_object; tie.name = "kid_hairtie"; tie.rotation_mode = "QUATERNION"; tie.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(tg0)))
-                    tm = bpy.data.materials.new("kid_tie"); tm.use_nodes = True; tie.data.materials.append(tm); cel(tm, (0.88, 0.16, 0.36))
+                    tm = bpy.data.materials.new("kid_tie"); tm.use_nodes = True; tie.data.materials.append(tm); cel(tm, (0.72, 0.03, 0.06))   # red ties: her motif colour, reads clearly on dark hair
                     print("KIDPONY base", np.round(b0, 3), "len", L_)
                     # two soft face-framing strands at the temples (girls' up-styles keep a few loose wisps; front view read as a boy's cut)
                     def _lock(pts, rr, nm, flat=1.6):
@@ -436,7 +438,7 @@ for o in list(bpy.data.objects):
                                 pts.append(q); rr.append(float(os.environ.get("PIGR", "0.028")) * (0.7 + 0.6 * math.sin(min(1, t * 2.4) * math.pi * 0.5)) * (1 - 0.8 * t ** 1.5))
                             _lock(pts, rr, "kid_pig%d" % sg3, flat=1.0)
                             tg0 = pts[3] - pts[1]; tg0 /= np.linalg.norm(tg0)
-                            bpy.ops.mesh.primitive_torus_add(major_radius=0.02, minor_radius=0.0065, location=tuple(pts[2]))
+                            bpy.ops.mesh.primitive_torus_add(major_radius=0.02, minor_radius=0.0085, location=tuple(pts[2]))
                             t2 = bpy.context.active_object; t2.name = "kid_tie%d" % sg3; t2.rotation_mode = "QUATERNION"; t2.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(tuple(tg0))); t2.data.materials.append(tm)
                         print("PIGTAILS")
                     if os.environ.get("KIDBANGS", "1") == "1":
@@ -1154,7 +1156,14 @@ if LOOK in ("anime", "pencil", "noir", "water", "paper", "spider", "woodblock", 
     col = bpy.data.collections.new("noline")
     for o in bpy.data.objects:
         if any(k in o.name.lower() for k in ("snow", "flake", "particle", "petal", "leaf_fall", "dust")) or o.name.startswith(("gst", "aflow")) or "chair" in o.name.lower() or "eyeball" in o.name.lower() or o.name.lower().endswith(("eye", "eyes")): col.objects.link(o)
+    for o in bpy.data.objects:   # model sheet r1: at small size the lash + eye-mesh outlines closed into black 'sunglasses'
+        if o.type == "MESH" and (o.name.endswith("high-poly") or "eyelash" in o.name.lower() or "cornea" in o.name.lower()) and o.name not in col.objects: col.objects.link(o)
     ls.select_by_collection = True; ls.collection = col; ls.collection_negation = "EXCLUSIVE"
+    if LOOK == "anime" and os.environ.get("SEAMS", "1") == "1":
+        try:
+            import garment_detail; garment_detail.apply(sc)
+        except Exception as _e:
+            import traceback; traceback.print_exc(); print("SEAMS fail", _e)
 else:
     sc.render.use_freestyle = False
 if os.environ.get("SAVEONLY"):
