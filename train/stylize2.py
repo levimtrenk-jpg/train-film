@@ -1063,7 +1063,7 @@ try:
               try:   # r16 03: the roll keys also move the chin, so the pink smeared below the mouth: keep only what lies close to the mouth itself
                   b0_ = np.zeros(nvv * 3, np.float32); kb_["Basis"].data.foreach_get("co", b0_); P_ = b0_.reshape(-1, 3)
                   ctr_ = (P_ * (lipw > 0.8)[:, None]).sum(0) / max(1, (lipw > 0.8).sum()); ctr_[0] = 0.0; dd_ = np.linalg.norm(P_ - ctr_, axis=1)
-                  lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.022" if _pfx == "her" else "0.011")) - dd_) / 0.005, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
+                  lipw = lipw * np.clip((float(os.environ.get("LIPR", "0.017" if _pfx == "her" else "0.011")) - dd_) / 0.005, 0, 1); print("LIPS kept", int((lipw > 0.5).sum()))
                   if os.environ.get("LIPMIRROR", "1") == "1":   # r29: the roll keys are one-sided on these faces, the pink sat on one half of the mouth: mirror it across the face centre line (x = 0 in rest space)
                       from mathutils import kdtree as _kdt
                       _kd = _kdt.KDTree(nvv)
@@ -1140,6 +1140,11 @@ if LOOK in ("anime", "pencil", "noir", "water", "paper", "spider", "woodblock", 
     ls = fs.linesets[0] if fs.linesets else fs.linesets.new("lines")
     ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_external_contour = False; ls.select_border = True; ls.select_crease = False
     if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("ink")
+    if LOOK == "anime" and os.environ.get("LINEDIST", "1") == "1" and "dist" not in ls.linestyle.thickness_modifiers:
+        # people sheets r1: on full-figure shots the face lines were as thick as on close-ups and broke the small faces
+        # (her eyes read as sunglasses). Anime practice: line weight falls off with distance.
+        dm = ls.linestyle.thickness_modifiers.new("dist", "DISTANCE_FROM_CAMERA"); dm.range_min = 1.6; dm.range_max = 7.0
+        dm.mapping = "LINEAR"; dm.value_min = 1.0; dm.value_max = float(os.environ.get("LINEFAR", "0.4")); dm.blend = "MULTIPLY"
     if LOOK == "anime" and VARIANT == "ink":
         sc.render.line_thickness = 2.2 * W / 960
         ta = ls.linestyle.thickness_modifiers.new("taper", "ALONG_STROKE"); ta.mapping = "CURVE"

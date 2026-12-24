@@ -63,6 +63,16 @@ def couple(him_loc, him_yaw, her_loc, her_yaw, him_pose="stand", her_pose="stand
         if "casualsuit" in o.name: recolor(o, (0.05, 0.065, 0.1))
     import leads
     leads.finish(him, "him"); leads.finish(her, "her", scarf=True); leads.clothes_fix(him, "him"); leads.clothes_fix(her, "her")
+    # people models (the director approved Dec 24 03:25): straight neutral stance for standing figures (the mocap 'stand' clip was an
+    # adult sway that also changed their height), shoe collars cut under the trousers. Every still gets the same leads.
+    if os.environ.get("PEOPLEFIX", "1") == "1":
+        import girl as _g
+        for rig, ps in ((him, him_pose), (her, her_pose)):
+            if ps == "stand": _g.neutral(rig)
+        bpy.context.view_layer.update()
+        for rig in (him, her):
+            try: _g.cut_shoes(rig)
+            except Exception as e: print("CUTSHOES fail", e)
     if age > 0:
         for rig in (him, her):
             for bn, a in (("spine_02", 7 * age), ("spine_03", 9 * age), ("neck_01", 10 * age)):

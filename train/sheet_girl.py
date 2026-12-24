@@ -20,9 +20,9 @@ if True:   # stylize2 needs both leads in the file: off-camera for the single vi
         if "casualsuit" in o.name: recolor(o, (0.16, 0.2, 0.26))
     bpy.context.view_layer.update()
     for rig in (him, her):
-        girl.neutral(rig); girl.relax_arms(rig, 0.17, float(os.environ.get("HANDTWIST", "-60")))
-        m = girl.measure(rig); rig.location.z -= m["floor"]
-if kid is not None: girl.relax_arms(kid, 0.15, float(os.environ.get("HANDTWIST", "-60")))
+        girl.neutral(rig); girl.relax_arms(rig, 0.10)   # 0.17 stuck his arms out like wings from the back
+        m = girl.measure(rig); rig.location.z -= m["floor"]; girl.cut_shoes(rig)
+if kid is not None: girl.relax_arms(kid, 0.13)
 girl.check(kid, her, him)
 CAMP = Vector((0, -(6.0 if LU else 4.2), 1.0))
 SUB = {"kid": kid, "him": him, "her": her}[SUBJ]

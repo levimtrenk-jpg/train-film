@@ -57,10 +57,10 @@ def make(loc=(0, 0, 0), yaw=0.0, pose="stand", suffix="kid"):
         else: recolor(o, (0.5, 0.03, 0.04))
     for bn in kid.pose.bones.keys():
         if "breast" in bn.lower(): kid.pose.bones[bn].scale = (0.3, 0.3, 0.3)
-    if os.environ.get("GIRLNEUTRAL", "1") == "1": neutral(kid); legs_under(kid)
+    if os.environ.get("GIRLNEUTRAL", "1") == "1": neutral(kid, tilt=float(os.environ.get("GIRLTILT", "8"))); legs_under(kid)   # +8: a child's flat profile, seat tucked (sheet r3 side view read adult)
     # child build, not a slim adult: the MPFB macro mix sat at 'average weight' (adult-looking hips, seat and shoulders,
     # model sheet r1 side view). Shift it toward the min-weight targets (refs: 8-year-olds are slight, straight-sided)
-    W0 = float(os.environ.get("GIRLSLIM", "0.55"))
+    W0 = float(os.environ.get("GIRLSLIM", "0.8"))
     kk = kb.data.shape_keys.key_blocks if kb.data.shape_keys else {}
     for a_, b_ in (("$md-universal-$fe-$ch-$av$mu-min$wg", "$md-universal-$fe-$ch-$av$mu-$av$wg"),
                    ("$md-$fe-$ch-$av$mu-min$wg-mincup-$av$fi", "$md-$fe-$ch-$av$mu-$av$wg-mincup-$av$fi"),
@@ -91,17 +91,10 @@ def make(loc=(0, 0, 0), yaw=0.0, pose="stand", suffix="kid"):
     bpy.context.view_layer.update()
     m = measure(kid)
     kid.location.z += loc[2] + 0.0 - m["floor"]
-    # shoe collars stood 22 cm high and poked through the trouser legs as dark spots (sheet r2 back view): the part under the
-    # trousers is never seen, so cut the upper above ankle height
-    import bmesh
-    dg = bpy.context.evaluated_depsgraph_get(); fl = measure(kid)["floor"]
-    for o in kid.children_recursive:
-        if o.type == "MESH" and any(k in o.name.lower() for k in ("shoe", "sneaker")):
-            ev = o.evaluated_get(dg); em = ev.to_mesh(); Z = [(ev.matrix_world @ v.co).z for v in em.vertices]; ev.to_mesh_clear()
-            if len(Z) != len(o.data.vertices): continue
-            bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-            kill = [v for v in bm.verts if Z[v.index] > fl + float(os.environ.get("SHOECUT", "0.105"))]
-            bmesh.ops.delete(bm, geom=kill, context="VERTS"); bm.to_mesh(o.data); bm.free(); print("SHOECUT", o.name, len(kill))
+    cut_shoes(kid)
+    for s_ in ("l", "r"):   # an 8-year-old's hand is ~10 % of her height; the library hand read tiny and claw-like (sheet r3)
+        pb = kid.pose.bones.get("hand_" + s_)
+        if pb: pb.scale = (1.12, 1.12, 1.12); [pb.keyframe_insert("scale", frame=fr) for fr in (0, 1, 60, 200)]
     kid["girl_spec"] = "H %.3f heads %.2f hip %.3f" % (m["H"], m["heads"], m["hip"])
     return kid
 
@@ -121,24 +114,28 @@ def check(kid=None, mum=None, dad=None, standing=True):
     return out
 
 
-def neutral(rig, knee=3.0):
+def neutral(rig, knee=3.0, tilt=None):
     """the 'stand' mocap clip is an adult woman's sway (hips back, knees bent, chest forward): zero trunk and legs to a
     straight, loose stance with a tiny knee give (model sheet r1 side view)."""
     from mathutils import Quaternion, Euler
     import math as _m
-    for bn in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "neck_01"):
+    for bn in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "neck_01", "head"):   # head too: the clip had his chin up (people r1 q3/side)
         pb = rig.pose.bones.get(bn)
         if not pb: continue
         q = Euler((_m.radians(knee), 0, 0)).to_quaternion() if bn.startswith("calf") else Quaternion((1, 0, 0, 0))
+        pt = float(os.environ.get("PELVTILT", "0")) if tilt is None else tilt
+        if pt and bn == "pelvis": q = Euler((_m.radians(pt), 0, 0)).to_quaternion()
+        if pt and bn in ("spine_01", "thigh_l", "thigh_r"): q = Euler((_m.radians(-pt), 0, 0)).to_quaternion() @ q
         pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = q
         for fr in (0, 1, 60, 200): pb.keyframe_insert("rotation_quaternion", frame=fr)
     bpy.context.scene.frame_set(1)
 
 
-def relax_arms(rig, out_=0.15, twist=-60.0):
+def relax_arms(rig, out_=0.15, twist=None):
     """arms hang a hand's width off the body, palms toward the thighs (sheet r1/r2: arms pressed into the torso, palms out)."""
     from dreamlib import bw, arm_to
     import math as _m
+    if twist is None: twist = float(os.environ.get("HANDTWIST", "-40"))   # one value for all three (shared skeleton): palms toward the thighs
     for s_ in ("l", "r"):
         th = bw(rig, "thigh_" + s_); o = (th - bw(rig, "pelvis")); o.z = 0; o.normalize()
         arm_to(rig, s_, th + o * out_ + Vector((0, 0, -0.04)), bw(rig, "spine_02") + o * 0.3 + Vector((0, 0.5, -0.2)), frac=0.97)
@@ -146,8 +143,8 @@ def relax_arms(rig, out_=0.15, twist=-60.0):
     for s_, sg in (("l", 1), ("r", -1)):
         pb = rig.pose.bones["hand_" + s_]; pb.rotation_mode = "XYZ"; pb.rotation_euler.y += _m.radians(twist * sg)
         pb.rotation_euler.x += _m.radians(float(os.environ.get("WRISTX", "0")))
-        hs_ = float(os.environ.get("HANDSCALE", "1.0"))
-        if hs_ != 1.0: pb.scale = (hs_, hs_, hs_)
+        hs_ = os.environ.get("HANDSCALE")
+        if hs_: pb.scale = (float(hs_),) * 3
 
 
 def legs_under(rig, frac=float(os.environ.get("LEGIN", "0.6"))):
@@ -166,3 +163,18 @@ def legs_under(rig, frac=float(os.environ.get("LEGIN", "0.6"))):
         bpy.context.view_layer.update()
         for fr in (0, 1, 60, 200): th.keyframe_insert("rotation_quaternion", frame=fr)   # the neutral keys would put it back
         print("LEGSUNDER", s_, round(_m.degrees(ang), 1))
+
+
+def cut_shoes(rig, h=None):
+    """shoe collars stood ~22 cm high and poked through the trouser legs as dark spots (sheet r2 back view): the part under
+    the trousers is never seen, so cut the upper above ankle height."""
+    import bmesh
+    h = float(os.environ.get("SHOECUT", "0.105")) if h is None else h
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); fl = measure(rig)["floor"]
+    for o in rig.children_recursive:
+        if o.type == "MESH" and any(k in o.name.lower() for k in ("shoe", "sneaker")):
+            ev = o.evaluated_get(dg); em = ev.to_mesh(); Z = [(ev.matrix_world @ v.co).z for v in em.vertices]; ev.to_mesh_clear()
+            if len(Z) != len(o.data.vertices): continue
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+            kill = [v for v in bm.verts if Z[v.index] > fl + h * (1.0 if rig.name == "kid" else 1.45)]   # 1.25 opened a sock-like gap under his trouser hem (people r1)
+            bmesh.ops.delete(bm, geom=kill, context="VERTS"); bm.to_mesh(o.data); bm.free(); print("SHOECUT", o.name, len(kill))

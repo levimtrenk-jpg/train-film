@@ -35,20 +35,21 @@ def _mark(ob, rig):
     if kind == "pants":
         planes += [z1 - 0.035, z1 - 0.012, z0 + 0.035]                      # waistband top stitch + lower edge, hem stitch
     if kind == "top":
-        planes += [z0 + 0.018, z0 + 0.03]                                    # double-needle hem
+        pass   # hems, cuffs and neckline: stitched by distance from the cloth's own edge (below); a flat plane cut a wavy knit hem into jagged bits (people r1)
     if kind == "shoes":
         planes += [z0 + 0.024]                                               # sole / upper join
     tol = 0.0045
+    PIT = min([rig.pose.bones[b].head.z for b in ("upperarm_l", "upperarm_r") if b in rig.pose.bones] or [z1]) - 0.07   # side seams stop below the armpit (sheet r3: broken triangles under the sleeves)
     collar = set()
     if kind == "top":
-        bverts = [v.index for v in bm.verts if v.is_boundary and P[v.index].z > z1 - 0.12]
+        bverts = [v.index for v in bm.verts if v.is_boundary and (P[v.index].z > z1 - 0.12 or P[v.index].z < z0 + 0.03)]   # neckline + bottom hem only: interior asset edges (knit panels) gave stray marks over her chest (people r2)
         if bverts:
             from mathutils.kdtree import KDTree
             kd = KDTree(len(bverts))
             for i, vi in enumerate(bverts): kd.insert(P[vi], i)
             kd.balance()
             for v in bm.verts:
-                if P[v.index].z > z1 - 0.15:
+                if True:
                     _, _, dist = kd.find(P[v.index])
                     if 0.010 < dist < 0.018: collar.add(v.index)
     n = 0
@@ -60,7 +61,7 @@ def _mark(ob, rig):
         na, nb = N[e.verts[0].index], N[e.verts[1].index]
         if e.verts[0].index in collar and e.verts[1].index in collar: hit = True   # rib neckband stitch
         if kind in ("pants", "top"):   # side seams: where the surface faces straight sideways, running vertically
-            if abs(na.x) > 0.97 and abs(nb.x) > 0.97 and abs(a.z - b.z) > math.hypot(a.x - b.x, a.y - b.y) * 3 and (kind == "pants" or a.z > z0 + 0.04): hit = True
+            if abs(na.x) > 0.97 and abs(nb.x) > 0.97 and abs(a.z - b.z) > math.hypot(a.x - b.x, a.y - b.y) * 3 and (kind == "pants" or (z0 + 0.04 < min(a.z, b.z) and max(a.z, b.z) < PIT)): hit = True
         if kind == "pants":   # fly: a short J down the front centre; front scoop pockets; soft folds at the knee fronts
             fz = z1 - 0.035; hw = HW
             if abs(a.x - xc) < 0.006 and abs(b.x - xc) < 0.006 and fz - 0.32 * hw < a.z < fz and na.y < -0.6: hit = True
@@ -82,8 +83,34 @@ def _mark(ob, rig):
         at.data.foreach_set("value", vals)
     return n
 
+def flat_hem(ob, rig):
+    """her knit came to a point front and back with skin bands above the trousers (people r1): a straight hem that sits
+    on the hips. Clamp the rest-pose verts below the hem height up to it (same armature, so the posed hem follows)."""
+    pants = [o for o in rig.children_recursive if o.type == "MESH" and _kind(o.name) == "pants"]
+    if not pants: return
+    ptop = max((pants[0].matrix_world @ v.co).z for v in pants[0].data.vertices)   # rest-space top of the trousers
+    zh = ptop - float(os.environ.get("HEMDROP", "0.09"))
+    Mi = ob.matrix_world.inverted(); n = 0
+    for v in ob.data.vertices:
+        w = ob.matrix_world @ v.co
+        if w.z < zh: w.z = zh; v.co = Mi @ w; n += 1
+    print("FLATHEM", ob.name, n, round(zh, 3))
+
 def apply(scene):
     tot = {}
+    for rig in [o for o in bpy.data.objects if o.type == "ARMATURE" and not o.hide_render]:
+        for ob in rig.children_recursive:
+            if ob.type == "MESH" and "sweater" in ob.name.lower() and os.environ.get("FLATHEM", "1") == "1":
+                try: flat_hem(ob, rig)
+                except Exception as e: print("FLATHEM fail", e)
+    for ob in bpy.data.objects:   # her knit: the body poked through at the chest as a skin-coloured hexagon (people sheet r1)
+        if ob.type == "MESH" and _kind(ob.name) in ("top", "pants"):   # small holes in the asset mesh (the hexagon on her chest was a 6-sided hole)
+            bm = bmesh.new(); bm.from_mesh(ob.data)
+            r_ = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=10)
+            if r_["faces"]: print("HOLEFILL", ob.name, len(r_["faces"])); bm.to_mesh(ob.data)
+            bm.free()
+        if ob.type == "MESH" and "sweater" in ob.name.lower() and "inflate" not in ob.modifiers:
+            d = ob.modifiers.new("inflate", "DISPLACE"); d.strength = float(os.environ.get("KNITPUFF", "0.006")); d.mid_level = 0.0
     for rig in [o for o in bpy.data.objects if o.type == "ARMATURE" and not o.hide_render]:
         for ob in rig.children_recursive:
             if ob.type == "MESH" and not ob.hide_render and _kind(ob.name):
