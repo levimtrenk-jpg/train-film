@@ -1,0 +1,186 @@
+/home/runner/work/train-film/train-film/train/still_platform.py:227: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m and m.use_nodes:
+/home/runner/work/train-film/train-film/train/still_platform.py:233: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m and m.use_nodes:
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0400
+	importing to blender...Done in 0.4075
+
+HAIRPTS 1080000
+Info: Saved as "scene.blend"
+SAVEBLEND /home/claude/train/q_ci_b01
+00:00.301  blend            | Read blend: "/home/claude/train/q_ci_b01/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:542: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1119: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1125: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 68
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 424 faces 357
+ANIMEHAIR F [-0.28 -0.94  0.2 ] U [0.07 0.19 0.98] locks 145 verts 8678 R 0.094
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT him.male_casualsuit05
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 42
+NEARHEAD him.eyebrow001 MESH 0.146 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.159 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.213 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.087 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.089 ['SUBSURF']
+BROWS thinner him.eyebrow001 0.75
+SEAMS {'him.male_casualsuit05': 10211, 'him.shoes05': 162}
+FLAKECLEAR 0
+PRECHECK people pass
+SAVED anime
+00:00.301  blend            | Read blend: "/home/claude/train/q_ci_b01/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:542: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1119: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1125: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 68
+REFRAME chest him dist 2.4 size 1.44
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 424 faces 357
+ANIMEHAIR F [-0.28 -0.94  0.2 ] U [0.07 0.19 0.98] locks 145 verts 8678 R 0.094
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT him.male_casualsuit05
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 42
+NEARHEAD him.eyebrow001 MESH 0.146 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.159 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.213 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.209 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.087 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.089 ['SUBSURF']
+BROWS thinner him.eyebrow001 0.75
+SEAMS {'him.male_casualsuit05': 10211, 'him.shoes05': 162}
+FLAKECLEAR 0
+PRECHECK HANDOUT him l (forearm in frame, hand outside)
+PRECHECK people FAIL 1
+SAVED anime
