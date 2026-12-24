@@ -1,0 +1,1129 @@
+/home/runner/work/train-film/train-film/train/scene.py:441: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: continue
+/home/runner/work/train-film/train-film/train/scene.py:894: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m.name.endswith(".body") and m.use_nodes:
+/home/runner/work/train-film/train-film/train/scene.py:916: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if _m.name.startswith("fluoro_diffuser") and _m.use_nodes:
+00:22.845  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:22.845  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:22.847  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.382  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.382  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.386  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.477  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.477  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.481  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.562  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.562  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.566  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.642  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.643  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.646  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.715  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.715  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.718  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.794  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.794  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.797  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.867  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.867  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.870  depsgraph        | WARNING Detected 2 dependency cycles
+00:23.934  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:23.934  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:23.937  depsgraph        | WARNING Detected 2 dependency cycles
+00:24.005  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:24.005  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:24.008  depsgraph        | WARNING Detected 2 dependency cycles
+00:24.075  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:24.075  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:24.078  depsgraph        | WARNING Detected 2 dependency cycles
+00:24.145  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:24.145  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:24.147  depsgraph        | WARNING Detected 2 dependency cycles
+00:24.212  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) depends on
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Cloth Collision'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            |   OBher.toigo_wool_pants/MODIFIER(gsmooth) via 'modifier stack order'
+                            |   OBher.toigo_wool_pants/MODIFIER(gcloth) via 'Modifier'
+                            | 
+00:24.212  depsgraph        | WARNING Dependency cycle detected:
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() depends on
+                            |   OBher.toigo_wool_pants/POINT_CACHE_RESET() via 'Point Cache -> Geometry'
+                            |   OBher.toigo_fisherman_sweater/GEOMETRY_EVAL() via 'Point Cache'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(collide) via 'modifier stack order'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gsmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(gcloth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(Subdivision) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(cloth_thick) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(CorrSmooth) via 'Modifier'
+                            |   OBher.toigo_fisherman_sweater/MODIFIER(hem_over_pants) via 'Modifier'
+                            |   OBher.toigo_wool_pants/GEOMETRY_EVAL() via 'Shrinkwrap Modifier'
+                            | 
+00:24.215  depsgraph        | WARNING Detected 2 dependency cycles
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0566
+	importing to blender...Done in 0.6671
+
+	parsing bvh '/home/claude/b3d/humans/mocap/13_01.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0854
+	importing to blender...Done in 0.7081
+
+HEM her.toigo_fisherman_sweater 0.8384884595870972 1.3716877698898315
+HAIRSTRANDS her.ponytail01.strands CURVES
+HAIRSTRANDS him.hair_strands CURVES
+HERSCALP scale 0.57492554411178
+HERSCALP painted 197
+CHESTTUCK verts 91
+finish_all: matte pass on 55 shaders
+BAG seat z 0.47086324882507324 seat-1_0_9
+CLIP him middle_03_l vs him.male_casualsuit05 depth 0.001
+CLIP him index_03_l vs him.male_casualsuit05 depth 0.005
+CLIP him thumb_03_l vs him.male_casualsuit05 depth 0.000
+CLIP him middle_03_r vs him.male_casualsuit05 depth 0.002
+CLIP him index_03_r vs him.male_casualsuit05 depth 0.007
+CLIP him thumb_03_r vs him.male_casualsuit05 depth 0.002
+CLIPCHECK FAIL 6
+ARMANGLE him l elbow_bend=62 wrist=8
+ARMANGLE him r elbow_bend=67 wrist=6
+PRECHECK FAIL face_hair.py changed from the approved face/hair (set LOCKOK=1 only on purpose)
+PRECHECK FAIL face_hair.py is not the hair look the director approved (golden hash)
+PRECHECK WARN him has no dark scalp layer
+PRECHECK FAIL 2 (1 warnings)
+Info: Saved as "scene.blend"
+SAVEBLEND /home/claude/train/q_ci_b13
+00:00.311  blend            | Read blend: "/home/claude/train/q_ci_b13/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:542: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1119: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1125: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Error: strokes set empty
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 67
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 417 faces 343
+ANIMEHAIR F [ 0.42 -0.91  0.05] U [-0.07  0.02  1.  ] locks 145 verts 8664 R 0.094
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+FOLDSOFT him.male_casualsuit05
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+STYLED 60
+NEARHEAD him.body MESH 0.629 ['ARMATURE', 'COLLISION', 'MASK', 'MASK']
+NEARHEAD him.eyebrow001 MESH 0.145 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.16 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.211 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.207 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.084 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.091 ['SUBSURF']
+BROWS thinner him.eyebrow001 0.75
+FLATHEM her.toigo_fisherman_sweater 323 0.902
+HOLEFILL her.toigo_fisherman_sweater 1
+SEAMS {'him.male_casualsuit05': 10139, 'him.shoes05': 98}
+FLAKECLEAR 0
+FACEKEYS her.body
+FACEKEYS her.eyebrow009
+FACEKEYS her.eyelashes02
+PRECHECK people pass
+SAVED anime
