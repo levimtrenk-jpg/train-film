@@ -27,4 +27,10 @@ if len(sys.argv) > 4 and os.path.exists(sys.argv[4]):   # a middle layer (weddin
     m = (g[..., 3] > 128).astype(np.uint8); k = max(1, int(round(fg.shape[1] / 900)))
     e = cv2.dilate(m, np.ones((2 * k + 1, 2 * k + 1), np.uint8)) - cv2.erode(m, np.ones((3, 3), np.uint8)); p[e > 0] = (30, 26, 51)
 a = fg[..., 3:4].astype(np.float32) / 255; out = fg[..., :3].astype(np.float32) * a + p * (1 - a)
+if os.environ.get("GRADE", "1") == "1":   # the director Dec 24 03:25: warmer colours everywhere. A gentle global warm grade
+    # (refs: Shinkai / Hosoda night and dusk frames keep a warm cast in the mid-tones, cool only in deep shadow)
+    lum = out.mean(2, keepdims=True) / 255.0; mid = np.clip(1 - np.abs(lum - 0.55) * 1.8, 0, 1)
+    out = out * (1 + mid * (np.array([-0.05, 0.0, 0.06]) * float(os.environ.get("WARM", "1.0"))))
+    hsv_ = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); hsv_[..., 1] = np.clip(hsv_[..., 1] * 1.06, 0, 255)
+    out = cv2.cvtColor(hsv_.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32)
 cv2.imwrite(out_p, np.clip(out, 0, 255).astype(np.uint8)); print("PAINTBG ok", out_p)

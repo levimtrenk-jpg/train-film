@@ -155,7 +155,9 @@ def cel(m, col, hair=False, skin=False):
     b = np.clip(np.array(col) * np.array((1.06, 0.98, 0.9)), 0, 1); shade = b * np.array((0.62, 0.5, 0.78))   # warm base, violet-blue shadow (refs: coloured shadows, never grey)
     cr.elements[0].position = 0.0; cr.elements[0].color = (*shade, 1)
     cr.elements[1].position = float(os.environ.get("SKINSHADOW", "0.32")) if skin else 0.52; cr.elements[1].color = (*b, 1)   # faces mostly lit (anime faces: little shadow, no half-face split)
-    lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)   # polish: orange sunset light inside the carriage
+    lit = np.clip(b * np.array((1.22, 1.0, 0.78)) + np.array((0.08, 0.03, 0.0)), 0, 1)
+    if float(np.dot(b, (0.3, 0.59, 0.11))) < 0.12 and b[2] > b[0]:   # dark cool cloth (his navy suit): the orange lit band turned it brown (r41 07b-d). Keep the hue, lift it
+        lit = np.clip(b * np.array((1.35, 1.3, 1.22)) + np.array((0.03, 0.02, 0.02)), 0, 1)   # polish: orange sunset light inside the carriage
     e = cr.elements.new(0.8); e.color = (*lit, 1)
     if not skin and not hair and os.environ.get("CLOTHBAND", "1") == "1":   # r27 (the director 19:27: folds and small wrinkles): a second shadow tone so cloth folds read as shapes, not one flat colour
         e2 = cr.elements.new(0.44); e2.color = (*np.clip(shade * 0.55 + b * 0.45, 0, 1), 1)

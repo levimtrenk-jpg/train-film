@@ -85,7 +85,8 @@ if MODE == "steps":
         T = pw + (pt - pw) * 0.9 - toward * 0.035 + Vector((0, -0.025, 0))
         arm_to(kid, ksd, T, ks + toward * 0.1 + Vector((0, 0.3, -0.3)), frac=0.97)
         fr = "l" if psd == "r" else "r"
-        th = bw(par, "thigh_" + fr); arm_to(par, fr, th + (th - bw(par, "pelvis")).normalized() * 0.13 + Vector((0, 0, -0.10)), ps + Vector((0, 0.5, -0.4)), frac=0.95)
+        th = bw(par, "thigh_" + fr); o_ = (th - bw(par, "pelvis")); o_.z = 0; o_.normalize()
+        arm_to(par, fr, th + o_ * 0.10 + Vector((0, 0, -0.04)), ps + o_ * 0.3 + Vector((0, 0.5, -0.2)), frac=0.97)   # free arm hangs (0.13 / -0.10 put the hand on her hip, r41)
         print("WALKHANDS", par.name, psd, "kid", ksd, tuple(round(c, 3) for c in T))
     look(him, kh + Vector((0.0, -0.6, 0.15))); look(her, kh + Vector((0.0, -0.6, 0.15)))   # both smile down at her, faces open to the lens (no eyes-shut look)
 else:
@@ -95,17 +96,17 @@ else:
     bpy.context.view_layer.update()
     tube("pencil", [tuple(bw(him, "hand_l", tail=True)), tuple(mk)], 0.0035, flat("pencil", (0.85, 0.65, 0.12), rough=0.5), res=6)
     look(him, mk); look(her, kh + Vector((0, 0, 0.1)))
+    girl.relax_arms(kid, 0.13)   # r41: the clip left her hands clasped over her lap
     # mum stands relaxed, arms hanging naturally (the stand clip left her hands clasped on her belly, r2 09a)
-    for s_, sx in (("l", 1), ("r", -1)):
-        th = bw(her, "thigh_" + s_); arm_to(her, s_, th + (th - bw(her, "pelvis")).normalized() * 0.13 + Vector((0, 0, -0.10)), bw(her, "spine_02") + Vector((0, 0.5, -0.4)), frac=0.95)   # 0.82 pulled the hands in front of her belly (r9 09a)
+    girl.relax_arms(her, 0.10)   # the shared relaxed arms (r41: her hand sat on her hip)
 mid = (bw(him, "head") + bw(her, "head") + bw(kid, "head")) / 3
 
 # ---------- morning light: low warm sun from a window on the right, soft fill ----------
 light("SUN", "sun", (0, 0, 10), float(os.environ.get("SUN", "1.4")), (1.0, 0.8, 0.6), size=2.0,
       rot=(math.radians(68), 0, math.radians(float(os.environ.get("SUNZ", "60")))))
 light("AREA", "fill", mid + Vector((-0.6, -2.2, 0.4)), float(os.environ.get("FILL", "25")), (1.0, 0.9, 0.8), size=2.0, look=tuple(mid))
-c0 = Vector(tuple(float(v) for v in os.environ.get("CAM", "0.3,-2.9,1.25" if MODE == "steps" else "0.55,-2.6,1.05").split(",")))
-aim = Vector(tuple(float(v) for v in os.environ.get("AIM", "0.0,0.0,1.0" if MODE == "steps" else "0.85,0.1,1.0").split(",")))
+c0 = Vector(tuple(float(v) for v in os.environ.get("CAM", "0.25,-3.4,1.05" if MODE == "steps" else "0.55,-2.6,1.05").split(",")))
+aim = Vector(tuple(float(v) for v in os.environ.get("AIM", "0.0,0.0,0.82" if MODE == "steps" else "0.85,0.1,1.0").split(",")))
 if MODE == "steps" and os.environ.get("KIDLOOKCAM", "0") == "1":   # r20 (his rule: no face-hiding angles): the toddler turns her face toward us
     look(kid, c0.lerp(bw(kid, "head"), float(os.environ.get("KIDLOOKMIX", "0.35"))))
 cam, cd = camera(tuple(c0), tuple(aim), lens=float(os.environ.get("LENS", "32")), fstop=2.8, focus=(mid - c0).length)
