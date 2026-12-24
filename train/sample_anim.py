@@ -265,6 +265,30 @@ def _key_eyes(rn, frames_targets, lead=6):
     print("EYES track", rn, len(eb))
 
 
+def _breathe(rn, period=4.2, deg=1.2, phase=0.0):
+    """alive bodies: a slow breath (chest lifts ~1 deg on spine_02/03, ~4 s cycle) and a tiny finger drift."""
+    rig = bpy.data.objects.get(rn)
+    if rig is None: return
+    pbs = [rig.pose.bones[b] for b in ("spine_02", "spine_03") if b in rig.pose.bones]
+    fins = [rig.pose.bones[b] for b in rig.pose.bones.keys() if b.startswith(("index_01", "middle_01", "ring_01", "pinky_01"))]
+    base = {pb.name: pb.rotation_quaternion.copy() if pb.rotation_mode == "QUATERNION" else pb.rotation_euler.copy() for pb in pbs + fins}
+    for f in range(1, 241, 6):
+        a = math.sin(2 * math.pi * (f / FPS) / period + phase)
+        for pb in pbs:
+            if pb.rotation_mode == "QUATERNION":
+                pb.rotation_quaternion = base[pb.name] @ Matrix.Rotation(math.radians(deg * 0.5 * a), 4, "X").to_quaternion(); pb.keyframe_insert("rotation_quaternion", frame=f)
+            else:
+                e = base[pb.name].copy(); e.x += math.radians(deg * 0.5 * a); pb.rotation_euler = e; pb.keyframe_insert("rotation_euler", frame=f)
+        b2 = math.sin(2 * math.pi * (f / FPS) / 5.3 + phase * 2)
+        for k, pb in enumerate(fins):
+            if pb.rotation_mode != "XYZ": continue
+            e = base[pb.name].copy(); e.x += math.radians(1.5 * b2 * (1 if k % 2 else -1)); pb.rotation_euler = e; pb.keyframe_insert("rotation_euler", frame=f)
+    for pb in pbs + fins:
+        if pb.rotation_mode == "QUATERNION": pb.rotation_quaternion = base[pb.name]
+        else: pb.rotation_euler = base[pb.name]
+    _ease(rig); print("BREATHE", rn, len(pbs), len(fins))
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
@@ -308,6 +332,7 @@ def setup(sc):
     _shape(hb0, "browInnerUp", [(1, 0.4), (70, 0.4), (110, 0.15), (240, 0.15)])            # soft, absorbed
     for nm in ("mouthFrownLeft", "mouthFrownRight", "mouthPressLeft", "mouthPressRight"): _shape(hb0, nm, [(1, 0), (240, 0)])
     for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.35), (70, 0.35), (92, 0), (240, 0)])   # lids follow the eyes (0.6 read as a frown, v2)
+    if os.environ.get("BREATHE", "1") == "1": _breathe("her", 4.2, 1.2, 0.0); _breathe("him", 4.6, 1.4, 1.7)
     _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
     _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
     hb = bpy.data.objects.get("her.body")

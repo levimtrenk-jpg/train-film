@@ -58,7 +58,7 @@ for o in him.children_recursive:
     if "casualsuit" in o.name: recolor(o, (0.16, 0.2, 0.26))
 # the daughter: ONE fixed model in every still (girl.py spec: age 8, 1.28 m, 6 heads; the director Dec 24 00:12)
 import girl
-kid_loc = (-0.02, -0.12, 0.0) if MODE == "steps" else (FX + 0.045, FY - 0.11, 0.0)
+kid_loc = (-0.02, float(os.environ.get("KIDY", "0.0")), 0.0) if MODE == "steps" else (FX + 0.045, FY - 0.11, 0.0)
 kid = girl.make(loc=kid_loc, yaw=math.radians(0))
 bpy.context.view_layer.update()
 for rig in (him, her):
@@ -78,7 +78,7 @@ if MODE == "steps":
         psh = bw(par, "upperarm_" + psd)
         # refs (parent and child walking hand in hand, side-by-side photos): the adult arm hangs almost straight, a little out
         # toward the child; the child reaches up and her hand closes round the adult's fingers
-        PW = psh + toward * float(os.environ.get("PWOUT", "0.16")) + Vector((0, -0.08, -0.50))   # r53: further out toward her and a little forward, so the joined hands sit in front of his leg (08b showed her arm ending behind it)
+        PW = psh + toward * float(os.environ.get("PWOUT", "0.16")) + Vector((0, -0.12, -0.50 - (0.10 if par is him else 0.0)))   # r55: his hand hid behind her (precheck HANDHIDDEN him l behind kid.body) and sat high (0.96 m: her arm went horizontal); r53: further out toward her and a little forward, so the joined hands sit in front of his leg (08b showed her arm ending behind it)
         arm_to(par, psd, PW, ps + Vector((0, 0.4, -0.6)), frac=0.97)
         bpy.context.view_layer.update()
         pw = bw(par, "hand_" + psd); pt = bw(par, "hand_" + psd, tail=True)

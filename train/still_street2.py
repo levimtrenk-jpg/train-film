@@ -23,7 +23,7 @@ bpy.context.view_layer.update()
 l = light("POINT", "lamp_light", (LX, LY + 0.0, 3.55), float(os.environ.get("LAMP", "180")), (1.0, 0.68, 0.38), size=0.12)
 # falling snow: small soft flakes in the air (defocused by the lens)
 M_FLAKE = flat("flake", (0.95, 0.95, 1.0), rough=0.6)
-for i in range(1600):
+for i in range(int(os.environ.get("SNOWN", "1600"))):   # 0 under a station roof (coord. r55: snow falling inside a hall)
     sphere("flake%d" % i, random.uniform(0.003, 0.007), (random.uniform(-4, 4), random.uniform(-4, 3), random.uniform(0.1, 4.5)), mat=M_FLAKE, sub=1)
 
 # ---------- the couple, slow waltz hold ----------
