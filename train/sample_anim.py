@@ -1,0 +1,108 @@
+"""10 s sample animation laid onto a built still (story-v3 dream language: the camera starts to move, slow dolly; life in the faces).
+Shot 04: they sit side by side on the train. Beats (24 fps, 240 frames):
+  1-70    she reads (head down to her book), he glances at her; slow dolly in all along
+  70-96   she lifts her head and turns to him
+  96-240  they hold the look; she smiles a little (sculpted smile eases in), blinks, his small nod
+Head aims are computed from the eyes, so no axis guessing (sign-safe)."""
+import bpy, os, math
+from mathutils import Vector, Matrix
+
+FPS = 24
+
+
+def _eyes(rn):
+    e = [o for o in bpy.data.objects if o.name.startswith(rn + "_eyeball")]
+    if len(e) < 2: return None
+    return (e[0].matrix_world.translation + e[1].matrix_world.translation) / 2
+
+
+def _aim(rig, bone, target, amount=1.0):
+    """rotate `bone` (pose) so the eye line points toward target; returns nothing, sets pb.matrix."""
+    bpy.context.view_layer.update()
+    pb = rig.pose.bones[bone]; ec = _eyes(rig.name)
+    if ec is None: return
+    piv = rig.matrix_world @ pb.head
+    cur = (ec - piv).normalized(); want = (Vector(target) - piv).normalized()
+    q = cur.rotation_difference(want)
+    q = Matrix.Identity(3).to_quaternion().slerp(q, amount)
+    Mi = rig.matrix_world.inverted(); R = (Mi.to_3x3() @ q.to_matrix() @ rig.matrix_world.to_3x3()).to_4x4()
+    h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ pb.matrix
+
+
+def _key_head(rig, frames_targets, bone="head", amount=0.8):
+    pb = rig.pose.bones[bone]; pb.rotation_mode = "QUATERNION"
+    base = pb.rotation_quaternion.copy()
+    for fr, tgt in frames_targets:
+        pb.rotation_quaternion = base; bpy.context.view_layer.update()
+        if tgt is not None: _aim(rig, bone, tgt, amount)
+        pb.keyframe_insert("rotation_quaternion", frame=fr)
+    pb.rotation_quaternion = base
+
+
+def _ease(action_owner):
+    ad = action_owner.animation_data
+    if not ad or not ad.action: return
+    for fc in getattr(ad.action, "fcurves", []):
+        for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.easing = "AUTO"
+
+
+def _blinks(body, frames):
+    kb = body.data.shape_keys.key_blocks if body and body.data.shape_keys else None
+    if not kb: return
+    for nm in ("eyeBlinkLeft", "eyeBlinkRight"):
+        if nm not in kb: continue
+        k = kb[nm]; v0 = k.value
+        for f in frames:   # a real blink: ~4 frames closing, ~5 opening (refs: 100-150 ms down, a little slower up)
+            for df, v in ((-1, v0), (2, 1.0), (3, 1.0), (7, v0)):
+                k.value = v; k.keyframe_insert("value", frame=f + df)
+        k.value = v0
+
+
+def _hair_follow_head():
+    """the anime hair masses are baked meshes parented to the rig object, so a head turn left the hair behind. For a moving
+    shot every hair piece (mass, locks, scalp cap, tails, ties) rides on the head bone, world placement kept."""
+    bpy.context.view_layer.update(); n = 0
+    for o in list(bpy.data.objects):
+        nm = o.name
+        rn = "her" if nm.startswith("her") else "him" if nm.startswith("him") else "kid" if nm.startswith("kid") else None
+        if rn is None or o.type not in ("MESH", "CURVES"): continue
+        if not any(k in nm.lower() for k in ("_mass", "_locks", "toddler_hair", "pony", "pig", "tie", "bang", "hair")): continue
+        rig = bpy.data.objects.get(rn)
+        if rig is None or "head" not in rig.pose.bones or o.parent_type == "BONE": continue
+        if any(m.type == "ARMATURE" for m in getattr(o, "modifiers", [])): continue   # skinned meshes already follow the bones
+        if o.type == "CURVES": continue   # strand hair is hidden in anime and follows the scalp itself
+        mw = o.matrix_world.copy(); o.parent = rig; o.parent_type = "BONE"; o.parent_bone = "head"
+        bpy.context.view_layer.update(); o.matrix_world = mw; n += 1
+    print("HAIRFOLLOW", n)
+
+
+def setup(sc):
+    sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
+    sc.frame_set(1); _hair_follow_head()
+    cam = sc.camera
+    him = bpy.data.objects.get("him"); her = bpy.data.objects.get("her")
+    # camera: slow dolly in (~6 % closer) with a tiny drift, eased
+    p0 = cam.location.copy(); fw = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(); side = (cam.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+    d = float(os.environ.get("DOLLY", "0.22"))
+    for f, t in ((1, 0.0), (240, 1.0)):
+        cam.location = p0 + fw * d * t + side * 0.04 * t; cam.keyframe_insert("location", frame=f)
+    cam.location = p0
+    _ease(cam)
+    if her and him:
+        hh = _eyes("him"); bk = her.matrix_world @ her.pose.bones["hand_l"].head
+        her_look_book = bk + Vector((0, 0, 0.02))
+        _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hh), (240, hh)], amount=0.85)
+        sh = _eyes("her")
+        _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.04))), (176, sh), (240, sh)], amount=0.6)   # a small nod
+        _ease(her); _ease(him)
+    _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
+    _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
+    hb = bpy.data.objects.get("her.body")
+    if hb and hb.data.shape_keys:
+        kb = hb.data.shape_keys.key_blocks
+        for nm in ("mouthSmileLeft", "mouthSmileRight"):
+            if nm in kb:
+                k = kb[nm]; v0 = k.value
+                for f, v in ((1, v0), (100, v0), (140, max(v0, 0.45)), (240, max(v0, 0.45))):
+                    k.value = v; k.keyframe_insert("value", frame=f)
+    print("SAMPLE setup: dolly", d, "frames", sc.frame_start, sc.frame_end)

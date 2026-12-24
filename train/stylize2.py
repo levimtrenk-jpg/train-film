@@ -1230,26 +1230,45 @@ try:
     _kb9 = bpy.data.objects.get("kid.body")
     if _kb9: print("PRERENDER kid keys", [(k.name, round(k.value, 2)) for k in _kb9.data.shape_keys.key_blocks if k.name in ("eyeBlinkLeft", "smile_sculpt", "eyeWideLeft")], "show_only", _kb9.show_only_shape_key, "hide", _kb9.hide_render)
 except Exception as _e: print("PRERENDER", _e)
-bpy.ops.render.render(write_still=False)
-try: sc.render.image_settings.media_type = "IMAGE"
-except Exception: pass
-sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
-if PAINT: sc.render.image_settings.color_mode = "RGBA"
-bpy.data.images["Render Result"].save_render(os.path.join(OUT, OUTNAME + ".png"), scene=sc)
-if PAINT:
-    fgp = os.path.join(OUT, OUTNAME + "_fg.png"); os.replace(os.path.join(OUT, OUTNAME + ".png"), fgp)
-    sc.world = bpy.data.worlds["world_hdri_keep"]; sc.render.film_transparent = False; sc.render.use_freestyle = False; sc.cycles.samples = 4
-    for o in bpy.data.objects:
-        if o.type in ("MESH", "CURVES", "LIGHT"): o.hide_render = True
-    bpy.ops.render.render(write_still=False); sc.render.image_settings.color_mode = "RGB"
-    bgp = os.path.join(OUT, OUTNAME + "_bg.png"); bpy.data.images["Render Result"].save_render(bgp, scene=sc)
-    import subprocess; subprocess.run([sys.executable if not sys.executable.endswith("blender") else "python3", "/home/claude/train/post/paint_bg.py", fgp, bgp, os.path.join(OUT, OUTNAME + ".png")] + ([GSTP] if (GSTP and os.environ.get("GSTBEHIND") == "1") else []), check=False)
-    if GSTP and os.environ.get("GSTBEHIND") != "1":
-        import cv2 as _cv
-        _o = _cv.imread(os.path.join(OUT, OUTNAME + ".png")); _g = _cv.imread(GSTP, _cv.IMREAD_UNCHANGED)
-        _a = _g[..., 3:4].astype(np.float32) / 255; _o = (_g[..., :3] * _a + _o * (1 - _a)).astype(np.uint8)
-        _m = (_g[..., 3] > 128).astype(np.uint8); _k = max(1, int(round(W / 900)))
-        _edge = _cv.dilate(_m, np.ones((2 * _k + 1, 2 * _k + 1), np.uint8)) - _cv.erode(_m, np.ones((3, 3), np.uint8))
-        _o[_edge > 0] = (30, 26, 51)   # BGR of the anime line colour
-        _cv.imwrite(os.path.join(OUT, OUTNAME + ".png"), _o); print("SPLITGST composited")
+def _render_one(OUTNAME):
+    bpy.ops.render.render(write_still=False)
+    try: sc.render.image_settings.media_type = "IMAGE"
+    except Exception: pass
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
+    if PAINT: sc.render.image_settings.color_mode = "RGBA"
+    bpy.data.images["Render Result"].save_render(os.path.join(OUT, OUTNAME + ".png"), scene=sc)
+    if PAINT:
+        _st = {o.name: o.hide_render for o in bpy.data.objects}; _wd = sc.world; _ft = sc.render.film_transparent; _fs = sc.render.use_freestyle; _sm = sc.cycles.samples
+        fgp = os.path.join(OUT, OUTNAME + "_fg.png"); os.replace(os.path.join(OUT, OUTNAME + ".png"), fgp)
+        sc.world = bpy.data.worlds["world_hdri_keep"]; sc.render.film_transparent = False; sc.render.use_freestyle = False; sc.cycles.samples = 4
+        for o in bpy.data.objects:
+            if o.type in ("MESH", "CURVES", "LIGHT"): o.hide_render = True
+        bpy.ops.render.render(write_still=False); sc.render.image_settings.color_mode = "RGB"
+        bgp = os.path.join(OUT, OUTNAME + "_bg.png"); bpy.data.images["Render Result"].save_render(bgp, scene=sc)
+        import subprocess; subprocess.run([sys.executable if not sys.executable.endswith("blender") else "python3", "/home/claude/train/post/paint_bg.py", fgp, bgp, os.path.join(OUT, OUTNAME + ".png")] + ([GSTP] if (GSTP and os.environ.get("GSTBEHIND") == "1") else []), check=False)
+        if GSTP and os.environ.get("GSTBEHIND") != "1":
+            import cv2 as _cv
+            _o = _cv.imread(os.path.join(OUT, OUTNAME + ".png")); _g = _cv.imread(GSTP, _cv.IMREAD_UNCHANGED)
+            _a = _g[..., 3:4].astype(np.float32) / 255; _o = (_g[..., :3] * _a + _o * (1 - _a)).astype(np.uint8)
+            _m = (_g[..., 3] > 128).astype(np.uint8); _k = max(1, int(round(W / 900)))
+            _edge = _cv.dilate(_m, np.ones((2 * _k + 1, 2 * _k + 1), np.uint8)) - _cv.erode(_m, np.ones((3, 3), np.uint8))
+            _o[_edge > 0] = (30, 26, 51)   # BGR of the anime line colour
+            _cv.imwrite(os.path.join(OUT, OUTNAME + ".png"), _o); print("SPLITGST composited")
+
+    if PAINT:   # restore for the next frame (animation)
+        for _n, _h in _st.items():
+            if _n in bpy.data.objects: bpy.data.objects[_n].hide_render = _h
+        sc.world = _wd; sc.render.film_transparent = _ft; sc.render.use_freestyle = _fs; sc.cycles.samples = _sm
+        try: sc.render.image_settings.color_mode = "RGBA"
+        except Exception: pass
+
+if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v3: slow dolly, life in the faces, train lights sliding past)
+    import sample_anim; sample_anim.setup(sc)
+_FR = os.environ.get("FRAMES")
+if _FR:
+    _a, _b = [int(x) for x in _FR.split("-")]
+    for _f in range(_a, _b + 1):
+        sc.frame_set(_f); _render_one(OUTNAME + "_%04d" % _f); print("FRAME", _f)
+else:
+    _render_one(OUTNAME)
 print("SAVED", LOOK)
