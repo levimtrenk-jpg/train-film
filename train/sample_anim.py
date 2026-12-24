@@ -137,6 +137,112 @@ def _shape(body, name, keys):
         for fr, v in keys: k.value = v; k.keyframe_insert("value", frame=fr)
 
 
+def _emis(name, col):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); e = nt.nodes.new("ShaderNodeEmission")
+    e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = 1.0; nt.links.new(e.outputs[0], o.inputs[0]); return m
+
+
+def _passing_scenery(speed=9.0):
+    """coord. review v2: nothing moved outside the window, so the train did not feel like it was moving. Dusk silhouettes in
+    three depths (poles 7 m, trees ~20 m, hills ~80 m) on one carrier that slides along the track at train speed: the
+    parallax (near fast, far slow) comes from the distance itself."""
+    import random
+    rnd = random.Random(11)
+    # the windows are opaque screen-space sky gradients: hide the glass and hang the same sky on a far backdrop, so the
+    # silhouettes sit between the carriage and the sky
+    gl = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("glass") and not o.hide_render]
+    skym = gl[0].active_material if gl else None
+    for o in gl: o.hide_render = True
+    if skym is not None:
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -160, 40), rotation=(math.radians(90), 0, 0)); bd = bpy.context.active_object
+        bd.name = "sky_backdrop"; bd.scale = (900, 300, 1); bd.data.materials.append(skym)
+    car = bpy.data.objects.new("scenery_carrier", None); bpy.context.scene.collection.objects.link(car)
+    mp = _emis("scn_pole", (0.16, 0.11, 0.2)); mt = _emis("scn_tree", (0.2, 0.14, 0.27)); mh = _emis("scn_hill", (0.4, 0.27, 0.42))
+    def add(o, m):
+        o.data.materials.append(m); o.parent = car
+    x = -120.0
+    while x < 25:
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.11, depth=7.5, location=(x, -7.0, 3.6), vertices=10); add(bpy.context.active_object, mp)
+        x += 9.0
+    x = -140.0
+    while x < 40:
+        y = rnd.uniform(-26, -17); r = rnd.uniform(1.4, 2.6)
+        bpy.ops.mesh.primitive_ico_sphere_add(radius=r, subdivisions=2, location=(x, y, rnd.uniform(1.6, 2.8) + r * 0.5)); o = bpy.context.active_object
+        o.scale = (1.0, 1.0, rnd.uniform(1.1, 1.5)); add(o, mt)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.18, depth=2.5, location=(x, y, 1.2), vertices=8); add(bpy.context.active_object, mt)
+        x += rnd.uniform(3.0, 6.5)
+    x = -260.0
+    while x < 120:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x, -85, -6)); o = bpy.context.active_object
+        o.scale = (rnd.uniform(22, 40), 10, rnd.uniform(9, 15)); add(o, mh); x += rnd.uniform(25, 45)
+    dist = speed * 240 / FPS
+    car.location = (0, 0, 0); car.keyframe_insert("location", frame=1)
+    car.location = (dist, 0, 0); car.keyframe_insert("location", frame=240)
+    ad = car.animation_data
+    for fc in getattr(ad.action, "fcurves", []) if ad and ad.action else []:
+        for k in fc.keyframe_points: k.interpolation = "LINEAR"
+    try:   # Blender 5 layered actions: set linear through the channelbag
+        for lay in ad.action.layers:
+            for st in lay.strips:
+                for cb in st.channelbags:
+                    for fc in cb.fcurves:
+                        for k in fc.keyframe_points: k.interpolation = "LINEAR"
+    except Exception: pass
+    car.location = (0, 0, 0); print("SCENERY", len(car.children))
+
+
+def _linear(idblock):
+    ad = idblock.animation_data
+    if not (ad and ad.action): return
+    fcs = list(getattr(ad.action, "fcurves", []) or [])
+    try:
+        for lay in ad.action.layers:
+            for st in lay.strips:
+                for cb in st.channelbags: fcs += list(cb.fcurves)
+    except Exception: pass
+    for fc in fcs:
+        for k in fc.keyframe_points: k.interpolation = "LINEAR"
+
+
+def _window_landscape():
+    """passing landscape painted INTO the window sky (the windows are screen-space gradients, opaque): hills, a tree line
+    and catenary poles as silhouettes that slide across at three speeds (far slow, near fast) -> the train moves."""
+    gl = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("glass") and not o.hide_render and o.active_material]
+    if not gl: return
+    m = gl[0].active_material; nt = m.node_tree; N = nt.nodes; L = nt.links
+    em = next((n for n in N if n.type == "EMISSION"), None); sep = next((n for n in N if n.type == "SEPXYZ"), None)
+    if em is None or sep is None or not em.inputs[0].is_linked: return
+    sky = em.inputs[0].links[0].from_socket
+    tv = N.new("ShaderNodeValue"); tv.name = "scn_t"
+    tv.outputs[0].default_value = 0.0; tv.outputs[0].keyframe_insert("default_value", frame=1)
+    tv.outputs[0].default_value = 1.0; tv.outputs[0].keyframe_insert("default_value", frame=240)
+    def math_(op, a, b=None):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L.new(v, n.inputs[i])
+        return n.outputs[0]
+    X = sep.outputs["X"]; Y = sep.outputs["Y"]; T = tv.outputs[0]
+    def layer(xs, speed, nscale, base, amp):
+        u = math_("ADD", math_("MULTIPLY", X, xs), math_("MULTIPLY", T, speed))
+        cv = N.new("ShaderNodeCombineXYZ"); L.new(u, cv.inputs[0])
+        nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = nscale; L.new(cv.outputs[0], nz.inputs["Vector"])
+        h = math_("ADD", math_("MULTIPLY", nz.outputs["Fac"], amp), base - amp * 0.5)
+        return math_("LESS_THAN", Y, h)
+    hills = layer(1.2, 0.8, 1.6, float(os.environ.get("HILLH", "0.66")), 0.09)
+    trees = layer(4.0, 5.0, 2.4, float(os.environ.get("TREEH", "0.675")), 0.08)
+    pu = math_("FRACT", math_("ADD", math_("MULTIPLY", X, 2.6), math_("MULTIPLY", T, 26.0)))
+    poles = math_("MULTIPLY", math_("LESS_THAN", pu, 0.022), math_("LESS_THAN", Y, 0.93))
+    col = sky
+    for mask, c in ((hills, (0.42, 0.27, 0.45)), (trees, (0.22, 0.14, 0.28)), (poles, (0.12, 0.08, 0.15))):
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(mask, mx.inputs["Factor"]); L.new(col, mx.inputs[6])
+        mx.inputs[7].default_value = (*c, 1); col = mx.outputs[2]
+    L.new(col, em.inputs[0]); _linear(nt); print("WINDOWSCAPE on", m.name, len(gl))
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
@@ -151,10 +257,15 @@ def setup(sc):
     # camera: slow dolly in (~6 % closer) with a tiny drift, eased
     p0 = cam.location.copy(); fw = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(); side = (cam.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
     d = float(os.environ.get("DOLLY", "0.22"))
-    for f, t in ((1, 0.0), (240, 1.0)):
-        cam.location = p0 + fw * d * t + side * 0.04 * t; cam.keyframe_insert("location", frame=f)
+    import random
+    rs = random.Random(5); shake = float(os.environ.get("SHAKE", "0.0025"))   # the carriage hums on the rails: a tiny vertical tremble
+    for f in list(range(1, 241, 3)) + [240]:
+        t = (f - 1) / 239.0; e = t * t * (3 - 2 * t)
+        cam.location = p0 + fw * d * e + side * 0.04 * e + Vector((0, 0, shake * (math.sin(f * 0.9) * 0.6 + rs.uniform(-0.4, 0.4))))
+        cam.keyframe_insert("location", frame=f)
     cam.location = p0
-    _ease(cam)
+    if os.environ.get("SCENERY", "0") == "1": _passing_scenery()
+    if os.environ.get("WINSCAPE", "1") == "1": _window_landscape()
     if her and him:
         hh = _eyes("him"); bk = her.matrix_world @ her.pose.bones["hand_l"].head
         # read with the eyes and a small head dip (r45: aiming the head at her hands bowed it ~45 deg: face hidden, rigid hair mass flared)
