@@ -109,6 +109,34 @@ def _freeze_still_pose():
     bpy.context.view_layer.update(); print("FREEZE bones", n)
 
 
+def _eyes_down(rn, keys):
+    """reading: the eyeballs (origin = centre, parented to the head bone) turn down toward the book; v1 looked sideways at camera."""
+    eb = [o for o in bpy.data.objects if o.name.startswith(rn + "_eyeball")]
+    rig = bpy.data.objects.get(rn)
+    if not eb or rig is None: return
+    bpy.context.view_layer.update()
+    hp = rig.matrix_world @ rig.pose.bones["head"].head
+    for o in eb:
+        o.rotation_mode = "XYZ"; base = o.matrix_basis.copy(); c = o.matrix_world.translation.copy()
+        fwd = (c - hp); fwd.z = 0; fwd.normalize(); ax = fwd.cross(Vector((0, 0, 1))).normalized()
+        for fr, deg in keys:
+            o.matrix_basis = base; bpy.context.view_layer.update()
+            mw = o.matrix_world.copy()
+            o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(math.radians(-deg), 4, ax) @ Matrix.Translation(-c) @ mw
+            o.keyframe_insert("rotation_euler", frame=fr); o.keyframe_insert("location", frame=fr)
+        o.matrix_basis = base; _ease(o)
+
+
+def _shape(body, name, keys):
+    # the eyebrow / lash meshes carry the same face keys as the body: key them together or the brows stay put
+    rn = body.name.split(".")[0] if body else None
+    for o in [x for x in bpy.data.objects if rn and x.type == "MESH" and x.name.startswith(rn + ".")]:
+        kb = o.data.shape_keys.key_blocks if o.data.shape_keys else None
+        if not kb or name not in kb: continue
+        k = kb[name]
+        for fr, v in keys: k.value = v; k.keyframe_insert("value", frame=fr)
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
@@ -136,6 +164,11 @@ def setup(sc):
         sh = _eyes("her")
         _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
         _ease(her); _ease(him)
+    _eyes_down("her", [(1, float(os.environ.get("READEYES", "22"))), (70, float(os.environ.get("READEYES", "22"))), (92, 0), (240, 0)])
+    hb0 = bpy.data.objects.get("her.body")
+    for nm in ("browDownLeft", "browDownRight"): _shape(hb0, nm, [(1, 0), (240, 0)])          # v1 reading face read as angry
+    _shape(hb0, "browInnerUp", [(1, 0.4), (70, 0.4), (110, 0.15), (240, 0.15)])            # soft, absorbed
+    for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.6), (70, 0.6), (92, 0), (240, 0)])   # lids follow the eyes
     _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
     _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
     hb = bpy.data.objects.get("her.body")
