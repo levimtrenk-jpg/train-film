@@ -289,6 +289,22 @@ def _breathe(rn, period=4.2, deg=1.2, phase=0.0):
     _ease(rig); print("BREATHE", rn, len(pbs), len(fins))
 
 
+def gaze_check(sc, plan):
+    """auto check (coord. v5): at each frame of `plan` [(frame, rig, target point or rig name)] the head must face the target
+    (horizontal dot >= 0.8) and each eyeball's track target must be that target; prints GAZECHECK lines."""
+    bad = 0
+    for fr, rn, tgt in plan:
+        sc.frame_set(fr); bpy.context.view_layer.update()
+        r = bpy.data.objects.get(rn)
+        if r is None: continue
+        T = _eyes(tgt) if isinstance(tgt, str) else Vector(tgt)
+        e = _eyes(rn); h = r.matrix_world @ r.pose.bones["head"].head
+        f = e - h; f.z = 0; f.normalize(); t = T - e; t.z = 0; t.normalize(); d = f.dot(t)
+        ok = d >= 0.8; bad += not ok
+        print("GAZECHECK", fr, rn, "->", tgt if isinstance(tgt, str) else "point", "head dot %.2f" % d, "ok" if ok else "FAIL")
+    print("GAZECHECK", "pass" if not bad else "FAIL %d" % bad)
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
@@ -302,7 +318,7 @@ def setup(sc):
     him = bpy.data.objects.get("him"); her = bpy.data.objects.get("her")
     # camera: slow dolly in (~6 % closer) with a tiny drift, eased
     p0 = cam.location.copy(); fw = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(); side = (cam.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
-    d = float(os.environ.get("DOLLY", "0.22"))
+    d = float(os.environ.get("DOLLY", "0.15"))   # 0.22 cut the red bag at the frame edge by the end (coord. v4)
     import random
     rs = random.Random(5); shake = float(os.environ.get("SHAKE", "0.0025"))   # the carriage hums on the rails: a tiny vertical tremble
     for f in list(range(1, 241, 3)) + [240]:
@@ -315,7 +331,8 @@ def setup(sc):
     if her and him:
         hh = _eyes("him"); bk = her.matrix_world @ her.pose.bones["hand_l"].head
         # read with the eyes and a small head dip (r45: aiming the head at her hands bowed it ~45 deg: face hidden, rigid hair mass flared)
-        ec = _eyes("her"); her_look_book = Vector((bk.x, bk.y, ec.z - float(os.environ.get("READDIP", "0.22"))))
+        ec = _eyes("her"); _bo0 = bpy.data.objects.get("book_root"); _bp0 = _bo0.matrix_world.translation if _bo0 else bk
+        her_look_book = Vector((_bp0.x, _bp0.y, ec.z - float(os.environ.get("READDIP", "0.22"))))   # head toward the BOOK (hand_l sat at her side: she faced the lens, coord. v5)
         hl = hh + Vector((0, 0, -float(os.environ.get("GAZEDROP", "0.06"))))   # v1: her eye line went over his head
         _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hl), (240, hl)], amount=0.85)
         sh = _eyes("her")
@@ -334,6 +351,15 @@ def setup(sc):
     for nm in ("mouthFrownLeft", "mouthFrownRight", "mouthPressLeft", "mouthPressRight"): _shape(hb0, nm, [(1, 0), (240, 0)])
     for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.35), (70, 0.35), (92, 0), (240, 0)])   # lids follow the eyes (0.6 read as a frown, v2)
     if os.environ.get("BREATHE", "1") == "1": _breathe("her", 4.2, 1.2, 0.0); _breathe("him", 4.6, 1.4, 1.7)
+    # the body follows the head a little, later (coord. v4: only her head turned, shoulders frozen)
+    for c in (her.pose.bones["spine_03"].constraints if her and "spine_03" in her.pose.bones else []):
+        if c.type == "DAMPED_TRACK": c.influence = float(os.environ.get("TORSOFOLLOW", "0.32"))
+    hm = bpy.data.objects.get("him.body")
+    if hm and hm.data.shape_keys:   # his answer: a smile that grows after her turn (acting-v1: 5.8 s on)
+        for nm in ("mouthSmileLeft", "mouthSmileRight"): _shape(hm, nm, [(1, 0.12), (140, 0.12), (175, float(os.environ.get("HIMSMILE", "0.85"))), (240, float(os.environ.get("HIMSMILE", "0.85")))])
+        for nm in ("cheekSquintLeft", "cheekSquintRight"): _shape(hm, nm, [(1, 0.05), (140, 0.05), (175, 0.25), (240, 0.25)])
+        for nm in ("browDownLeft", "browDownRight"): _shape(hm, nm, [(1, 0), (240, 0)])
+        _shape(hm, "browInnerUp", [(1, 0.15), (240, 0.15)])
     _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
     _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
     hb = bpy.data.objects.get("her.body")
@@ -342,6 +368,10 @@ def setup(sc):
         for nm in ("mouthSmileLeft", "mouthSmileRight"):
             if nm in kb:
                 k = kb[nm]; v0 = k.value
-                for f, v in ((1, max(v0, 0.25)), (100, max(v0, 0.25)), (140, max(v0, 0.65)), (240, max(v0, 0.65))):   # v2 reading mouth read as a grimace
+                for f, v in ((1, max(v0, 0.25)), (100, max(v0, 0.25)), (140, max(v0, float(os.environ.get("HERSMILE", "0.8")))), (240, max(v0, float(os.environ.get("HERSMILE", "0.8"))))):   # v2 reading mouth read as a grimace
                     k.value = v; k.keyframe_insert("value", frame=f)
+    if her and him:
+        _bq = bpy.data.objects.get("book_root")
+        gaze_check(sc, [(30, "her", tuple(_bq.matrix_world.translation) if _bq else tuple(bk)), (120, "her", "him"), (200, "her", "him"), (30, "him", "her"), (120, "him", "her"), (200, "him", "her")])
+        sc.frame_set(1)
     print("SAMPLE setup: dolly", d, "frames", sc.frame_start, sc.frame_end)

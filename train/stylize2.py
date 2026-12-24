@@ -1278,7 +1278,7 @@ if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v
     if os.environ.get("SAVESTYL"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVESTYL"]); raise SystemExit(0)
 _FR = os.environ.get("FRAMES")
 if _FR:
-    if "," in _FR: _fl = [int(x) for x in _FR.split(",")]   # spot-check list, e.g. FRAMES=1,12,24,36,48,72,120
+    if "," in _FR or "-" not in _FR: _fl = [int(x) for x in _FR.split(",")]   # spot-check list, e.g. FRAMES=1,12,24,36,48,72,120
     else:
         _a, _b = [int(x) for x in _FR.split("-")]; _fl = range(_a, _b + 1, int(os.environ.get("FRAMESTEP", "1")))
     for _f in _fl:   # anime 'on twos': every 2nd frame, each held twice
