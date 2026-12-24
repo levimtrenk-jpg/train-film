@@ -966,7 +966,7 @@ for o in bpy.data.objects:
                 nt.links.new(em_.outputs[0], out_.inputs[0]); continue
             c = tuple(np.array(c) * np.array((0.5, 0.5, 0.68)))   # night: deep blue-violet world, warm light only from lamps/windows
         # the director 19:34: vibrant, saturated, warm, alive colours for the whole film (never pale/hazy)
-        _wd = m.name.startswith("ward_")   # researched wardrobe colours are already final: a light boost only (1.7 turned camel into safety orange)
+        _wd = m.name.startswith("ward_") or "bag" in key   # bag: VIVID 1.7 clipped G,B to 0 -> flat (255,0,0) blob with no shading (coord. review of sample v1); researched wardrobe colours are already final: a light boost only (1.7 turned camel into safety orange)
         _c = np.array(c, float); _l = _c.mean(); _c = np.clip(_l + (_c - _l) * (1.1 if _wd else float(os.environ.get("VIVID", "1.7"))), 0, 1)
         _c = np.clip(_c * (np.array((1.03, 1.0, 0.96)) if _wd else np.array((1.08, 1.0, 0.88))), 0, 1)
         c = tuple(_c)
@@ -1267,8 +1267,10 @@ if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v
     if os.environ.get("SAVESTYL"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVESTYL"]); raise SystemExit(0)
 _FR = os.environ.get("FRAMES")
 if _FR:
-    _a, _b = [int(x) for x in _FR.split("-")]
-    for _f in range(_a, _b + 1, int(os.environ.get("FRAMESTEP", "1"))):   # anime 'on twos': every 2nd frame, each held twice
+    if "," in _FR: _fl = [int(x) for x in _FR.split(",")]   # spot-check list, e.g. FRAMES=1,12,24,36,48,72,120
+    else:
+        _a, _b = [int(x) for x in _FR.split("-")]; _fl = range(_a, _b + 1, int(os.environ.get("FRAMESTEP", "1")))
+    for _f in _fl:   # anime 'on twos': every 2nd frame, each held twice
         sc.frame_set(_f); _render_one(OUTNAME + "_%04d" % _f); print("FRAME", _f)
 else:
     _render_one(OUTNAME)

@@ -84,8 +84,34 @@ def _hair_follow_head():
     print("HAIRFOLLOW", n)
 
 
+def _freeze_still_pose():
+    """v1: the rigs still carried their old actions (mocap clip, pose keys), so moving the frame replayed them: fingers
+    opening by themselves, arms drifting away from the book (book is parented to the rig object), brows/mouth keys moving.
+    Capture the pose exactly as the still built it, drop every action on rigs and face shape keys, and hold that pose;
+    only what this module keys afterwards moves."""
+    sc = bpy.context.scene; f0 = sc.frame_current
+    sc.frame_set(f0); bpy.context.view_layer.update(); n = 0   # evaluate the still's frame (hand/wrist poses are keyed at it)
+    print("FREEZE at still frame", f0)
+    for o in bpy.data.objects:   # IK/rotation targets (empties, props) with their own keys: hold them where the still had them
+        if o.type == "ARMATURE" or o == sc.camera or not (o.animation_data and o.animation_data.action): continue
+        mb = o.matrix_basis.copy(); o.animation_data.action = None; o.matrix_basis = mb
+    for rig in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
+        snap = {pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones}
+        if rig.animation_data: rig.animation_data.action = None
+        for pb in rig.pose.bones:
+            pb.matrix_basis = snap[pb.name]; n += 1
+    for o in bpy.data.objects:
+        sk = o.data.shape_keys if o.type == "MESH" and o.data and o.data.shape_keys else None
+        if sk is None: continue
+        vals = {k.name: k.value for k in sk.key_blocks}
+        if sk.animation_data: sk.animation_data.action = None
+        for k in sk.key_blocks: k.value = vals[k.name]
+    bpy.context.view_layer.update(); print("FREEZE bones", n)
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
+    _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
     sc.frame_set(1); _hair_follow_head()
     # cloth: a chunk that starts mid-shot (frame 41, 81 ...) re-simulated the sweater from nothing -> the giant red blob in r45 s02.
     # Freeze every cloth sim at its frame-1 drape (cache end = 1: later frames hold that state), same on every machine.
@@ -105,7 +131,8 @@ def setup(sc):
         hh = _eyes("him"); bk = her.matrix_world @ her.pose.bones["hand_l"].head
         # read with the eyes and a small head dip (r45: aiming the head at her hands bowed it ~45 deg: face hidden, rigid hair mass flared)
         ec = _eyes("her"); her_look_book = Vector((bk.x, bk.y, ec.z - float(os.environ.get("READDIP", "0.22"))))
-        _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hh), (240, hh)], amount=0.85)
+        hl = hh + Vector((0, 0, -float(os.environ.get("GAZEDROP", "0.06"))))   # v1: her eye line went over his head
+        _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hl), (240, hl)], amount=0.85)
         sh = _eyes("her")
         _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
         _ease(her); _ease(him)
@@ -117,6 +144,6 @@ def setup(sc):
         for nm in ("mouthSmileLeft", "mouthSmileRight"):
             if nm in kb:
                 k = kb[nm]; v0 = k.value
-                for f, v in ((1, v0), (100, v0), (140, max(v0, 0.45)), (240, max(v0, 0.45))):
+                for f, v in ((1, v0), (100, v0), (140, max(v0, 0.65)), (240, max(v0, 0.65))):
                     k.value = v; k.keyframe_insert("value", frame=f)
     print("SAMPLE setup: dolly", d, "frames", sc.frame_start, sc.frame_end)
