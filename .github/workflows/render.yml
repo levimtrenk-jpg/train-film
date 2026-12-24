@@ -15,7 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: m
-        run: echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json")) if not j.get("skip")]))')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json")) if not j.get("skip")]))')" >> "$GITHUB_OUTPUT"
           echo "prebuild=$(python3 -c 'import json;print("1" if any(j.get("prebuild") and not j.get("skip") for j in json.load(open("jobs/jobs.json"))) else "")')" >> "$GITHUB_OUTPUT"
   prebuild:
     # one shared scene build for animation chunks: every chunk renders the SAME scene (separate builds differed: cloth/hair, r45 s02 blob)
