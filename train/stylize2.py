@@ -1267,7 +1267,7 @@ if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v
 _FR = os.environ.get("FRAMES")
 if _FR:
     _a, _b = [int(x) for x in _FR.split("-")]
-    for _f in range(_a, _b + 1):
+    for _f in range(_a, _b + 1, int(os.environ.get("FRAMESTEP", "1"))):   # anime 'on twos': every 2nd frame, each held twice
         sc.frame_set(_f); _render_one(OUTNAME + "_%04d" % _f); print("FRAME", _f)
 else:
     _render_one(OUTNAME)
