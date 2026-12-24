@@ -375,3 +375,39 @@ def setup(sc):
         gaze_check(sc, [(30, "her", tuple(_bq.matrix_world.translation) if _bq else tuple(bk)), (120, "her", "him"), (200, "her", "him"), (30, "him", "her"), (120, "him", "her"), (200, "him", "her")])
         sc.frame_set(1)
     print("SAMPLE setup: dolly", d, "frames", sc.frame_start, sc.frame_end)
+
+
+def setup_generic(sc):
+    """full film (the director 17:22: the whole film in one go, simply): every still gets the same 'life' pass. Still pose frozen,
+    cloth frozen, blinks, breathing, eyes locked on each person's look target, window landscape on the train, and the
+    camera language of story-v3: dream shots a slow dolly in, reality shots locked (train shots tremble)."""
+    import random
+    n = int(os.environ.get("SHOTFRAMES", "96")); sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = n
+    _freeze_still_pose(); sc.frame_set(1); _hair_follow_head()
+    for o in bpy.data.objects:
+        for m in getattr(o, "modifiers", []):
+            if m.type == "CLOTH": m.point_cache.frame_start = 1; m.point_cache.frame_end = 1
+    cam = sc.camera; p0 = cam.location.copy()
+    fw = (cam.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(); side = (cam.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+    d = float(os.environ.get("DOLLY", "0.10")) if os.environ.get("DREAM", "1") == "1" else 0.0
+    shake = float(os.environ.get("SHAKE", "0")); rs = random.Random(5)
+    for f in list(range(1, n + 1, 3)) + [n]:
+        t = (f - 1) / max(1, n - 1); e = t * t * (3 - 2 * t)
+        cam.location = p0 + fw * d * e + side * d * 0.2 * e + Vector((0, 0, shake * (math.sin(f * 0.9) * 0.6 + rs.uniform(-0.4, 0.4))))
+        cam.keyframe_insert("location", frame=f)
+    cam.location = p0
+    rigs = [o for o in bpy.data.objects if o.type == "ARMATURE" and not o.hide_render and "head" in o.pose.bones]
+    for k, r in enumerate(rigs):
+        if r.name in ("her", "him", "kid"):
+            tg = [c.target for c in r.pose.bones["head"].constraints if c.type == "DAMPED_TRACK" and c.target]
+            if tg:
+                T = tg[0].matrix_world.translation.copy(); _key_eyes(r.name, [(1, T), (n, T)])
+        _breathe(r.name, 4.2 + 0.4 * k, 1.1, 1.3 * k)
+        body = next((c for c in r.children if c.type == "MESH" and c.name.endswith(".body")), None)
+        if body is not None:
+            bl = []; f = rs.randint(8, 30)
+            while f < n - 6: bl.append(f); f += rs.randint(60, 95)
+            _blinks(body, bl)
+    if os.environ.get("WINSCAPE", "1") == "1": _window_landscape()
+    sc.frame_set(2); sc.frame_set(1)   # re-evaluate after the cache change (t17: his hair drew as stripes on frame 1)
+    print("GENERIC life pass", n, "frames, dolly", d, "shake", shake, "rigs", [r.name for r in rigs])

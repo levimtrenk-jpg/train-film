@@ -1274,7 +1274,9 @@ for _o in bpy.data.objects:
         for _k in _sk.key_blocks[1:]: _k.keyframe_insert("value", frame=sc.frame_current)
         print("FACEKEYS", _o.name)
 if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v3: slow dolly, life in the faces, train lights sliding past)
-    import sample_anim; sample_anim.setup(sc)
+    import sample_anim
+    if os.environ.get("ANIM") == "generic": sample_anim.setup_generic(sc)
+    else: sample_anim.setup(sc)
     if os.environ.get("SAVESTYL"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVESTYL"]); raise SystemExit(0)
 _FR = os.environ.get("FRAMES")
 if _FR:

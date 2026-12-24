@@ -248,7 +248,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s02",
@@ -268,7 +269,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s03",
@@ -288,7 +290,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s04",
@@ -308,7 +311,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s05",
@@ -328,7 +332,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s06",
@@ -348,7 +353,8 @@
    "OUT": "/home/claude/train/q_ci_b04",
    "RUNTAG": "r60"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-st",
@@ -370,5 +376,391 @@
   },
   "prebuild": "python3 scene.py",
   "skip": true
+ },
+ {
+  "name": "f-01a",
+  "cmd": "python3 still_platform.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=0 SHAKE=0 HANDS= W=960 SMP=8 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01a anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b01",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-01b",
+  "cmd": "python3 still_platform.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=0 SHAKE=0 HANDS= W=960 SMP=8 STAGE=train NIGHT=1 REFRAME=chest:him RELENS=60 REPAD=2.4 RELIFT=0.1 python3 stylize2.py /home/claude/train/q_ci_b01/scene.blend /home/claude/train/q_ci_a01b anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b01",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-02",
+  "cmd": "python3 scene.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0.002 HANDS= W=960 SMP=8 STAGE=train python3 stylize2.py /home/claude/train/q_ci_b02/scene.blend /home/claude/train/q_ci_a02 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "2",
+   "SHOTS": "2",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b02",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-03",
+  "cmd": "python3 scene.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0.002 HANDS= W=960 SMP=8 STAGE=train python3 stylize2.py /home/claude/train/q_ci_b03/scene.blend /home/claude/train/q_ci_a03 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "1",
+   "SHOT": "3",
+   "SHOTS": "3",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b03",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-05a",
+  "cmd": "python3 still_street2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=8 STAGE=date VIVID=1.25 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05a anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "f1",
+   "HROT": "180",
+   "HDRI": "dresden_station_night",
+   "SNOWN": "0",
+   "GTEX": "concrete_floor_worn_001"
+  }
+ },
+ {
+  "name": "f-05b",
+  "cmd": "python3 still_street2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=8 STAGE=date VIVID=1.25 REFRAME=heads:her,him REPAD=1.9 RELENS=60 REYAW=90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05b anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "f1",
+   "HROT": "180",
+   "HDRI": "dresden_station_night",
+   "SNOWN": "0",
+   "GTEX": "concrete_floor_worn_001"
+  }
+ },
+ {
+  "name": "f-05c",
+  "cmd": "python3 still_street2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=960 SMP=8 STAGE=date VIVID=1.25 REFRAME=chest:him,her REPAD=2.4 RELENS=50 REYAW=-90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05c anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b05",
+   "CAM": "-1.0,-3.0,-0.55",
+   "LENS": "30",
+   "RUNTAG": "f1",
+   "HROT": "180",
+   "HDRI": "dresden_station_night",
+   "SNOWN": "0",
+   "GTEX": "concrete_floor_worn_001"
+  }
+ },
+ {
+  "name": "f-06a",
+  "cmd": "python3 still_bench2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=him_r=ring_box,him_l=relax,her_r=near_mouth,her_l=relax W=960 SMP=8 STAGE=proposal python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06a anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.0",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-06b",
+  "cmd": "python3 still_bench2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=him_r=bouquet,him_l=bouquet,her_r=near_mouth,her_l=relax W=960 SMP=8 STAGE=proposal REFRAME=hands:him RELENS=55 REYAW=140 RELIFT=0.2 REPAD=2.7 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06b anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.0",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-06c",
+  "cmd": "python3 still_bench2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=him_r=ring_box,him_l=relax,her_r=near_mouth,her_l=relax W=960 SMP=8 STAGE=proposal REFRAME=head:her python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06c anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.0",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-06d",
+  "cmd": "python3 still_bench2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=him_r=ring_box,him_l=relax,her_r=near_mouth,her_l=relax W=960 SMP=8 STAGE=proposal REFRAME=chest:him,her REPAD=2.4 RELENS=35 REYAW=25 RELIFT=0.25 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06d anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.0",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-06e",
+  "cmd": "python3 still_bench2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=him_r=ring_box,him_l=relax,her_r=near_mouth,her_l=relax W=960 SMP=8 STAGE=proposal REFRAME=heads:her,him REPAD=1.8 RELENS=55 REYAW=50 python3 stylize2.py /home/claude/train/q_ci_b06/scene.blend /home/claude/train/q_ci_a06e anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b06",
+   "RB": "1.0",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-07a",
+  "cmd": "python3 still_wedding.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_r=hold_hand,her_l=bouquet,him_l=hold_wrap,him_r=hang W=960 SMP=8 STAGE=wedding WARM=0.35 SPLITGST=1 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07a anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b07",
+   "AFLOW": "520",
+   "GUESTN": "12",
+   "BGSUNSET": "1",
+   "WROWS": "4",
+   "CAM": "0,-7.2,1.6",
+   "LENS": "35",
+   "RUNTAG": "f1",
+   "HIMROT": "120",
+   "HERROT": "60"
+  }
+ },
+ {
+  "name": "f-07b",
+  "cmd": "python3 still_wedding.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_r=hold_hand,her_l=bouquet,him_l=hold_hand,him_r=hold_hand W=960 SMP=8 STAGE=wedding WARM=0.35 SPLITGST=1 REFRAME=chest:her,him REPAD=2.6 RELENS=40 REYAW=28 RELIFT=0.1 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07b anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b07",
+   "AFLOW": "520",
+   "GUESTN": "12",
+   "BGSUNSET": "1",
+   "WROWS": "4",
+   "CAM": "0,-7.2,1.6",
+   "LENS": "35",
+   "RUNTAG": "f1",
+   "HIMROT": "120",
+   "HERROT": "60"
+  }
+ },
+ {
+  "name": "f-07c",
+  "cmd": "python3 still_wedding.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_r=hold_hand,her_l=bouquet,him_l=hold_wrap,him_r=hang W=960 SMP=8 STAGE=wedding WARM=0.35 SPLITGST=1 REFRAME=heads:her,him REPAD=2.1 RELENS=55 REYAW=35 RELIFT=-0.18 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07c anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b07",
+   "AFLOW": "520",
+   "GUESTN": "12",
+   "BGSUNSET": "1",
+   "WROWS": "4",
+   "CAM": "0,-7.2,1.6",
+   "LENS": "35",
+   "RUNTAG": "f1",
+   "HIMROT": "120",
+   "HERROT": "60"
+  }
+ },
+ {
+  "name": "f-07d",
+  "cmd": "python3 still_wedding.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_r=hold_hand,her_l=bouquet,him_l=hold_wrap,him_r=hang W=960 SMP=8 STAGE=wedding WARM=0.35 SPLITGST=1 REFRAME=chest:her,him REPAD=1.75 RELENS=70 REYAW=40 RELIFT=-0.1 python3 stylize2.py /home/claude/train/q_ci_b07/scene.blend /home/claude/train/q_ci_a07d anime",
+  "env": {
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b07",
+   "AFLOW": "520",
+   "GUESTN": "12",
+   "BGSUNSET": "1",
+   "WROWS": "4",
+   "CAM": "0,-7.2,1.6",
+   "LENS": "35",
+   "RUNTAG": "f1",
+   "HIMROT": "120",
+   "HERROT": "60"
+  }
+ },
+ {
+  "name": "f-08a",
+  "cmd": "python3 still_child_v2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= KIDPONY=1 KIDSMILE=0 KIDJOY=0 KIDWIDE=0.25 KWB=1 KIDLASH=0 HPOSE=him_l=hang,her_r=hang,kid_l=hold_hand,kid_r=hold_hand,him_r=hang,her_l=hang W=960 SMP=8 STAGE=home python3 stylize2.py /home/claude/train/q_ci_b08/scene.blend /home/claude/train/q_ci_a08a anime",
+  "env": {
+   "MODE": "steps",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b08",
+   "RUNTAG": "f1",
+   "CAM": "0.25,-4.3,1.25",
+   "AIM": "0.0,0.0,0.9"
+  }
+ },
+ {
+  "name": "f-08b",
+  "cmd": "python3 still_child_v2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= KIDPONY=1 KIDSMILE=0 KIDJOY=0 KIDWIDE=0.25 KWB=1 KIDLASH=0 HPOSE=him_l=hang,her_r=hang,kid_l=hold_hand,kid_r=hold_hand,him_r=hang,her_l=hang W=960 SMP=8 STAGE=home REFRAME=chest:kid RELENS=60 python3 stylize2.py /home/claude/train/q_ci_b08/scene.blend /home/claude/train/q_ci_a08b anime",
+  "env": {
+   "MODE": "steps",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b08",
+   "RUNTAG": "f1",
+   "CAM": "0.25,-4.3,1.25",
+   "AIM": "0.0,0.0,0.9"
+  }
+ },
+ {
+  "name": "f-09a",
+  "cmd": "python3 still_child_v2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= KIDPONY=1 KIDSMILE=0 KIDJOY=0 KIDWIDE=0.25 KWB=1 KIDLASH=0 HPOSE=kid_l=hang,kid_r=hang,her_l=hang,her_r=hang W=960 SMP=8 STAGE=home python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09a anime",
+  "env": {
+   "MODE": "mark",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b09",
+   "RUNTAG": "f1",
+   "CAM": "0.55,-3.2,1.2"
+  }
+ },
+ {
+  "name": "f-09b",
+  "cmd": "python3 still_child_v2.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= KIDPONY=1 KIDSMILE=0 KIDJOY=0 KIDWIDE=0.25 KWB=1 KIDLASH=0 HPOSE=kid_l=hang,kid_r=hang,her_l=hang,her_r=hang W=960 SMP=8 STAGE=home REFRAME=chest:kid,him RELENS=40 python3 stylize2.py /home/claude/train/q_ci_b09/scene.blend /home/claude/train/q_ci_a09b anime",
+  "env": {
+   "MODE": "mark",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b09",
+   "RUNTAG": "f1",
+   "CAM": "0.55,-3.2,1.2"
+  }
+ },
+ {
+  "name": "f-10a",
+  "cmd": "python3 still_old.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_l=hold_wrap,her_r=relax,him_l=relax,him_r=hold_hand W=960 SMP=8 STAGE=old python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10a anime",
+  "env": {
+   "SALTPEP": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b10",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-10b",
+  "cmd": "python3 still_old.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_l=hold_wrap,her_r=relax,him_l=relax,him_r=hold_hand W=960 SMP=8 STAGE=old REFRAME=heads:her,him RELENS=60 REPAD=2.0 python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10b anime",
+  "env": {
+   "SALTPEP": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b10",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-10c",
+  "cmd": "python3 still_old.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=1 SHAKE=0 HANDS= HPOSE=her_l=hold_wrap,her_r=relax,him_l=relax,him_r=hold_hand W=960 SMP=8 STAGE=old REFRAME=chest:her,him REPAD=2.5 RELENS=45 REYAW=30 RELIFT=0.05 python3 stylize2.py /home/claude/train/q_ci_b10/scene.blend /home/claude/train/q_ci_a10c anime",
+  "env": {
+   "SALTPEP": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b10",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-12",
+  "cmd": "python3 scene.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=0 SHAKE=0.002 HANDS= W=960 SMP=8 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b12/scene.blend /home/claude/train/q_ci_a12 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "0",
+   "SHOT": "12",
+   "SHOTS": "12",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b12",
+   "HIDEHER": "1",
+   "EXTRA": "0",
+   "DIM": "1",
+   "CONDUCTOR": "1",
+   "C12": "-1.15,-1.05,0.02",
+   "CHAND": "0.0,0.0,0.015",
+   "BENDMAX": "8",
+   "SLIDEMAX": "0",
+   "CLOOK": "0.6",
+   "SKBUMP": "0.16",
+   "CLEAN": "6",
+   "RUNTAG": "f1",
+   "CNOREACH": "1",
+   "CFWD": "0.95",
+   "CAPDOWN": "0.1",
+   "CAPR": "0.112",
+   "CGRIP": "0.18",
+   "CYAWOFF": "35",
+   "CAPTILT": "14",
+   "CAPH": "0.105",
+   "CONDHAIR": "under",
+   "CWRISTY": "-70",
+   "CWRISTX": "-15"
+  }
+ },
+ {
+  "name": "f-13",
+  "cmd": "python3 scene.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=0 SHAKE=0.002 HANDS= W=960 SMP=8 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b13/scene.blend /home/claude/train/q_ci_a13 anime",
+  "env": {
+   "STYLE": "real",
+   "W": "1280",
+   "H": "720",
+   "SMP": "16",
+   "HIMHAIR": "new",
+   "CLOTH": "0",
+   "SHOT": "13",
+   "SHOTS": "13",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b13",
+   "HIDEHER": "1",
+   "EXTRA": "0",
+   "DIM": "1",
+   "RUNTAG": "f1"
+  }
+ },
+ {
+  "name": "f-14",
+  "cmd": "python3 still_platform.py ; env SAMPLE=1 ANIM=generic FRAMES=1-96 FRAMESTEP=2 DREAM=0 SHAKE=0 HANDS= W=960 SMP=8 STAGE=train NIGHT=1 python3 stylize2.py /home/claude/train/q_ci_b14/scene.blend /home/claude/train/q_ci_a14 anime",
+  "env": {
+   "END": "1",
+   "SAVEBLEND": "1",
+   "SAVE": "1",
+   "OUT": "/home/claude/train/q_ci_b14",
+   "RUNTAG": "f1"
+  }
  }
 ]
