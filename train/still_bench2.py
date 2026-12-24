@@ -10,8 +10,19 @@ world(hdri=HDRI, hdri_strength=float(os.environ.get("HS", "1.0")), hdri_visible=
 M_G = pbr("ground", os.environ.get("GTEX", "brown_mud_leaves_01"), size=2.0, bump=0.8)
 g = box("ground", -8, 8, -8, 8, -0.05, 0.0, M_G)
 LEAF = [flat("leaf%d" % i, c, rough=0.6) for i, c in enumerate([(0.55, 0.22, 0.03), (0.62, 0.38, 0.05), (0.4, 0.08, 0.03), (0.3, 0.28, 0.06)])]
+# leaves as real leaf outlines (coord. r55: the 6x3.6 cm boxes read as paper rectangles, 06b): a pointed oval with a
+# stem notch, a slight curl, different sizes; one shared mesh per colour
+import bmesh as _bml
+def _leaf_mesh(nm, mat, n=14, L=0.055, W=0.032):
+    bm = _bml.new(); vs = []
+    for k in range(n):
+        t = 2 * math.pi * k / n; x = math.cos(t) * L * 0.5; y = math.sin(t) * W * 0.5 * (1 - 0.55 * max(0.0, math.cos(t)) ** 3)   # tip narrows
+        vs.append(bm.verts.new((x, y, 0.004 * (x / (L * 0.5)) ** 2)))
+    bm.faces.new(vs); me = bpy.data.meshes.new(nm); bm.to_mesh(me); bm.free(); me.materials.append(mat); return me
+_LM = [_leaf_mesh("leafmesh%d" % i, m) for i, m in enumerate(LEAF)]
 for i in range(500):
-    o = box("leafg%d" % i, -0.03, 0.03, -0.018, 0.018, 0.0, 0.002, random.choice(LEAF))
+    o = bpy.data.objects.new("leafg%d" % i, random.choice(_LM)); bpy.context.scene.collection.objects.link(o)
+    _sc = random.uniform(0.6, 1.25); o.scale = (_sc, _sc, 1)
     o.location = (random.uniform(-3, 3), random.uniform(-2.5, 2.5), 0.004); o.rotation_euler = (random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), random.uniform(0, 6.3))
 
 if os.environ.get("BENCH", "park") == "park":

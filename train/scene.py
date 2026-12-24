@@ -1080,8 +1080,8 @@ if os.environ.get("CONDUCTOR") == "1":
         # 12z: the crown-centroid axis leans back (long skull at the back): tip the cap forward onto the brow
         _up = (_up + _fwd * math.tan(math.radians(float(os.environ.get("CAPTILT", "22"))))).normalized()
         _fwd = (_fwd - _up * _fwd.dot(_up)).normalized(); _sd = _fwd.cross(_up).normalized()
-        _ctr = _hp + _up * ((_crown - _hp).dot(_up) - float(os.environ.get("CAPDOWN", "0.06")))   # band ~5 cm below the crown
-        _R0, _R1, _H = float(os.environ.get("CAPR", "0.098")), float(os.environ.get("CAPR", "0.098")) * 1.12, float(os.environ.get("CAPH", "0.085"))
+        _ctr = _hp + _up * ((_crown - _hp).dot(_up) - float(os.environ.get("CAPDOWN", "0.095")))   # band ~5 cm below the crown
+        _R0, _R1, _H = float(os.environ.get("CAPR", "0.098")), float(os.environ.get("CAPR", "0.098")) * float(os.environ.get("CAPFLARE", "1.2")), float(os.environ.get("CAPH", "0.062"))   # coord. r55: read as a tall black cylinder sitting high; real inspector caps: low, flat wide crown
         _bm = _bmc.new(); _seg = 32; _rings = []
         for _k, (_rr, _hh) in enumerate(((_R0, 0.0), (_R0 * 1.01, 0.04), (_R1, _H * 0.85), (_R1 * 0.97, _H))):
             _rings.append([_bm.verts.new(_ctr + _up * _hh + (_fwd * math.cos(2 * math.pi * i / _seg) * 1.04 + _sd * math.sin(2 * math.pi * i / _seg)) * _rr

@@ -243,7 +243,7 @@ def _window_landscape():
     L.new(col, em.inputs[0]); _linear(nt); print("WINDOWSCAPE on", m.name, len(gl))
 
 
-def _key_eyes(rn, frames_targets, lead=6):
+def _key_eyes(rn, frames_targets, lead=4):
     """eyes lead the head (refs: gaze shifts start with the eyes ~100-200 ms before the head) and lock onto the real target.
     The eyeballs were rigid in the head, so with the head only 70 % turned they pointed off to the side (the director Dec 24 13:20:
     'suddenly his eyes move to the side'). Each eyeball gets a DAMPED_TRACK on its own keyed target; the tracked local axis is
@@ -261,7 +261,7 @@ def _key_eyes(rn, frames_targets, lead=6):
         loc = (o.matrix_world.to_3x3().normalized().inverted() @ fwd)
         ax = max(range(3), key=lambda i: abs(loc[i])); sign = loc[ax] > 0
         name = ("TRACK_" if sign else "TRACK_NEGATIVE_") + "XYZ"[ax]
-        k = o.constraints.new("DAMPED_TRACK"); k.target = t; k.track_axis = name; k.influence = float(os.environ.get("EYETRACK", "1.0"))
+        k = o.constraints.new("DAMPED_TRACK"); k.target = t; k.track_axis = name; k.influence = float(os.environ.get("EYETRACK", "0.85"))
     print("EYES track", rn, len(eb))
 
 
@@ -329,6 +329,7 @@ def setup(sc):
     elif True: _eyes_down("her", [(1, float(os.environ.get("READEYES", "16"))), (70, float(os.environ.get("READEYES", "16"))), (92, 0), (240, 0)])
     hb0 = bpy.data.objects.get("her.body")
     for nm in ("browDownLeft", "browDownRight"): _shape(hb0, nm, [(1, 0), (240, 0)])          # v1 reading face read as angry
+    for nm in ("browOuterUpLeft", "browOuterUpRight"): _shape(hb0, nm, [(1, 0.3), (70, 0.3), (110, 0.1), (240, 0.1)])   # v4 reading brows still slanted down = angry
     _shape(hb0, "browInnerUp", [(1, 0.4), (70, 0.4), (110, 0.15), (240, 0.15)])            # soft, absorbed
     for nm in ("mouthFrownLeft", "mouthFrownRight", "mouthPressLeft", "mouthPressRight"): _shape(hb0, nm, [(1, 0), (240, 0)])
     for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.35), (70, 0.35), (92, 0), (240, 0)])   # lids follow the eyes (0.6 read as a frown, v2)

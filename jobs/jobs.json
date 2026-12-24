@@ -6,7 +6,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -25,7 +25,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -44,7 +44,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -64,7 +64,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -77,7 +77,7 @@
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r58",
+   "RUNTAG": "r59",
    "HROT": "180",
    "HDRI": "dresden_station_night",
    "SNOWN": "0",
@@ -92,9 +92,8 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r58"
-  },
-  "skip": true
+   "RUNTAG": "r59"
+  }
  },
  {
   "name": "anime-07",
@@ -109,7 +108,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r58",
+   "RUNTAG": "r59",
    "HIMROT": "120",
    "HERROT": "60"
   }
@@ -122,7 +121,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
-   "RUNTAG": "r58",
+   "RUNTAG": "r59",
    "CAM": "0.25,-4.3,1.25",
    "AIM": "0.0,0.0,0.9"
   }
@@ -135,7 +134,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r58",
+   "RUNTAG": "r59",
    "CAM": "0.55,-3.2,1.2"
   }
  },
@@ -147,7 +146,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -177,7 +176,7 @@
    "CLOOK": "0.6",
    "SKBUMP": "0.16",
    "CLEAN": "6",
-   "RUNTAG": "r58",
+   "RUNTAG": "r59",
    "CNOREACH": "1",
    "CFWD": "0.95",
    "CAPDOWN": "0.1",
@@ -189,8 +188,7 @@
    "CONDHAIR": "under",
    "CWRISTY": "-70",
    "CWRISTX": "-15"
-  },
-  "skip": true
+  }
  },
  {
   "name": "anime-13",
@@ -210,7 +208,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -222,7 +220,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "skip": true
  },
@@ -242,10 +240,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s02",
@@ -263,10 +260,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s03",
@@ -284,10 +280,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s04",
@@ -305,10 +300,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s05",
@@ -326,10 +320,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s06",
@@ -347,10 +340,9 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
-  "prebuild": "python3 scene.py",
-  "skip": true
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-st",
@@ -368,7 +360,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r58"
+   "RUNTAG": "r59"
   },
   "prebuild": "python3 scene.py",
   "skip": true
