@@ -87,6 +87,11 @@ def _hair_follow_head():
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     sc.frame_set(1); _hair_follow_head()
+    # cloth: a chunk that starts mid-shot (frame 41, 81 ...) re-simulated the sweater from nothing -> the giant red blob in r45 s02.
+    # Freeze every cloth sim at its frame-1 drape (cache end = 1: later frames hold that state), same on every machine.
+    for o in bpy.data.objects:
+        for m in getattr(o, "modifiers", []):
+            if m.type == "CLOTH": m.point_cache.frame_start = 1; m.point_cache.frame_end = 1
     cam = sc.camera
     him = bpy.data.objects.get("him"); her = bpy.data.objects.get("her")
     # camera: slow dolly in (~6 % closer) with a tiny drift, eased
@@ -98,7 +103,8 @@ def setup(sc):
     _ease(cam)
     if her and him:
         hh = _eyes("him"); bk = her.matrix_world @ her.pose.bones["hand_l"].head
-        her_look_book = bk + Vector((0, 0, 0.02))
+        # read with the eyes and a small head dip (r45: aiming the head at her hands bowed it ~45 deg: face hidden, rigid hair mass flared)
+        ec = _eyes("her"); her_look_book = Vector((bk.x, bk.y, ec.z - float(os.environ.get("READDIP", "0.22"))))
         _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hh), (240, hh)], amount=0.85)
         sh = _eyes("her")
         _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
