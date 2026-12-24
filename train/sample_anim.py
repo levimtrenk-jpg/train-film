@@ -164,11 +164,12 @@ def setup(sc):
         sh = _eyes("her")
         _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
         _ease(her); _ease(him)
-    _eyes_down("her", [(1, float(os.environ.get("READEYES", "22"))), (70, float(os.environ.get("READEYES", "22"))), (92, 0), (240, 0)])
+    _eyes_down("her", [(1, float(os.environ.get("READEYES", "16"))), (70, float(os.environ.get("READEYES", "16"))), (92, 0), (240, 0)])
     hb0 = bpy.data.objects.get("her.body")
     for nm in ("browDownLeft", "browDownRight"): _shape(hb0, nm, [(1, 0), (240, 0)])          # v1 reading face read as angry
     _shape(hb0, "browInnerUp", [(1, 0.4), (70, 0.4), (110, 0.15), (240, 0.15)])            # soft, absorbed
-    for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.6), (70, 0.6), (92, 0), (240, 0)])   # lids follow the eyes
+    for nm in ("mouthFrownLeft", "mouthFrownRight", "mouthPressLeft", "mouthPressRight"): _shape(hb0, nm, [(1, 0), (240, 0)])
+    for nm in ("eyeLookDownLeft", "eyeLookDownRight"): _shape(hb0, nm, [(1, 0.35), (70, 0.35), (92, 0), (240, 0)])   # lids follow the eyes (0.6 read as a frown, v2)
     _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
     _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
     hb = bpy.data.objects.get("her.body")
@@ -177,6 +178,6 @@ def setup(sc):
         for nm in ("mouthSmileLeft", "mouthSmileRight"):
             if nm in kb:
                 k = kb[nm]; v0 = k.value
-                for f, v in ((1, v0), (100, v0), (140, max(v0, 0.65)), (240, max(v0, 0.65))):
+                for f, v in ((1, max(v0, 0.25)), (100, max(v0, 0.25)), (140, max(v0, 0.65)), (240, max(v0, 0.65))):   # v2 reading mouth read as a grimace
                     k.value = v; k.keyframe_insert("value", frame=f)
     print("SAMPLE setup: dolly", d, "frames", sc.frame_start, sc.frame_end)
