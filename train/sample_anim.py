@@ -30,6 +30,14 @@ def _aim(rig, bone, target, amount=1.0):
 
 
 def _key_head(rig, frames_targets, bone="head", amount=0.8):
+    # the stills aim heads with DAMPED_TRACK constraints at a shared empty (dreamlib.look): animate that empty when present
+    # (r43 sample: rotation keys under the constraint did nothing, she never looked down at her book)
+    cons = [c for b in ("head", "neck_01", "spine_03") if b in rig.pose.bones for c in rig.pose.bones[b].constraints if c.type == "DAMPED_TRACK" and c.target]
+    if cons:
+        t = cons[0].target; p0 = t.location.copy()
+        for fr, tgt in frames_targets:
+            t.location = Vector(tgt) if tgt is not None else p0; t.keyframe_insert("location", frame=fr)
+        t.location = p0; _ease(t); print("LOOKANIM", rig.name, t.name, len(frames_targets)); return
     pb = rig.pose.bones[bone]; pb.rotation_mode = "QUATERNION"
     base = pb.rotation_quaternion.copy()
     for fr, tgt in frames_targets:
@@ -93,7 +101,7 @@ def setup(sc):
         her_look_book = bk + Vector((0, 0, 0.02))
         _key_head(her, [(1, her_look_book), (70, her_look_book), (96, hh), (240, hh)], amount=0.85)
         sh = _eyes("her")
-        _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.04))), (176, sh), (240, sh)], amount=0.6)   # a small nod
+        _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
         _ease(her); _ease(him)
     _blinks(bpy.data.objects.get("her.body"), [40, 128, 205])
     _blinks(bpy.data.objects.get("him.body"), [22, 100, 180])
