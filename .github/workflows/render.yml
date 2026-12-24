@@ -68,6 +68,9 @@ jobs:
           for f in glob.glob("/home/claude/train/q_ci_a*/anime.png"):   # only the final composite (anime_fg/anime_bg overwrote it at random)
               n = os.path.basename(os.path.dirname(f))[6:]
               Image.open(f).convert("RGB").save(f"/tmp/pub/{n}.jpg", quality=92)
+          for f in glob.glob("/home/claude/train/q_ci_a*/anime_[0-9][0-9][0-9][0-9].png"):   # animation frames
+              n = os.path.basename(os.path.dirname(f))[6:]; os.makedirs("/tmp/pub/" + n, exist_ok=True)
+              Image.open(f).convert("RGB").save(f"/tmp/pub/{n}/" + os.path.basename(f)[:-4] + ".jpg", quality=93)
           PY
           cp /home/claude/train/out_ci/*.log /tmp/pub/ 2>/dev/null || true
           git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "${{ matrix.job }} ${{ github.run_id }}" || exit 0
