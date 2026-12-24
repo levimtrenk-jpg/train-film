@@ -243,6 +243,28 @@ def _window_landscape():
     L.new(col, em.inputs[0]); _linear(nt); print("WINDOWSCAPE on", m.name, len(gl))
 
 
+def _key_eyes(rn, frames_targets, lead=6):
+    """eyes lead the head (refs: gaze shifts start with the eyes ~100-200 ms before the head) and lock onto the real target.
+    The eyeballs were rigid in the head, so with the head only 70 % turned they pointed off to the side (the director Dec 24 13:20:
+    'suddenly his eyes move to the side'). Each eyeball gets a DAMPED_TRACK on its own keyed target; the tracked local axis is
+    the one that points forward out of the face at the still's pose."""
+    rig = bpy.data.objects.get(rn); eb = [o for o in bpy.data.objects if o.name.startswith(rn + "_eyeball")]
+    if rig is None or not eb: return
+    bpy.context.view_layer.update()
+    t = bpy.data.objects.new(rn + "_eyetgt", None); bpy.context.scene.collection.objects.link(t)
+    for fr, tgt in frames_targets:
+        t.location = Vector(tgt); t.keyframe_insert("location", frame=max(1, fr - lead))
+    _ease(t)
+    hp = rig.matrix_world @ rig.pose.bones["head"].head
+    for o in eb:
+        c = o.matrix_world.translation; fwd = (c - hp); fwd.z = 0; fwd.normalize()
+        loc = (o.matrix_world.to_3x3().normalized().inverted() @ fwd)
+        ax = max(range(3), key=lambda i: abs(loc[i])); sign = loc[ax] > 0
+        name = ("TRACK_" if sign else "TRACK_NEGATIVE_") + "XYZ"[ax]
+        k = o.constraints.new("DAMPED_TRACK"); k.target = t; k.track_axis = name; k.influence = float(os.environ.get("EYETRACK", "1.0"))
+    print("EYES track", rn, len(eb))
+
+
 def setup(sc):
     sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = 240
     _freeze_still_pose()      # BEFORE any frame_set: the still's pose is the current state, not frame 1 of the old action
@@ -275,7 +297,12 @@ def setup(sc):
         sh = _eyes("her")
         _key_head(him, [(1, sh), (150, sh), (162, sh + Vector((0, 0, -0.09))), (176, sh), (240, sh)], amount=0.6)   # a small nod
         _ease(her); _ease(him)
-    _eyes_down("her", [(1, float(os.environ.get("READEYES", "16"))), (70, float(os.environ.get("READEYES", "16"))), (92, 0), (240, 0)])
+    if os.environ.get("EYETRACKON", "1") == "1" and her and him:
+        _ec = _eyes("her"); _bo = bpy.data.objects.get("book_root"); _bp = _bo.matrix_world.translation if _bo else bk
+        rd = Vector((_bp.x, _bp.y, _ec.z - float(os.environ.get("EYEDROP", "0.17"))))   # full aim at the hands rolled the pupils under the lids
+        _key_eyes("her", [(1, rd), (70, rd), (96, _eyes("him")), (240, _eyes("him"))])
+        _key_eyes("him", [(1, _eyes("her")), (240, _eyes("her"))])
+    elif True: _eyes_down("her", [(1, float(os.environ.get("READEYES", "16"))), (70, float(os.environ.get("READEYES", "16"))), (92, 0), (240, 0)])
     hb0 = bpy.data.objects.get("her.body")
     for nm in ("browDownLeft", "browDownRight"): _shape(hb0, nm, [(1, 0), (240, 0)])          # v1 reading face read as angry
     _shape(hb0, "browInnerUp", [(1, 0.4), (70, 0.4), (110, 0.15), (240, 0.15)])            # soft, absorbed
