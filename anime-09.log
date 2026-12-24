@@ -1,0 +1,375 @@
+11:05:19 | INFO: Data are loaded, start creating Blender stuff
+11:05:19 | INFO: Blender create Mesh node minutes.001
+11:05:19 | INFO: Blender create Mesh node hub.001
+11:05:19 | INFO: Blender create Mesh node hours.001
+11:05:19 | INFO: Blender create Mesh node frame.001
+11:05:19 | INFO: glTF import finished in 0.01s
+11:05:19 | INFO: Data are loaded, start creating Blender stuff
+11:05:19 | INFO: Blender create Mesh node table1.001
+11:05:19 | INFO: Blender create Mesh node table1_cloth.001
+11:05:19 | INFO: glTF import finished in 0.01s
+11:05:19 | INFO: Data are loaded, start creating Blender stuff
+11:05:19 | INFO: Blender create Mesh node Cylinder.030
+11:05:19 | INFO: Blender create Mesh node Plane.012
+11:05:19 | INFO: Blender create Mesh node Plane.013
+11:05:19 | INFO: Blender create Mesh node Plane.014
+11:05:19 | INFO: glTF import finished in 0.02s
+11:05:19 | INFO: Data are loaded, start creating Blender stuff
+11:05:19 | INFO: Blender create Mesh node Cylinder.009
+11:05:20 | INFO: glTF import finished in 0.02s
+11:05:20 | INFO: Data are loaded, start creating Blender stuff
+11:05:20 | INFO: Blender create Mesh node Mesh.001
+11:05:20 | INFO: glTF import finished in 0.02s
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0505
+	importing to blender...Done in 0.2989
+
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0467
+	importing to blender...Done in 0.2953
+
+HAIRPTS 1080000
+HERSCALP scale 0.57492554411178
+HERSCALP painted 197
+HEM her.toigo_fisherman_sweater 0.8384884595870972 1.3716877698898315
+SHOECUT him.shoes05 147
+SHOECUT her.shoes06 142
+	parsing bvh '/home/claude/b3d/humans/mocap/82_08.bvh'...	zero length node found: Hips
+	zero length node found: Spine1
+	zero length node found: LeftHand
+	zero length node found: RightHand
+0.0486
+	importing to blender...Done in 0.3178
+
+LEGSUNDER l -5.8
+LEGSUNDER r 5.8
+GIRLFIT it 0 hs 1.077 ls 0.935 {'H': 1.28, 'head': 0.194, 'heads': 6.581, 'hip': 0.512, 'floor': -0.005, 'top': 1.275}
+GIRLFIT it 1 hs 1.171 ls 0.899 {'H': 1.28, 'head': 0.216, 'heads': 5.928, 'hip': 0.493, 'floor': 0.034, 'top': 1.314}
+GIRLFIT it 2 hs 1.158 ls 0.894 {'H': 1.28, 'head': 0.215, 'heads': 5.962, 'hip': 0.492, 'floor': 0.039, 'top': 1.319}
+GIRLFIT it 3 hs 1.151 ls 0.891 {'H': 1.28, 'head': 0.214, 'heads': 5.98, 'hip': 0.491, 'floor': 0.042, 'top': 1.322}
+GIRLFIT it 4 hs 1.148 ls 0.89 {'H': 1.28, 'head': 0.214, 'heads': 5.99, 'hip': 0.49, 'floor': 0.043, 'top': 1.323}
+SHOECUT kid.shoes06 213
+ARMTO him l dist 0.609 arm 0.543 ratio 1.12 -> pulled in
+ARMTO kid l dist 0.406 arm 0.394 ratio 1.03 -> pulled in
+ARMTO kid r dist 0.406 arm 0.394 ratio 1.03 -> pulled in
+ARMTO her l dist 0.446 arm 0.448 ratio 1.00 -> pulled in
+ARMTO her r dist 0.446 arm 0.448 ratio 1.00 -> pulled in
+GIRLCHECK {'girl': 1.28, 'girl_heads': 5.99, 'mum': 1.632, 'dad': 1.878, 'girl/mum': 0.784} PASS []
+ARMANGLE her l elbow_bend=28 wrist=48
+ARMANGLE her r elbow_bend=28 wrist=48
+ARMANGLE him l elbow_bend=72 wrist=59
+ARMANGLE him r elbow_bend=17 wrist=59
+ARMANGLE kid l elbow_bend=28 wrist=54
+ARMANGLE kid r elbow_bend=28 wrist=54
+PRECHECK FAIL face_hair.py changed from the approved face/hair (set LOCKOK=1 only on purpose)
+PRECHECK FAIL face_hair.py is not the hair look the director approved (golden hash)
+PRECHECK FAIL env HAIRLEN overrides her approved hair look
+PRECHECK WARN hair kid.toigo_blunt_bob.strands melanin 0.55 redness 0.45 (orange crown risk)
+PRECHECK FAIL kid bone hand_l scaled 12 %: stretched anatomy
+PRECHECK FAIL kid bone hand_r scaled 12 %: stretched anatomy
+PRECHECK FAIL kid bone neck_01 scaled 15 %: stretched anatomy
+PRECHECK FAIL kid bone head scaled 15 %: stretched anatomy
+PRECHECK FAIL kid bone thigh_l scaled 11 %: stretched anatomy
+PRECHECK FAIL kid bone calf_l scaled 11 %: stretched anatomy
+PRECHECK FAIL kid bone thigh_r scaled 11 %: stretched anatomy
+PRECHECK FAIL kid bone calf_r scaled 11 %: stretched anatomy
+PRECHECK FAIL 11 (1 warnings)
+Info: Saved as "scene.blend"
+SAVEBLEND /home/claude/train/q_ci_b09
+00:00.251  blend            | Read blend: "/home/claude/train/q_ci_b09/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:559: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:542: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:371: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:409: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pmat = bpy.data.materials.new("kid_pony_massmat"); pmat.use_nodes = True; po.data.materials.append(pmat)
+/home/runner/work/train-film/train-film/train/stylize2.py:414: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  tm = bpy.data.materials.new("kid_tie"); tm.use_nodes = True; tie.data.materials.append(tm); cel(tm, (0.72, 0.03, 0.06))   # red ties: her motif colour, reads clearly on dark hair
+/home/runner/work/train-film/train-film/train/stylize2.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1091: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1119: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1125: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+Warning: edge 1591 - 1911 appears twice, correcting
+Warning: edge 1911 - 1908 appears twice, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+PAINTBG ok /home/claude/train/q_ci_a09a/anime.png
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 78
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 412 faces 346
+ANIMEHAIR F [-0.69  0.51 -0.5 ] U [-0.41  0.29  0.86] locks 145 verts 8654 R 0.094
+KIDCROP verts 583 faces 410
+KIDPONY cap dist pct [0.057 0.113 0.151 0.154]
+KIDPONY cap [0.952 0.132 1.112] [1.138 0.312 1.274] C [1.045 0.21  1.141] F [ 0.   -1.    0.07] U [0.   0.07 1.  ]
+KIDPONY base [1.045 0.298 1.252] len 0.21
+PIGTAILS
+KIDBANGS
+KIDWISPS
+KIDCROP toddler
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+EYEWIDE kid.body True
+KIDFACE child
+KIDFACE happy
+KIDSCULPT corners [ 0.025 -0.136  1.492] [-0.025 -0.136  1.492] w 0.05 moved 462
+KIDWIDE 0.25 ['eyeWideLeft', 'browInnerUp']
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE kid l hang
+HPOSE kid r hang
+HPOSE her l hang
+HPOSE her r hang
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+EYE_PROC eyeball.005
+EYE_PROC eyeball.004
+STYLED 65
+NEARHEAD him.eyebrow001 MESH 0.152 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.163 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.21 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.207 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.071 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.065 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+BROWS thinner kid.eyebrow010 0.28
+LIPS kept 131
+LIPS mirrored 131
+HERBLUSH mat woman.body
+HERBLUSH mat her_under
+HERBLUSH lips 149 cheeks 46
+LIPS kept 52
+LIPS mirrored 52
+HERBLUSH mat girl.body
+HERBLUSH lips 62 cheeks 102
+HDRI backdrop kiara_interior.hdr
+FLATHEM her.toigo_fisherman_sweater 323 0.969
+HOLEFILL her.toigo_fisherman_sweater 1
+SEAMS {'her.shoes06': 128, 'her.toigo_fisherman_sweater': 10129, 'her.toigo_wool_pants': 8131, 'him.male_casualsuit05': 10214, 'him.shoes05': 150, 'kid.shoes06': 154, 'kid.toigo_basic_tucked_t-shirt': 6153, 'kid.toigo_wool_pants': 8222}
+FLAKECLEAR 0
+KIDEYECAM (0.8835966372862464, 'TRACK_NEGATIVE_Y')
+PRERENDER kid keys [('eyeBlinkLeft', -0.15), ('eyeWideLeft', 0.25), ('smile_sculpt', 1.0)] show_only False hide False
+PRECHECK people pass
+SAVED anime
+00:00.253  blend            | Read blend: "/home/claude/train/q_ci_b09/scene.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/train-film/train-film/train/stylize2.py", line 47, in <module>
+    exec("\n".join(blk), dict(chars=leads, rig=him, body=hb, bpy=bpy, os=os))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 12, in <module>
+OSError: load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+/home/runner/work/train-film/train-film/train/stylize2.py:559: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True; mo.data.materials.clear(); mo.data.materials.append(mat)
+/home/runner/work/train-film/train-film/train/stylize2.py:542: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  import anime_hair; mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:371: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(o.name + "_massmat"); mat.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:409: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pmat = bpy.data.materials.new("kid_pony_massmat"); pmat.use_nodes = True; po.data.materials.append(pmat)
+/home/runner/work/train-film/train-film/train/stylize2.py:414: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  tm = bpy.data.materials.new("kid_tie"); tm.use_nodes = True; tie.data.materials.append(tm); cel(tm, (0.72, 0.03, 0.06))   # red ties: her motif colour, reads clearly on dark hair
+/home/runner/work/train-film/train-film/train/stylize2.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  done.add(m.name); m.use_nodes = True
+/home/runner/work/train-film/train-film/train/stylize2.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes: return (0.5, 0.5, 0.5)
+/home/runner/work/train-film/train-film/train/stylize2.py:1091: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m_ or not m_.use_nodes: continue
+/home/runner/work/train-film/train-film/train/stylize2.py:1119: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:   # painted backgrounds full of detail) instead of the flat mauve it became (draft 06)
+/home/runner/work/train-film/train-film/train/stylize2.py:1125: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True; w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
+Warning: edge 7165 - 7166 appears twice, correcting
+Warning: edge 7166 - 7155 appears twice, correcting
+Warning: edge 7155 - 7156 appears twice, correcting
+Warning: edge 7156 - 7133 appears twice, correcting
+Warning: edge 7133 - 7134 appears twice, correcting
+Warning: edge 7134 - 7119 appears twice, correcting
+Warning: edge 7119 - 7120 appears twice, correcting
+Warning: edge 7120 - 7121 appears twice, correcting
+Warning: edge 7121 - 7258 appears twice, correcting
+Warning: edge 7258 - 7251 appears twice, correcting
+Warning: edge 7251 - 7252 appears twice, correcting
+Warning: edge 7252 - 7113 appears twice, correcting
+Warning: edge 7113 - 7114 appears twice, correcting
+Warning: edge 7114 - 7099 appears twice, correcting
+Warning: edge 7099 - 7100 appears twice, correcting
+Warning: edge 7100 - 7101 appears twice, correcting
+Warning: edge 7101 - 7150 appears twice, correcting
+Warning: edge 7150 - 7139 appears twice, correcting
+Warning: edge 7139 - 7140 appears twice, correcting
+Warning: edge 7140 - 7141 appears twice, correcting
+Warning: edge 7141 - 7182 appears twice, correcting
+Warning: edge 7182 - 7171 appears twice, correcting
+Warning: edge 7171 - 7172 appears twice, correcting
+Warning: edge 7172 - 7173 appears twice, correcting
+Warning: edge 7173 - 7214 appears twice, correcting
+Warning: edge 7214 - 7203 appears twice, correcting
+Warning: edge 7203 - 7204 appears twice, correcting
+Warning: edge 7204 - 7205 appears twice, correcting
+Warning: edge 7205 - 7246 appears twice, correcting
+Warning: edge 7246 - 7235 appears twice, correcting
+Warning: edge 7235 - 7236 appears twice, correcting
+Warning: edge 7236 - 7237 appears twice, correcting
+Warning: edge 7229 - 7230 appears twice, correcting
+Warning: edge 7230 - 7219 appears twice, correcting
+Warning: edge 7219 - 7220 appears twice, correcting
+Warning: edge 7220 - 7197 appears twice, correcting
+Warning: edge 7197 - 7198 appears twice, correcting
+Warning: edge 7198 - 7187 appears twice, correcting
+Warning: edge 7187 - 7188 appears twice, correcting
+Warning: edge 7188 - 7165 appears twice, correcting
+Warning: edge 1591 - 1911 appears twice, correcting
+Warning: edge 1911 - 1908 appears twice, correcting
+PAINTBG ok /home/claude/train/q_ci_a09b/anime.png
+HIMVIS ['him.body', 'him.eyebrow001', 'him.eyelashes02', 'him.male_casualsuit05', 'him.shoes05', 'him.teeth_base', 'him.tongue01', 'him_eyeball-1', 'him_eyeball1']
+SHORTCUT clamp off (Blender Shrinkwrap Hair Curves does it)
+SHORTCUT hairs 81901 card faces 270
+HAIRCUT FAIL load: /usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/assets/nodes/procedural_hair_node_assets.blend failed to open blend file
+HIMSCALP front kept 78
+REFRAME chest kid dist 0.93 size 0.96
+HAIRCURVE her_long_hair 90000
+HAIRMASS her_long_hair verts 300000
+HAIRCURVE him_shortcut 81901
+ANIMEHAIR cap verts 412 faces 346
+ANIMEHAIR F [-0.69  0.51 -0.5 ] U [-0.41  0.29  0.86] locks 145 verts 8654 R 0.094
+KIDCROP verts 583 faces 410
+KIDPONY cap dist pct [0.057 0.113 0.151 0.154]
+KIDPONY cap [0.952 0.132 1.112] [1.138 0.312 1.274] C [1.045 0.21  1.141] F [ 0.   -1.    0.07] U [0.   0.07 1.  ]
+KIDPONY base [1.045 0.298 1.252] len 0.21
+PIGTAILS
+KIDBANGS
+KIDWISPS
+KIDCROP toddler
+EYEWIDE her.body True
+HERFACE delicate
+EYEWIDE him.body True
+HIMFACE handsome
+EYEWIDE kid.body True
+KIDFACE child
+KIDFACE happy
+KIDSCULPT corners [ 0.025 -0.136  1.492] [-0.025 -0.136  1.492] w 0.05 moved 462
+KIDWIDE 0.25 ['eyeWideLeft', 'browInnerUp']
+FOLDSOFT her.toigo_fisherman_sweater
+FOLDSOFT her.toigo_wool_pants
+FOLDSOFT him.male_casualsuit05
+HPOSE kid l hang
+HPOSE kid r hang
+HPOSE her l hang
+HPOSE her r hang
+WARDROBE suit {'him_knit': 422, 'him_jacket': 1600, 'him_collar': 120, 'him_jeans': 856}
+EYE_PROC eyeball.003
+EYE_PROC eyeball.002
+EYE_PROC eyeball.001
+EYE_PROC eyeball
+EYE_PROC eyeball.005
+EYE_PROC eyeball.004
+STYLED 65
+NEARHEAD him.eyebrow001 MESH 0.152 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.eyelashes02 MESH 0.163 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.teeth_base MESH 0.21 ['ARMATURE', 'SUBSURF']
+NEARHEAD him.tongue01 MESH 0.207 ['ARMATURE', 'SUBSURF']
+NEARHEAD him_anime_hair MESH 0.071 ['REMESH', 'SMOOTH']
+NEARHEAD him_eyeball-1 MESH 0.158 []
+NEARHEAD him_eyeball1 MESH 0.158 []
+NEARHEAD him_scalp_dark MESH 0.065 ['SUBSURF']
+BROWS thinner her.eyebrow009 0.4
+BROWS thinner him.eyebrow001 0.75
+BROWS thinner kid.eyebrow010 0.28
+LIPS kept 131
+LIPS mirrored 131
+HERBLUSH mat woman.body
+HERBLUSH mat her_under
+HERBLUSH lips 149 cheeks 46
+LIPS kept 52
+LIPS mirrored 52
+HERBLUSH mat girl.body
+HERBLUSH lips 62 cheeks 102
+HDRI backdrop kiara_interior.hdr
+FLATHEM her.toigo_fisherman_sweater 323 0.969
+HOLEFILL her.toigo_fisherman_sweater 1
+SEAMS {'her.shoes06': 128, 'her.toigo_fisherman_sweater': 10129, 'her.toigo_wool_pants': 8131, 'him.male_casualsuit05': 10214, 'him.shoes05': 150, 'kid.shoes06': 154, 'kid.toigo_basic_tucked_t-shirt': 6153, 'kid.toigo_wool_pants': 8222}
+FLAKECLEAR 0
+KIDEYECAM (0.8835966372862464, 'TRACK_NEGATIVE_Y')
+PRERENDER kid keys [('eyeBlinkLeft', -0.15), ('eyeWideLeft', 0.25), ('smile_sculpt', 1.0)] show_only False hide False
+PRECHECK HANDOUT kid l (forearm in frame, hand outside)
+PRECHECK HANDOUT kid r (forearm in frame, hand outside)
+PRECHECK people FAIL 2
+SAVED anime
