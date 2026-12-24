@@ -1264,6 +1264,7 @@ def _render_one(OUTNAME):
 
 if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v3: slow dolly, life in the faces, train lights sliding past)
     import sample_anim; sample_anim.setup(sc)
+    if os.environ.get("SAVESTYL"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVESTYL"]); raise SystemExit(0)
 _FR = os.environ.get("FRAMES")
 if _FR:
     _a, _b = [int(x) for x in _FR.split("-")]

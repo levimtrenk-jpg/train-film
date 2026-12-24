@@ -6,7 +6,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -25,7 +25,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -44,7 +44,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -64,7 +64,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -77,7 +77,7 @@
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r45",
+   "RUNTAG": "r46",
    "HROT": "180"
   },
   "skip": true
@@ -90,7 +90,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -108,7 +108,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -120,7 +120,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -132,7 +132,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -144,7 +144,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -174,7 +174,7 @@
    "CLOOK": "0.6",
    "SKBUMP": "0.16",
    "CLEAN": "6",
-   "RUNTAG": "r45",
+   "RUNTAG": "r46",
    "CNOREACH": "1",
    "CFWD": "0.95",
    "CAPDOWN": "0.1",
@@ -207,7 +207,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
@@ -219,13 +219,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r45"
+   "RUNTAG": "r46"
   },
   "skip": true
  },
  {
   "name": "anime-s01",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=1-40 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as01 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=1-40 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as01 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -239,12 +239,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s02",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=41-80 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as02 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=41-80 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as02 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -258,12 +259,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s03",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=81-120 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as03 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=81-120 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as03 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -277,12 +279,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s04",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=121-160 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as04 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=121-160 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as04 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -296,12 +299,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s05",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=161-200 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as05 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=161-200 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as05 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -315,12 +319,13 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  },
  {
   "name": "anime-s06",
-  "cmd": "python3 scene.py ; env SAMPLE=1 FRAMES=201-240 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as06 anime",
+  "cmd": "true ; env SAMPLE=1 FRAMES=201-240 FRAMESTEP=2 HANDS= HPOSE=her_l=hold_wrap,her_r=book,him_l=on_knee,him_r=on_knee W=1280 SMP=10 STAGE=train HANDS=\"him_l=18,28,12,6,12,3,-18;him_r=18,28,12,6,12,3,-40;her_r=28,40,20,6,12,2\" python3 stylize2.py /home/claude/train/q_ci_b04/scene.blend /home/claude/train/q_ci_as06 anime",
   "env": {
    "STYLE": "real",
    "W": "1280",
@@ -334,7 +339,8 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r45"
-  }
+   "RUNTAG": "r46"
+  },
+  "prebuild": "python3 scene.py"
  }
 ]

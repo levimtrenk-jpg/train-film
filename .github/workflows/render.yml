@@ -11,13 +11,54 @@ permissions: { contents: write }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}", prebuild: "${{ steps.m.outputs.prebuild }}" }
     steps:
       - uses: actions/checkout@v4
       - id: m
         run: echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json")) if not j.get("skip")]))')" >> "$GITHUB_OUTPUT"
-  render:
+          echo "prebuild=$(python3 -c 'import json;print("1" if any(j.get("prebuild") and not j.get("skip") for j in json.load(open("jobs/jobs.json"))) else "")')" >> "$GITHUB_OUTPUT"
+  prebuild:
+    # one shared scene build for animation chunks: every chunk renders the SAME scene (separate builds differed: cloth/hair, r45 s02 blob)
     needs: plan
+    if: needs.plan.outputs.prebuild != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: cache Blender (bpy wheel)
+        uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: bpy-5.3.0-numpy-pillow }
+      - run: pip install -q bpy==5.3.0 numpy pillow opencv-contrib-python-headless
+      # characters (CC0 MakeHuman packs + 5 CMU clips) live in this repo under humans/
+      - name: cache Poly Haven assets
+        id: ph
+        uses: actions/cache@v4
+        with: { path: violin/assets, key: "ph-${{ hashFiles('violin/assets_manifest.json') }}" }
+      - if: steps.ph.outputs.cache-hit != 'true'
+        run: python3 violin/tools/fetch_assets.py
+      - name: same paths as the local studio
+        run: |
+          sudo mkdir -p /home/claude/b3d /home/claude/anim-engine/films && sudo chown -R "$USER" /home/claude
+          ln -s "$PWD/train" /home/claude/train; ln -s "$PWD/humans" /home/claude/b3d/humans; ln -s "$PWD/violin" /home/claude/anim-engine/films/violin
+      - name: build
+        run: |
+          cd /home/claude/train
+          python3 - <<'PY' > /tmp/pre.sh
+          import json
+          j = json.load(open("/home/claude/train/../jobs/jobs.json"))
+          for x in j:
+              if x.get("prebuild"):
+                  print("export " + " ".join(f"{k}='{v}'" for k, v in x.get("env", {}).items())); print(x["prebuild"]); break
+          PY
+          cat /tmp/pre.sh; bash /tmp/pre.sh 2>&1 | grep -aE "SAVED|PRECHECK|Error|rror:" || true
+          ls -la q_ci_b04
+      - uses: actions/upload-artifact@v4
+        with: { name: prebuild, path: /home/claude/train/q_ci_b04/scene.blend, retention-days: 3 }
+  render:
+    needs: [plan, prebuild]
+    if: always() && needs.plan.result == 'success' && needs.prebuild.result != 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy: { fail-fast: false, max-parallel: 20, matrix: { job: "${{ fromJson(needs.plan.outputs.matrix) }}" } }
@@ -40,6 +81,9 @@ jobs:
         run: |
           sudo mkdir -p /home/claude/b3d /home/claude/anim-engine/films && sudo chown -R "$USER" /home/claude
           ln -s "$PWD/train" /home/claude/train; ln -s "$PWD/humans" /home/claude/b3d/humans; ln -s "$PWD/violin" /home/claude/anim-engine/films/violin
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.prebuild != ''
+        with: { name: prebuild, path: /home/claude/train/q_ci_b04 }
       - name: render
         run: |
           cd /home/claude/train
