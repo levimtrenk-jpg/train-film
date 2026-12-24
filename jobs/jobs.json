@@ -6,7 +6,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b01",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -25,7 +25,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b02",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -44,7 +44,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b03",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -64,23 +64,22 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
  {
   "name": "anime-05",
-  "cmd": "python3 still_street2.py ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05a anime ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date REFRAME=heads:her,him python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05b anime ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date REFRAME=chest:him,her REPAD=2.4 RELENS=50 REYAW=-90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05c anime",
+  "cmd": "python3 still_street2.py ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date VIVID=1.25 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05a anime ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date VIVID=1.25 REFRAME=heads:her,him REPAD=1.9 RELENS=60 REYAW=30 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05b anime ; env HIMSCALP=0 HANDS= HPOSE=her_l=relax,her_r=relax,him_l=relax,him_r=relax W=1280 SMP=14 STAGE=date VIVID=1.25 REFRAME=chest:him,her REPAD=2.4 RELENS=50 REYAW=-90 python3 stylize2.py /home/claude/train/q_ci_b05/scene.blend /home/claude/train/q_ci_a05c anime",
   "env": {
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b05",
    "CAM": "-1.0,-3.0,-0.55",
    "LENS": "30",
-   "RUNTAG": "r51",
+   "RUNTAG": "r52",
    "HROT": "180"
-  },
-  "skip": true
+  }
  },
  {
   "name": "anime-06",
@@ -90,7 +89,7 @@
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b06",
    "RB": "1.0",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -108,7 +107,7 @@
    "WROWS": "4",
    "CAM": "0,-7.2,1.6",
    "LENS": "35",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -120,7 +119,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b08",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -132,7 +131,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b09",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -144,7 +143,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b10",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -174,7 +173,7 @@
    "CLOOK": "0.6",
    "SKBUMP": "0.16",
    "CLEAN": "6",
-   "RUNTAG": "r51",
+   "RUNTAG": "r52",
    "CNOREACH": "1",
    "CFWD": "0.95",
    "CAPDOWN": "0.1",
@@ -207,7 +206,7 @@
    "HIDEHER": "1",
    "EXTRA": "0",
    "DIM": "1",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -219,7 +218,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b14",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "skip": true
  },
@@ -239,9 +238,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s02",
@@ -259,9 +259,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s03",
@@ -279,9 +280,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s04",
@@ -299,9 +301,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s05",
@@ -319,9 +322,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-s06",
@@ -339,9 +343,10 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
-  "prebuild": "python3 scene.py"
+  "prebuild": "python3 scene.py",
+  "skip": true
  },
  {
   "name": "anime-st",
@@ -359,7 +364,7 @@
    "SAVEBLEND": "1",
    "SAVE": "1",
    "OUT": "/home/claude/train/q_ci_b04",
-   "RUNTAG": "r51"
+   "RUNTAG": "r52"
   },
   "prebuild": "python3 scene.py",
   "skip": true
