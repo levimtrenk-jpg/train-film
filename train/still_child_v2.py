@@ -49,7 +49,7 @@ except Exception as e:
 # ---------- the family ----------
 import leads, people as _pp
 if MODE == "steps":
-    him, her = couple((-0.50, -0.02, 0.0), math.radians(14), (0.48, -0.02, 0.0), math.radians(-14))   # side by side, the girl between them   # close enough to reach her (arms were pulled in at 1.8x length)
+    _pg = float(os.environ.get("PGAP", "0.40")); him, her = couple((-_pg, -0.02, 0.0), math.radians(14), (_pg - 0.02, -0.02, 0.0), math.radians(-14))   # r54: at 0.50 her arms stuck straight out sideways (08b); refs: walking hand in hand, the child arm angles down-out   # side by side, the girl between them   # close enough to reach her (arms were pulled in at 1.8x length)
 else:
     him, her = couple((FX + 0.5, FY - 0.36, 0.0), math.radians(-124), (FX - 0.8, FY - 0.65, 0.0), math.radians(55))
 for o in her.children_recursive:

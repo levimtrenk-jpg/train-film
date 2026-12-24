@@ -893,7 +893,7 @@ WARD = {
     # dream stages (refs: date-night winter outfits, autumn park, classic wedding, cosy home knitwear, older couples' everyday clothes)
     "date":     {"him_jacket": _srgb(38, 52, 84), "him_knit": _srgb(232, 222, 200), "him_collar": _srgb(232, 222, 200), "him_jeans": _srgb(58, 58, 66), "him_shoes": _srgb(92, 60, 40), "her_pants": _srgb(120, 150, 195)},
     "proposal": {"him_jacket": _srgb(98, 104, 62), "him_knit": _srgb(236, 230, 214), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(48, 64, 100), "him_shoes": _srgb(120, 80, 50), "her_top": _srgb(238, 226, 200), "her_pants": _srgb(110, 140, 185)},
-    "wedding":  {"her_top": _srgb(246, 243, 236), "him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(245, 245, 242), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},
+    "wedding":  {"her_top": _srgb(246, 243, 236), "him_jacket": _srgb(34, 46, 82), "him_knit": _srgb(245, 245, 242), "him_collar": _srgb(34, 46, 82), "him_jeans": _srgb(34, 46, 82), "him_shoes": _srgb(40, 28, 22)},   # collar = suit navy: the white lapels read as a fur winter coat (coord. r50)
     "home":     {"him_jacket": _srgb(126, 140, 156), "him_knit": _srgb(126, 140, 156), "him_collar": _srgb(126, 140, 156), "him_jeans": _srgb(70, 80, 100), "him_shoes": _srgb(110, 90, 70), "her_top": _srgb(120, 158, 150), "her_pants": _srgb(232, 222, 205), "kid_top": _srgb(246, 196, 72), "kid_pants": _srgb(96, 132, 192)},   # sage knit + cream trousers (beige top read as bare skin, r1-08a)
     "old":      {"him_jacket": _srgb(196, 170, 130), "him_knit": _srgb(150, 140, 125), "him_collar": _srgb(236, 230, 214), "him_jeans": _srgb(110, 85, 60), "him_shoes": _srgb(70, 50, 35), "her_top": _srgb(170, 150, 175), "her_pants": _srgb(90, 85, 95)},
     "train": {"him_jacket": _srgb(190, 135, 85), "him_knit": _srgb(38, 50, 88), "him_collar": _srgb(170, 195, 225),
@@ -1231,6 +1231,10 @@ try:
     if _kb9: print("PRERENDER kid keys", [(k.name, round(k.value, 2)) for k in _kb9.data.shape_keys.key_blocks if k.name in ("eyeBlinkLeft", "smile_sculpt", "eyeWideLeft")], "show_only", _kb9.show_only_shape_key, "hide", _kb9.hide_render)
 except Exception as _e: print("PRERENDER", _e)
 def _render_one(OUTNAME):
+    try:
+        import precheck_people; precheck_people.run(sc)
+    except SystemExit: raise
+    except Exception as _e: print("PRECHECK error", _e)
     bpy.ops.render.render(write_still=False)
     try: sc.render.image_settings.media_type = "IMAGE"
     except Exception: pass
@@ -1262,6 +1266,13 @@ def _render_one(OUTNAME):
         try: sc.render.image_settings.color_mode = "RGBA"
         except Exception: pass
 
+# face expressions above were plain value edits; any shape-key action on the face (rig build keys) overrides them at render time,
+# which is why faces read serious/angry in every still (coord. review r50 #9). Key every face value at the render frame.
+for _o in bpy.data.objects:
+    _sk = _o.data.shape_keys if _o.type == "MESH" and _o.data and _o.data.shape_keys else None
+    if _sk is not None and _sk.animation_data and _sk.animation_data.action:
+        for _k in _sk.key_blocks[1:]: _k.keyframe_insert("value", frame=sc.frame_current)
+        print("FACEKEYS", _o.name)
 if os.environ.get("SAMPLE") == "1":   # 10 s sample (dream language from story-v3: slow dolly, life in the faces, train lights sliding past)
     import sample_anim; sample_anim.setup(sc)
     if os.environ.get("SAVESTYL"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVESTYL"]); raise SystemExit(0)
