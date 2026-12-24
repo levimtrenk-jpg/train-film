@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: m
-        run: echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json"))]))')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 -c 'import json;print(json.dumps([j["name"] for j in json.load(open("jobs/jobs.json")) if not j.get("skip")]))')" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
     runs-on: ubuntu-latest
